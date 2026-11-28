@@ -1,0 +1,88 @@
+"""CI availability probe: refusals are detected from executed steps, never from
+conclusions alone; skipped runs and stale history prove nothing either way."""
+import importlib.util
+import subprocess
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("ci_availability", ROOT / "tools" / "ci_availability.py")
+ca = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ca)
+
+NOW = "2026-11-28T16:00:00Z"
+BILL = "The job was not started because your account is locked due to a billing issue."
+
+
+def run(rid, conclusion, day=28, hour=10):
+    return {"id": rid, "run_attempt": 1, "conclusion": conclusion, "created_at": f"2026-11-{day:02d}T{hour:02d}:00:00Z",
+            "html_url": f"https://github.com/O/R/actions/runs/{rid}"}
+
+
+def fake(runs, started=(), note=BILL, unreadable=False):
+    def lookup(path):
+        if unreadable:
+            raise subprocess.CalledProcessError(1, ["gh"])
+        if path.startswith("repos/O/R/actions/runs?"):
+            return {"workflow_runs": list(runs)}
+        if "/attempts/1/jobs" in path:
+            rid = int(path.split("/actions/runs/")[1].split("/")[0])
+            steps = [{"name": "s"}] if rid in started else []
+            return {"total_count": 1, "jobs": [{"id": 1000 + rid, "run_attempt": 1, "steps": steps}]}
+        if path.startswith("repos/O/R/check-runs/"):
+            return [{"message": note}] if note else []
+        raise AssertionError(path)
+    return lookup
+
+
+def probe(*a, **kw):
+    return ca.probe_repo("O/R", fake(*a, **kw), now=NOW)
+
+
+class Probe(unittest.TestCase):
+    def test_all_refused_is_refused_with_billing_reason(self):
+        r = probe([run(1, "failure"), run(2, "cancelled", hour=9)])
+        self.assertEqual((r["state"], r["reason"], r["executed"], r["refused"]), ("REFUSED", "BILLING_LOCK", 0, 2))
+        self.assertEqual(r["reason_text"], BILL)
+
+    def test_skipped_runs_never_read_as_executed(self):
+        # 2026-11-28: skipped workflow_run re-checks sat newest and made the hub look RECOVERING
+        r = probe([run(1, "skipped", hour=12), run(2, "failure")])
+        self.assertEqual(r["state"], "REFUSED")
+        self.assertEqual(r["probed"], 1)
+        self.assertEqual(probe([run(1, "skipped")])["state"], "IDLE")
+
+    def test_real_failure_is_execution_not_refusal(self):
+        self.assertEqual(probe([run(1, "failure")], started={1})["state"], "AVAILABLE")
+
+    def test_degraded_recovering_and_reason_classes(self):
+        self.assertEqual(probe([run(2, "failure", hour=12), run(1, "success")])["state"], "DEGRADED")
+        self.assertEqual(probe([run(2, "success", hour=12), run(1, "failure")])["state"], "RECOVERING")
+        self.assertEqual(probe([run(1, "failure")], note="Spending limit reached")["reason"], "SPENDING_LIMIT")
+        self.assertEqual(probe([run(1, "failure")], note=None)["reason"], "RUNNER_UNAVAILABLE")
+
+    def test_stale_and_unreadable_make_no_claim(self):
+        self.assertEqual(probe([run(1, "success", day=1)])["state"], "STALE")
+        self.assertEqual(probe([], unreadable=True)["state"], "UNREADABLE")
+
+
+class Fleet(unittest.TestCase):
+    def rows(self, *states):
+        return [{"state": s} for s in states]
+
+    def test_fleet_state(self):
+        f = ca.fleet_state
+        self.assertEqual(f(self.rows("REFUSED", "UNREADABLE", "STALE")), "REFUSED")
+        self.assertEqual(f(self.rows("REFUSED", "AVAILABLE")), "PARTIAL")
+        self.assertEqual(f(self.rows("AVAILABLE", "IDLE")), "AVAILABLE")
+        self.assertEqual(f(self.rows("UNREADABLE", "STALE")), "UNKNOWN")
+
+    def test_observation_holds_pulse_when_refused(self):
+        obs = ca.observe(("O/R",), fake([run(1, "failure")]), now=NOW)
+        self.assertEqual(obs["fleet_state"], "REFUSED")
+        self.assertTrue(obs["pulse_advice"].startswith("HOLD"))
+        self.assertEqual(obs["schema"], ca.SCHEMA)
+
+
+if __name__ == "__main__":
+    unittest.main()
