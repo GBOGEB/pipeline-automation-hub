@@ -1,0 +1,39 @@
+# Self-test of the landing gate and census (mission-control/landing_gate).
+name: Landing gate self-test
+
+on:
+  pull_request:
+    paths:
+      - mission-control/landing_gate/**
+      - mission-control/federation-atlas/source_freshness.py
+      - mission-control/jade_temple/tools/private_boundary.py
+      - .github/workflows/landing-gate*.yml
+      - .github/workflows/landing-census.yml
+  push:
+    branches: [master]
+    paths:
+      - mission-control/landing_gate/**
+      - mission-control/federation-atlas/source_freshness.py
+      - mission-control/jade_temple/tools/private_boundary.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    name: landing-gate-selftest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Unit tests (zero collected fails)
+        run: |
+          set -o pipefail
+          python -m unittest discover -s mission-control/landing_gate/tests -p 'test_*.py' -v 2>&1 | tee selftest.log
+          grep -qE '^Ran [1-9][0-9]* tests?' selftest.log || { echo "::error::zero tests ran"; exit 1; }
