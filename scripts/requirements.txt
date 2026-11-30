@@ -82,7 +82,7 @@ chardet>=7.7.0
 pathspec>=1.1.1
 
 # Parallel processing
-multiprocessing-logging>=0.4.0
+multiprocessing-logging>=0.4.1
 
 # Progress bars for long operations
 tqdm>=4.70.1
