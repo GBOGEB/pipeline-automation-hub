@@ -55,7 +55,7 @@ mypy>=2.4.1
 
 # Documentation generation
 sphinx>=9.2.0
-sphinx-rtd-theme>=3.1.0
+sphinx-rtd-theme>=3.1.1
 
 # Environment management
 python-dotenv>=1.2.4
