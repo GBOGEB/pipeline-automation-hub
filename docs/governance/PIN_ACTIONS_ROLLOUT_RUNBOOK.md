@@ -8,18 +8,20 @@ Every command block starts in the target repo:
 ```powershell
 Set-Location "C:\repos\<repo>"
 git fetch origin; git switch -c chore/pin-actions origin/<default>
+$TargetRepo = "GBOGEB/<repo>"   # replace with the actual owner/repo
 ```
 
-`pin_actions.py` lives in the hub. Run it from the hub checkout and pass the target repo's files, or copy nothing:
-`python "C:\repos\pah_tools\scripts\ci\pin_actions.py" ...`. In a repo other than the hub, `--frozen-blob-scan`
-and the rewrite guard look for pins inside the hub tree (`ROOT`); for a foreign repo run the scan from a
-checkout of that repo's own copy of the tool, or treat the scan as advisory (see "Remainder" on #1202).
+`pin_actions.py` lives in the hub. For a foreign repository, the scan and rewrite guard must run from
+that repository’s own reviewed copy of the tool: `ROOT` is derived from the tool location, not the current directory.
+Do not rewrite foreign workflow files using the hub checkout: its frozen-blob scan cannot establish the target’s
+pin dependencies. Until a target-root implementation is qualified (see #1202), an external scan is advisory only.
+Always pass `--self-repo $TargetRepo` so same-repository reusable workflows remain unpinned by design.
 
 ## 1. Scan (no network)
 
 ```powershell
-python scripts/ci/pin_actions.py --check                 # unpinned refs; exit 1 when any
-python scripts/ci/pin_actions.py --frozen-blob-scan      # workflows whose blob OID is pinned elsewhere
+python scripts/ci/pin_actions.py --self-repo $TargetRepo --check                 # unpinned refs; exit 1 when any
+python scripts/ci/pin_actions.py --self-repo $TargetRepo --frozen-blob-scan      # workflows whose blob OID is pinned elsewhere
 ```
 
 A **frozen** workflow is one whose current git blob OID appears in another tracked file: JADE outputs
@@ -29,8 +31,8 @@ Rewriting it changes the OID and silently breaks that pin. Record the frozen lis
 ## 2. Pin
 
 ```powershell
-python scripts/ci/pin_actions.py                         # refuses (exit 2, nothing written) if any target is frozen
-python scripts/ci/pin_actions.py --allow ci.yml --allow release.yml   # opt in per frozen file
+python scripts/ci/pin_actions.py --self-repo $TargetRepo # refuses (exit 2, nothing written) if any target is frozen
+python scripts/ci/pin_actions.py --self-repo $TargetRepo --allow ci.yml --allow release.yml   # opt in per frozen file
 ```
 
 Each pin is `owner/repo@<40-hex commit> # <tag>`. Resolution uses `gh api` (keyring auth; `unset GITHUB_TOKEN GH_TOKEN` on 401).
