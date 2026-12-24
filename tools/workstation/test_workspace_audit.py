@@ -159,9 +159,24 @@ class WorkspaceAuditTriage(unittest.TestCase):
         self.assertIn("lookup failed", r["Reasons"][-1])
 
     def test_tree_identical_twin_is_landed(self) -> None:
-        r = self.triage({"diff --quiet --no-renames --no-ext-diff HEAD origin/feature --": ok()})
+        r = self.triage(self.twin_tree(f"{TWIN}\trefs/heads/feature"))
         self.assertEqual(r["Class"], "LANDED")
         self.assertEqual(r["Reasons"], ["tree identical to origin/feature"])
+
+    def twin_tree(self, *live: str) -> dict:
+        """The cached origin/feature (tip TWIN) has HEAD's tree; ``live`` is what the server lists."""
+        return {"ls-remote --heads origin": ok(*live), "rev-parse origin/feature": ok(TWIN),
+                "diff --quiet --no-renames --no-ext-diff HEAD origin/feature --": ok()}
+
+    def test_tree_twin_deleted_or_moved_on_the_server_is_not_landed(self) -> None:
+        for live in (f"{OLD}\trefs/heads/master", f"{OLD}\trefs/heads/feature"):
+            with self.subTest(live=live):
+                self.assertEqual(self.triage(self.twin_tree(live))["Class"], "PUSH-ME")
+
+    def test_tree_twin_is_not_trusted_when_origin_is_unreachable(self) -> None:
+        git = self.twin_tree()
+        del git["ls-remote --heads origin"]
+        self.assertEqual(self.triage(git)["Class"], "PUSH-ME")
 
     # (3) pre-purge history --------------------------------------------------------------------
     def test_pre_purge_history_is_stale_and_never_push(self) -> None:
