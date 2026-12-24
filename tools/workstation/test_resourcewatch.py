@@ -172,3 +172,39 @@ def test_onedrive_cached_measurement_unknown_zero_and_timestamp():
     assert got[0] == "not measured yet"
     assert "cached at 2026-12-01" in got[1] and "0" in got[1]
     assert "cached at 2026-12-01" in got[2] and "1" in got[2]
+
+def test_installed_launcher_preserves_unicode_path_and_executes_stub():
+    # The helper writes only a launcher in a disposable directory. This does
+    # not install a task, alter registry keys or run ResourceWatch itself.
+    result = run(r"""
+$ErrorActionPreference = 'Stop'
+$root = Join-Path ([IO.Path]::GetTempPath()) ("rw-" + [Guid]::NewGuid().ToString("N") + [char]0xE9)
+New-Item -ItemType Directory -Path $root | Out-Null
+try {
+    $stub = Join-Path $root 'ResourceWatch.ps1'
+    $vbs = Join-Path $root 'run-hidden.vbs'
+    $sentinel = Join-Path $root 'launched.txt'
+    @'
+param([string]$Mode)
+if ($Mode -eq 'Check') {
+    [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'launched.txt'), 'OK')
+}
+'@ | Set-Content -LiteralPath $stub -Encoding ASCII
+    Write-WatchLauncher -LauncherPath $vbs -ScriptPath $stub -PowerShellPath $PsExe
+    $bytes = [IO.File]::ReadAllBytes($vbs)
+    if ($bytes[0] -ne 255 -or $bytes[1] -ne 254) { throw 'missing UTF16LE BOM' }
+    if (-not ([IO.File]::ReadAllText($vbs).Contains($stub))) { throw 'Unicode path lost' }
+    & (Join-Path $env:SystemRoot 'System32\cscript.exe') //NoLogo $vbs
+    if ($LASTEXITCODE -ne 0) { throw 'WSH launcher failed' }
+    for ($i = 0; $i -lt 100 -and -not (Test-Path -LiteralPath $sentinel); $i++) {
+        Start-Sleep -Milliseconds 100
+    }
+    if (-not (Test-Path -LiteralPath $sentinel)) { throw 'stub did not execute' }
+    if ([IO.File]::ReadAllText($sentinel) -ne 'OK') { throw 'stub result invalid' }
+    'UNICODE_LAUNCHER_OK'
+} finally {
+    Remove-Item -LiteralPath $root -Recurse -Force
+}
+""")
+    assert result.splitlines()[-1] == "UNICODE_LAUNCHER_OK"
+
