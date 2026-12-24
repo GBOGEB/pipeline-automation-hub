@@ -99,15 +99,28 @@ def load_registry(root: Path) -> dict[str, dict[str, list[str]]]:
 NOT_STARTED = "not_started"
 
 
-def mark_unstarted_failures(repo: str, latest: dict[str, dict], paths, lookup=gh) -> None:
+def mark_unstarted_failures(repo: str, latest: dict[str, dict], paths, lookup=gh,
+                            history: dict[str, list[dict]] | None = None) -> None:
     """A failed run whose jobs never ran a step (no runner: billing, spending limit,
     runner outage) proves nothing about the code: its conclusion becomes not_started,
-    which classifies as UNKNOWN, never FAIL or PASS."""
+    which classifies as UNKNOWN, never FAIL or PASS.
+
+    Because it proves nothing, it also cannot supersede evidence: when ``history``
+    (completed runs of the path on this SHA, oldest first) holds an earlier run that
+    did start, that run is the latest evidence instead. Each earlier failure is checked
+    the same way, so only a run that executed a step can stand."""
     for path in paths:
-        run = latest.get(path)
-        if run and run["conclusion"] == "failure":
-            if not any_job_started(repo, run["id"], run.get("run_attempt"), lookup):
-                latest[path] = dict(run, conclusion=NOT_STARTED)
+        candidates = list(reversed((history or {}).get(path) or ([latest[path]] if path in latest else [])))
+        first_unstarted = None
+        for run in candidates:
+            if run["conclusion"] == "failure" and not any_job_started(repo, run["id"], run.get("run_attempt"), lookup):
+                first_unstarted = first_unstarted or dict(run, conclusion=NOT_STARTED)
+                continue
+            latest[path] = run
+            break
+        else:
+            if first_unstarted:
+                latest[path] = first_unstarted
 
 
 def head_runs(repo: str, sha: str, lookup=gh) -> list[dict]:
@@ -197,13 +210,15 @@ def observe_repo(repo: str, prev_row: dict | None, lookup=gh, declared: dict[str
 
     runs = head_runs(repo, sha, lookup)
     latest: dict[str, dict] = {}
+    history: dict[str, list[dict]] = {}
     for run in sorted(runs, key=lambda r: r["created_at"]):
         if run["status"] == "completed":
             latest[run["path"]] = run
+            history.setdefault(run["path"], []).append(run)
     declared = declared or {}
     wf = evidence_workflows(prev_row, repo, lookup) if set(RUN_GATES) - set(declared) else {}
     evidence_paths = {p for ps in declared.values() for p in ps} | set(wf.values())
-    mark_unstarted_failures(repo, latest, sorted(evidence_paths), lookup)
+    mark_unstarted_failures(repo, latest, sorted(evidence_paths), lookup, history)
     for gid in RUN_GATES:
         if gid in declared:
             status, url, why = classify_gate(declared[gid], latest)
