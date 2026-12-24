@@ -125,6 +125,17 @@ class RootNextControlSafetyTests(unittest.TestCase):
         self.assertTrue(new["delta"]["basis_comparable"])
         self.assertFalse(new["delta"]["material_change"])
 
+    def test_observation_declared_private_repo_hides_its_root_rows(self):
+        repo = "GBOGEB/synthetic-private"
+        out = portfolio.project(
+            as_of=AS_OF, source_sha=BASE_SHA, plan=plan(task()),
+            observation=observation({"repo": repo, "private": True}),
+            root_next={"schema": root_control.SCHEMA,
+                       "items": [root_item(repo=repo, root_id="SECRET-ROOT-1", issue_pr=[])]})
+        self.assertEqual(out["root_next_control"]["items"], [])
+        self.assertEqual(out["root_next_control"]["private_aggregate"], 1)
+        self.assertNotIn("SECRET-ROOT-1", json.dumps(out))
+
     def test_changed_root_id_or_readme_blob_is_not_comparable(self):
         original = portfolio.project(
             as_of=AS_OF, source_sha=BASE_SHA, plan=plan(task()),

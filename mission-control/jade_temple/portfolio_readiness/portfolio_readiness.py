@@ -380,8 +380,10 @@ def project(*, as_of: str, source_sha: str, jade: Path = JADE,
     root_spec = importlib.util.spec_from_file_location("jade_root_next_control", HERE / "root_next_control.py")
     root_mod = importlib.util.module_from_spec(root_spec)
     root_spec.loader.exec_module(root_mod)
-    root_projection = root_mod.project(root_next, private)
+    # observations() adds observation-declared private repositories to ``private``;
+    # it must run first, or their ROOT rows would be exported in full.
     observed = observations(observation, at, private)
+    root_projection = root_mod.project(root_next, private)
     if issue_snapshot is not None:
         for row in observed["repos"]:
             issue_head = issue_snapshot.get("repos", {}).get(row["repo"], {}).get("head_sha")
