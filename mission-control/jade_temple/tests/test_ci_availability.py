@@ -25,10 +25,11 @@ def fake(runs, started=(), note=BILL, unreadable=False):
             raise subprocess.CalledProcessError(1, ["gh"])
         if path.startswith("repos/O/R/actions/runs?"):
             return {"workflow_runs": list(runs)}
-        if "/attempts/1/jobs" in path:
+        if "/attempts/" in path and "/jobs" in path:
             rid = int(path.split("/actions/runs/")[1].split("/")[0])
+            attempt = int(path.split("/attempts/")[1].split("/")[0])
             steps = [{"name": "s"}] if rid in started or any(r["id"] == rid and r["conclusion"] == "success" for r in runs) else []
-            return {"total_count": 1, "jobs": [{"id": 1000 + rid, "run_attempt": 1, "steps": steps}]}
+            return {"total_count": 1, "jobs": [{"id": 1000 + rid, "run_attempt": attempt, "steps": steps}]}
         if path.startswith("repos/O/R/check-runs/"):
             return [{"message": note}] if note else []
         raise AssertionError(path)
@@ -104,6 +105,34 @@ class Probe(unittest.TestCase):
     def test_mixed_unknown_and_refusal_does_not_hold(self):
         self.assertEqual(ca.fleet_state([{"state": "REFUSED"}, {"state": "UNKNOWN"}]), "PARTIAL")
         self.assertEqual(ca.fleet_state([{"state": "UNKNOWN"}]), "UNKNOWN")
+
+    def test_rerun_freshness_and_chronological_order_use_attempt_start(self):
+        rerun = dict(run(1, "success", day=1), run_attempt=2,
+                     run_started_at="2026-11-28T15:00:00Z")
+        recent = run(2, "failure", hour=12)
+        row = probe([recent, rerun])
+        self.assertEqual(row["state"], "RECOVERING")
+        self.assertEqual(row["newest_run_at"], rerun["run_started_at"])
+        self.assertEqual(row["last_executed_at"], rerun["run_started_at"])
+        self.assertEqual(probe([rerun])["state"], "AVAILABLE")
+        self.assertEqual(ca.fleet_state([probe([rerun])]), "AVAILABLE")
+
+    def test_rerun_without_qualified_timestamp_is_unknown(self):
+        for timestamp in (None, "invalid"):
+            with self.subTest(timestamp=timestamp):
+                rerun = dict(run(1, "success", day=1), run_attempt=2,
+                             run_started_at=timestamp)
+                row = probe([run(2, "success"), rerun])
+                self.assertEqual(row["state"], "UNKNOWN")
+                self.assertIsNone(row["newest_run_at"])
+                self.assertIsNone(row["newest_age_days"])
+
+    def test_refusal_timestamps_use_attempt_start(self):
+        rerun = dict(run(1, "failure", day=1), run_attempt=2,
+                     run_started_at="2026-11-28T14:00:00Z")
+        row = probe([rerun])
+        self.assertEqual(row["state"], "REFUSED")
+        self.assertEqual(row["earliest_refused_in_probe_at"], rerun["run_started_at"])
 
     def test_stale_and_unreadable_make_no_claim(self):
         self.assertEqual(probe([run(1, "success", day=1)])["state"], "STALE")
