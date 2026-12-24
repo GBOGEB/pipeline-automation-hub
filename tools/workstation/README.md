@@ -44,7 +44,7 @@ On 2026-11-08 only 2 of 16 PUSH-ME entries held real unlanded work (#1167). Push
 1. **On a remote branch** (LANDED). `git branch -r --contains HEAD` finds it, or a branch tip from `git ls-remote --heads origin` equals HEAD. This also covers detached HEADs and single-branch clones.
 2. **In a merged PR** (LANDED). `gh api repos/<owner>/<repo>/commits/<sha>/pulls` lists a merged PR.
 3. **Tree-identical twin** (LANDED). `git diff --quiet HEAD <ref>` passes for the upstream, `origin/<branch>` or the default branch. This covers a rebased copy, a twin merge and an empty commit.
-4. **Pre-purge history** (STALE). The oldest unpushed commit has a twin on the default branch with the same author date, author and subject. Pushing it would put purged history back into the repo.
+4. **Pre-purge history** (STALE). The oldest unpushed commit has a twin on the default branch with the same author date, author and subject, and that twin lacks paths the local commit touches (or git cannot tell). A twin with the same paths is a cherry-pick: the work stays PUSH-ME with a note to confirm. Pushing it would put purged history back into the repo.
 5. **Public repo guard** (PUBLIC-RISK). `gh api repos/<owner>/<repo>` says the repo is public, and HEAD tracks office or PDF files that the upstream or default branch lacks.
 
 Only an entry that passes all five checks stays PUSH-ME. Before you push, still read its log. A clone with no remote, or a probe branch, needs the owner's decision.

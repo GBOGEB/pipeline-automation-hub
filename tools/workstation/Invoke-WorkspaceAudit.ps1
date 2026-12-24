@@ -254,9 +254,19 @@ function Get-PushTriage {
             Where-Object { $p = $_ -split "`t", 4; $p.Count -eq 4 -and $p[0] -ne $o[0] -and $p[1] -eq $o[1] -and $p[2] -eq $o[2] -and $p[3] -eq $o[3] } |
             Select-Object -First 1
         if ($twin) {
-            $res.Class = 'STALE'; $res.NeverPush = $true
-            $res.Reasons += "pre-purge history: oldest unpushed $($o[0].Substring(0, 8)) has twin $(($twin -split "`t")[0].Substring(0, 9)) on $DefaultRef (same author date); never push"
-            return [pscustomobject]$res
+            # A purge drops paths from the commit; a cherry-pick or rebase keeps them. Only a commit that
+            # touches paths its twin lacks is purge evidence. If git cannot answer, fail closed (STALE).
+            $twinSha = ($twin -split "`t")[0]
+            $mine = & $run @('-c', 'core.quotePath=false', 'diff-tree', '--root', '--no-commit-id', '--name-only', '-r', $o[0])
+            $theirs = & $run @('-c', 'core.quotePath=false', 'diff-tree', '--root', '--no-commit-id', '--name-only', '-r', $twinSha)
+            $known = $mine.Code -eq 0 -and $theirs.Code -eq 0
+            $dropped = @($mine.Out | Where-Object { $_ -and $_ -cnotin @($theirs.Out) })
+            if (-not $known -or $dropped) {
+                $res.Class = 'STALE'; $res.NeverPush = $true
+                $res.Reasons += "pre-purge history: oldest unpushed $($o[0].Substring(0, 8)) has twin $(($twin -split "`t")[0].Substring(0, 9)) on $DefaultRef (same author date); never push"
+                return [pscustomobject]$res
+            }
+            $notes += "oldest unpushed $($o[0].Substring(0, 8)) has twin $($twinSha.Substring(0, 9)) on $DefaultRef with the same paths: confirm it is a cherry-pick and not redacted history before pushing"
         }
     }
 
@@ -275,7 +285,8 @@ function Get-PushTriage {
             $Cache[$key] = $vis
         }
         if ($Cache[$key] -ne 'true') {
-            $tracked = @((& $run @('-c', 'core.quotePath=false', 'ls-files')).Out | Where-Object { $_ -match $script:OfficeFilePattern })
+            # HEAD's tree, not the index: a push publishes HEAD even when the deletion is only staged.
+            $tracked = @((& $run @('-c', 'core.quotePath=false', 'ls-tree', '-r', '--name-only', 'HEAD')).Out | Where-Object { $_ -match $script:OfficeFilePattern })
             if ($tracked) {
                 $remoteRef = @($State.Upstream, $DefaultRef) | Where-Object { $_ } | Select-Object -First 1
                 $onRemoteSet = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)

@@ -165,6 +165,30 @@ class WorkspaceAuditTriage(unittest.TestCase):
         self.assertTrue(r["NeverPush"])
         self.assertIn("never push", r["Reasons"][0])
 
+    def twin_git(self, mine: dict, theirs: dict) -> dict:
+        line = "\t1729000000\tdev@example.invalid\tA10 phase b"
+        paths = "-c core.quotePath=false diff-tree --root --no-commit-id --name-only -r "
+        return {
+            f"log --reverse {FMT} HEAD --not --remotes": ok(OLD + line, HEAD + "\t1730000000\tdev@example.invalid\tlater"),
+            f"log {FMT} origin/master": ok(TWIN + line),
+            paths + OLD: mine, paths + TWIN: theirs,
+        }
+
+    def test_twin_that_dropped_paths_is_purge_evidence(self) -> None:
+        r = self.triage(self.twin_git(ok("a.py", "secret.docx"), ok("a.py")))
+        self.assertEqual(r["Class"], "STALE")
+        self.assertTrue(r["NeverPush"])
+
+    def test_cherry_picked_first_commit_keeps_later_work_pushable(self) -> None:
+        r = self.triage(self.twin_git(ok("a.py"), ok("a.py")))
+        self.assertEqual(r["Class"], "PUSH-ME")
+        self.assertFalse(r["NeverPush"])
+        self.assertTrue(any("confirm it is a cherry-pick" in x for x in r["Reasons"]), r["Reasons"])
+
+    def test_unreadable_twin_paths_fail_closed(self) -> None:
+        r = self.triage(self.twin_git(ok("a.py"), {"Code": 128, "Out": [], "Err": "bad object"}))
+        self.assertEqual(r["Class"], "STALE")
+
     def test_same_subject_other_author_date_is_not_stale(self) -> None:
         r = self.triage({
             f"log --reverse {FMT} HEAD --not --remotes": ok(OLD + "\t1729000000\tdev@example.invalid\tA10"),
@@ -175,7 +199,7 @@ class WorkspaceAuditTriage(unittest.TestCase):
     # (4) public repo guard --------------------------------------------------------------------
     def office_git(self) -> dict:
         return {
-            "-c core.quotePath=false ls-files": ok("README.md", "contracts/QPS Addendum.docx", "scan.PDF"),
+            "-c core.quotePath=false ls-tree -r --name-only HEAD": ok("README.md", "contracts/QPS Addendum.docx", "scan.PDF"),
             "-c core.quotePath=false ls-tree -r --name-only origin/master": ok("README.md", "scan.PDF"),
         }
 
@@ -201,7 +225,7 @@ class WorkspaceAuditTriage(unittest.TestCase):
     def test_unknown_visibility_without_office_files_stays_push_me(self) -> None:
         r = self.triage({})
         self.assertEqual(r["Class"], "PUSH-ME")
-        self.assertIn("-c core.quotePath=false ls-files", " ".join(r["Calls"]))
+        self.assertIn("-c core.quotePath=false ls-tree -r --name-only HEAD", " ".join(r["Calls"]))
 
     def test_real_unlanded_work_stays_push_me(self) -> None:
         r = self.triage({})
