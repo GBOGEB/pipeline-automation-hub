@@ -50,6 +50,29 @@ using System.Runtime.InteropServices;
 public static class RWNative {
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     public static extern bool SetFileAttributesW(string path, uint attrs);
+    // FindFirstFile returns the reparse tag without following the entry or opening its payload.
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct FIND_DATA {
+        public uint attributes;
+        public System.Runtime.InteropServices.ComTypes.FILETIME creation, access, write;
+        public uint sizeHigh, sizeLow, reserved0, reserved1;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string name;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 14)] public string alternate;
+    }
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, ExactSpelling = true)]
+    static extern IntPtr FindFirstFileW(string path, out FIND_DATA data);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool FindClose(IntPtr handle);
+    public static bool IsCloudTag(uint tag) {
+        // IO_REPARSE_TAG_CLOUD and CLOUD_1 .. CLOUD_F; no name-surrogate tags.
+        return (tag & 0xFFFF0FFFu) == 0x9000001Au;
+    }
+    public static bool IsCloudReparsePoint(string path) {
+        FIND_DATA data;
+        IntPtr handle = FindFirstFileW(path, out data);
+        if (handle == new IntPtr(-1)) return false;
+        try { return (data.attributes & 0x400u) != 0 && IsCloudTag(data.reserved0); }
+        finally { FindClose(handle); }
+    }
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
     [StructLayout(LayoutKind.Sequential)] struct LII { public uint cbSize; public uint dwTime; }
@@ -151,6 +174,15 @@ function Get-MinutesSince([hashtable]$Table, [string]$Key) {
 }
 
 function Format-GB([double]$Bytes) { '{0:N1} GB' -f ($Bytes / 1GB) }
+
+function Format-OneDriveCachedBytes([hashtable]$OneDrive, [string]$Key) {
+    if (-not $OneDrive.ContainsKey($Key) -or $null -eq $OneDrive[$Key] -or -not $OneDrive['lastUnpin']) {
+        return 'not measured yet'
+    }
+    try { $when = (To-Date $OneDrive['lastUnpin']).ToString('o') }
+    catch { return 'measurement time unknown' }
+    return ('{0} (cached at {1})' -f (Format-GB ([double]$OneDrive[$Key])), $when)
+}
 
 function Get-FolderBytes([string]$Path) {
     if (-not (Test-Path $Path)) { return 0 }
@@ -351,6 +383,7 @@ function Invoke-Cleanup([string]$Name, [hashtable]$State, [bool]$Urgent) {
 }
 
 function Start-UnpinJob([int]$Days) {
+    if ($DryRun) { return }
     $lock = Join-Path $Here 'unpin.lock'
     if (Test-Path $lock) {
         $pidText = Get-Content $lock -ErrorAction SilentlyContinue
@@ -361,19 +394,34 @@ function Start-UnpinJob([int]$Days) {
     Write-Log "started OneDrive online-only pass for files idle $Days+ days"
 }
 
+function Test-UnpinEntrySafe($Item) {
+    # Only ordinary entries and recognized cloud placeholders are eligible.
+    # Junctions, symlinks, unknown tags and unreadable tags fail closed.
+    return (-not (Test-IsLink $Item)) -or [RWNative]::IsCloudReparsePoint($Item.FullName)
+}
+
 function Invoke-Unpin([int]$Days, [hashtable]$State) {
+    # Explicitly no-op before the worker lock, state, logging or attribute mutations.
+    if ($DryRun) { return }
     $root = $env:OneDriveCommercial
     if (-not $root) { $root = $env:OneDrive }
     if (-not $root -or -not (Test-Path $root)) { Write-Log 'unpin: no OneDrive folder'; return }
+    $rootItem = Get-Item -LiteralPath $root -Force -ErrorAction SilentlyContinue
+    if (-not $rootItem -or -not $rootItem.PSIsContainer -or -not (Test-UnpinEntrySafe $rootItem)) {
+        Write-Log 'unpin: root is not a safe OneDrive directory'; return
+    }
     Set-Content (Join-Path $Here 'unpin.lock') $PID
     $cut = (Get-Date).AddDays(-$Days)
     $marked = 0; $markedBytes = 0.0; $waiting = 0.0; $pinned = 0.0; $cloud = 0.0
     $stack = New-Object System.Collections.Stack
-    $stack.Push((Get-Item -LiteralPath $root))
+    $stack.Push($rootItem)
     while ($stack.Count -gt 0) {
         $dir = $stack.Pop()
+        $dir = Get-Item -LiteralPath $dir.FullName -Force -ErrorAction SilentlyContinue
+        if (-not $dir -or -not (Test-UnpinEntrySafe $dir)) { continue }
         try { $entries = @($dir.EnumerateFileSystemInfos()) } catch { continue }
         foreach ($e in $entries) {
+            if (-not (Test-UnpinEntrySafe $e)) { continue }
             $a = [int]$e.Attributes
             if ($e -is [IO.DirectoryInfo]) {
                 if ($e.Name -ne '.git' -and -not ($a -band $FILE_PINNED)) { $stack.Push($e) }
@@ -497,7 +545,7 @@ function Invoke-DiskCheck([hashtable]$State) {
     $State['diskBand'] = $bandName
     Write-Log ("disk: {0} GB free, band {1}, freed {2}; pagefile {3}, recycle bin {4}, OneDrive waiting {5}, cloud {6}" -f
         $free, $bandName, (Format-GB $freed), (Format-GB (Get-PagefileBytes)), (Format-GB (Get-RecycleBinBytes)),
-        (Format-GB ([double]$State.oneDrive['waitingBytes'])), (Format-GB ([double]$State.oneDrive['cloudBytes'])))
+        (Format-OneDriveCachedBytes $State.oneDrive 'waitingBytes'), (Format-OneDriveCachedBytes $State.oneDrive 'cloudBytes'))
     if ($runaway -and -not $clogged -and (Get-MinutesSince $State.lastNotify 'diskDrop') -ge 60) {
         $State.lastNotify['diskDrop'] = $now.ToString('o')
         Show-Toast "C: space dropping fast ($free GB free)" "$runaway If RAM is low, the page file grows: close idle programs." 'warning'
@@ -519,7 +567,9 @@ function Invoke-DiskCheck([hashtable]$State) {
     $bin = Get-RecycleBinBytes
     if ($bin -gt 1GB) { $parts += "Recycle Bin holds $(Format-GB $bin): empty it." }
     $waiting = $State.oneDrive['waitingBytes']
-    if ($waiting -gt 1GB) { $parts += "OneDrive: $(Format-GB $waiting) waiting to upload before it can be freed." }
+    if ($waiting -gt 1GB -and $State.oneDrive['lastUnpin']) {
+        $parts += "OneDrive last pass (not current): $(Format-OneDriveCachedBytes $State.oneDrive 'waitingBytes') was waiting to upload."
+    }
     if ($oneDriveProblem) { $parts += $oneDriveProblem }
     if ($clogged) { $parts = @("Clogged: $($reasons -join '; ').") + $parts }
     $advice = if ($clogged) { ($Config.disk.bands | Sort-Object maxFreeGB | Select-Object -First 1).advice } else { $band.advice }
@@ -692,7 +742,8 @@ function Show-Status {
     "C: free            : $free GB  (band: $(if ($band) { $band.name + ' / ' + $band.level } else { 'ok' }))"
     "Clean-ups in band  : $((Get-CleanupsFor $band) -join ', ')"
     "Recycle Bin        : $(Format-GB (Get-RecycleBinBytes))"
-    "OneDrive waiting   : $(if ($state.oneDrive['waitingBytes']) { Format-GB $state.oneDrive['waitingBytes'] } else { 'not measured yet' })"
+    "OneDrive waiting   : $(Format-OneDriveCachedBytes $state.oneDrive 'waitingBytes')"
+    "OneDrive cloud     : $(Format-OneDriveCachedBytes $state.oneDrive 'cloudBytes')"
     "OneDrive queue     : $($state.oneDrive['queue'])"
     "RAM available      : $($mem.AvailPct)% ($($mem.AvailGB) of $($mem.TotalGB) GB), commit $($mem.CommitPct)%"
     $edge = Get-EdgeSummary
@@ -749,6 +800,7 @@ switch ($Mode) {
     'Status' { Show-Status }
     'Review' { Invoke-Review }
     'Unpin' {
+        if ($DryRun) { 'Unpin dry-run: no attributes, lock or state changed.'; return }
         $state = Read-State
         Invoke-Unpin $UnpinDays $state
         # Merge only the unpin figures onto the latest state, under the lock a Check also takes.
