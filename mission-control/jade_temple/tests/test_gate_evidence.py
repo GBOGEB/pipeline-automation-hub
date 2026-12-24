@@ -39,7 +39,9 @@ def fake(pulls=(), reviews=(), tag_objs=None, releases=None):
             obj = tag_objs[name]
             return {"object": {"type": "commit", "sha": HEAD}} if obj is None else {"object": {"type": "tag", "sha": "t-" + name}}
         if path.startswith(f"repos/{R}/git/tags/t-"):
-            return tag_objs[path.rsplit("/t-", 1)[1]]
+            name = path.rsplit("/t-", 1)[1]
+            obj = tag_objs[name]
+            return dict(obj, tag=obj["tag"] or name)
         if path.startswith(f"repos/{R}/releases/tags/"):
             name = path.rsplit("/tags/", 1)[1]
             if name not in releases:
@@ -57,8 +59,9 @@ OWNER_EMAIL = "1+O@users.noreply.github.com"  # repo owner "O" (R = "O/R")
 MALLORY = "7+mallory@users.noreply.github.com"
 
 
-def tobj(sha=HEAD, verified=True, message="", email=OWNER_EMAIL):
-    return {"object": {"sha": sha}, "verification": {"verified": verified, "reason": "valid" if verified else "unsigned"},
+def tobj(sha=HEAD, verified=True, message="", email=OWNER_EMAIL, name=None):
+    """name: the name signed inside the tag object; None = the ref it is served under (see fake)."""
+    return {"tag": name, "object": {"sha": sha}, "verification": {"verified": verified, "reason": "valid" if verified else "unsigned"},
             "message": message, "tagger": {"name": "owner", "email": email}}
 
 
@@ -152,6 +155,8 @@ class H12(unittest.TestCase):
                   tags=(tag("v1.0"), tag("latest"))),
              "points at the release head"),
             (dict(objs={"v1.0": tobj(email=MALLORY)}), "not an owner identity"),
+            # a release ref aliased to the owner's signed scope tag borrows no authority
+            (dict(objs={"v1.0": tobj(name="jade-scope/r1")}), "signed as jade-scope/r1"),
         ]
         for kw, expect in cases:
             st, _, why = self.run_h12(**kw)

@@ -85,6 +85,10 @@ def _verified_tags_on(repo: str, sha: str, tags: list[dict], lookup: Lookup,
         obj = _annotated(repo, t["name"], lookup)
         if obj is None:
             why.append(f"{t['name']} is lightweight")
+        elif obj.get("tag") != t["name"]:
+            # The signature covers the name inside the tag object. A ref alias to an
+            # owner-signed object would otherwise borrow a signature given for another tag.
+            why.append(f"{t['name']} points at a tag object signed as {obj.get('tag') or 'no name'}")
         elif (obj.get("object") or {}).get("sha") != sha:
             why.append(f"{t['name']} does not point at the head commit")
         elif not (obj.get("verification") or {}).get("verified"):
