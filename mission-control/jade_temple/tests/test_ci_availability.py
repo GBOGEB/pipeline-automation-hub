@@ -72,6 +72,35 @@ class Probe(unittest.TestCase):
                 self.assertNotEqual(obs["fleet_state"], "REFUSED")
                 self.assertFalse(obs["pulse_advice"].startswith("HOLD"))
 
+    def test_inconclusive_job_population_does_not_prove_available(self):
+        for jobs, total in (([{"id": 10, "run_attempt": 2, "steps": []}], 1),
+                            ([{"id": 10, "run_attempt": 1, "steps": []}], 2)):
+            with self.subTest(jobs=jobs, total=total):
+                def lookup(path):
+                    if "/actions/runs?" in path:
+                        return {"workflow_runs": [run(1, "failure")]}
+                    if "/attempts/1/jobs" in path:
+                        return {"total_count": total, "jobs": jobs}
+                    raise AssertionError(path)
+                r = ca.probe_repo("O/R", lookup, now=NOW)
+                self.assertEqual((r["state"], r["executed"], r["unknown"]), ("UNKNOWN", 0, 1))
+
+    def test_refusal_annotation_on_later_same_attempt_job(self):
+        def lookup(path):
+            if "/actions/runs?" in path:
+                return {"workflow_runs": [run(1, "failure")]}
+            if "/attempts/1/jobs" in path:
+                return {"total_count": 2, "jobs": [
+                    {"id": 10, "run_attempt": 1, "steps": [], "conclusion": "skipped"},
+                    {"id": 11, "run_attempt": 1, "steps": [], "conclusion": "failure"}]}
+            if "/check-runs/10/annotations" in path:
+                return []
+            if "/check-runs/11/annotations" in path:
+                return [{"message": BILL}]
+            raise AssertionError(path)
+        r = ca.probe_repo("O/R", lookup, now=NOW)
+        self.assertEqual((r["state"], r["reason"], r["refused"]), ("REFUSED", "BILLING_LOCK", 1))
+
     def test_mixed_unknown_and_refusal_does_not_hold(self):
         self.assertEqual(ca.fleet_state([{"state": "REFUSED"}, {"state": "UNKNOWN"}]), "PARTIAL")
         self.assertEqual(ca.fleet_state([{"state": "UNKNOWN"}]), "UNKNOWN")
