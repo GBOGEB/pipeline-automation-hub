@@ -483,6 +483,21 @@ class TestFirstPassClosureGate(unittest.TestCase):
         self.assertNotIn("uses:", workflow)
         self.assertNotIn("secrets.", workflow)
 
+    def test_recheck_signal_is_a_protected_control_path(self):
+        policy = fpc.load_policy(str(ROOT.parent / "mission-control/quality/FIRST_PASS_CLOSURE_POLICY_v1.json"))
+        path = ".github/workflows/first-pass-closure-recheck.yml"
+        self.assertIn(path, policy["protected_control_paths"])
+        self.assertTrue((ROOT.parent / path).is_file())
+
+    def test_fork_recheck_finds_its_pr_by_exact_head_and_fails_closed(self):
+        workflow = (
+            ROOT.parent / ".github/workflows/first-pass-closure-gate.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("github.event.workflow_run.name == 'First-Pass Closure Recheck'", workflow)
+        self.assertIn("inputs.pr_number || github.event.workflow_run.head_sha }}", workflow)
+        head = workflow.index('echo "trigger_head_sha=$TRIGGER_HEAD_SHA"')
+        self.assertLess(head, workflow.index("pulls?state=open&base=master"))
+
     def test_repository_policy_exemption_is_valid_and_narrow(self):
         policy = fpc.load_policy(str(ROOT.parent / "mission-control/quality/FIRST_PASS_CLOSURE_POLICY_v1.json"))
         rule = policy["dependency_update_exemption"]

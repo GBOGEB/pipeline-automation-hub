@@ -247,4 +247,6 @@ Since 2026-12-02 GitHub blocks `pull_request_target` by default in public reposi
 
 A new head has no status until the gate runs on it, so it stays blocked by the required context. `issue_comment` carries no head SHA: it is the only trigger that looks the head up before invalidating. If that lookup fails, the job is red and writes no status.
 
+The recheck workflow is a protected control path: an ordinary PR that changes it is rejected. For a fork PR GitHub sends no PR number, so the recheck finds the open PR by its exact head. If that fails, the head gets a failure status. A fork's proof run still does not start the gate; use manual dispatch.
+
 `first-pass-closure-proof.yml` is unchanged on purpose. Its bytes are part of proof identity, so changing it would invalidate the proof of every open PR.
