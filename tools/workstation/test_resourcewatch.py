@@ -1,6 +1,7 @@
 """Dry-run tests for ResourceWatch.ps1: band selection and the junction skip (#1166)."""
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import tempfile
@@ -11,6 +12,9 @@ import pytest
 
 HERE = Path(__file__).resolve().parent / "ResourceWatch"
 PS = shutil.which("powershell.exe") or shutil.which("pwsh")
+REQUIRE_NATIVE = os.environ.get("RESOURCEWATCH_REQUIRE_NATIVE") == "1"
+if REQUIRE_NATIVE and PS is None:
+    raise RuntimeError("RESOURCEWATCH_NATIVE_POWERSHELL_UNAVAILABLE")
 pytestmark = pytest.mark.skipif(PS is None, reason="needs Windows PowerShell")
 
 
@@ -39,26 +43,36 @@ def test_deeper_cleanup_replaces_milder():
     assert "oneDriveUnpin30" in got and "oneDriveUnpin90" not in got
 
 
-def test_junction_skipped(tmp_path):
-    target = tmp_path / "target"
-    target.mkdir()
-    (target / "keep.txt").write_text("keep")
-    work = tmp_path / "work"
-    (work / "old").mkdir(parents=True)
-    (work / "old" / "a.txt").write_text("x")
+def test_junction_skipped():
+    # Keep the PowerShell child outside pytest's owner-only temporary folder.
+    scratch = Path(tempfile.gettempdir()) / f"rw-junction-{uuid.uuid4().hex}"
+    os.makedirs(scratch)
+    target = scratch / "target"
+    work = scratch / "work"
     link = work / "link"
-    made = subprocess.run(
-        [PS, "-NoProfile", "-Command",
-         f"New-Item -ItemType Junction -Path '{link}' -Target '{target}' | Out-Null"],
-        capture_output=True,
-    )
-    if made.returncode != 0 or not link.exists():
-        pytest.skip("cannot create a junction here")
-    run(f"[void](Remove-OlderThan '{work}' -1)")
-    assert (target / "keep.txt").exists(), "deleted through a junction"
-    assert link.exists(), "junction itself must be left alone"
-    assert not (work / "old").exists()
-
+    try:
+        target.mkdir()
+        (target / "keep.txt").write_text("keep")
+        (work / "old").mkdir(parents=True)
+        (work / "old" / "a.txt").write_text("x")
+        made = subprocess.run(
+            [PS, "-NoProfile", "-Command",
+             f"New-Item -ItemType Junction -Path '{link}' -Target '{target}' -ErrorAction Stop | Out-Null"],
+            capture_output=True, text=True, timeout=30,
+        )
+        if made.returncode != 0 or not link.exists():
+            if REQUIRE_NATIVE:
+                pytest.fail(f"native junction creation failed: {made.stderr}")
+            pytest.skip("cannot create a junction here")
+        run(f"[void](Remove-OlderThan '{work}' -1)")
+        assert (target / "keep.txt").read_text() == "keep", "deleted through a junction"
+        assert link.exists(), "junction itself must be left alone"
+        assert not (work / "old").exists()
+    finally:
+        # Remove the junction itself without walking through it before scratch cleanup.
+        if link.exists():
+            link.rmdir()
+        shutil.rmtree(scratch)
 
 def _merge(_tmp_path, disk: str, body: str) -> str:
     # Not tmp_path: Python 3.12+ makes owner-only temp folders that Windows PowerShell cannot read.
