@@ -1,17 +1,20 @@
 name: First-Pass Closure Gate
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled]
-    branches: [master]
+  # No pull_request_target: since 2026-12-02 GitHub blocks that event by default in public
+  # repositories, and every such run ended in startup_failure. The events below replace it.
   pull_request_review:
     types: [submitted, edited, dismissed]
     branches: [master]
-  # Re-evaluate when the allowlisted proof finishes, so a PR without a hand-written body receipt is
-  # judged on its derived exact-head runs. Only the event's PR number and head SHA are used; the
-  # controller is still checked out at the live PR base SHA, never from the triggering run.
+  # Codex reports a review without findings as a plain comment, not as a review event.
+  issue_comment:
+    types: [created, edited]
+  # Re-evaluate when the allowlisted proof finishes (new head), or when the recheck signal finishes
+  # (body, label or ready-for-review change on an unchanged head). Only the event's PR number and
+  # head SHA are used; the controller is still checked out at the live PR base SHA, never from the
+  # triggering run.
   workflow_run:
-    workflows: [First-Pass Closure Proof]
+    workflows: [First-Pass Closure Proof, First-Pass Closure Recheck]
     types: [completed]
   workflow_dispatch:
     inputs:
@@ -32,15 +35,20 @@ permissions:
   statuses: write
 
 concurrency:
-  group: first-pass-closure-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || inputs.pr_number }}
+  group: first-pass-closure-${{ github.event_name == 'issue_comment' && github.event.comment.user.login != 'chatgpt-codex-connector[bot]' && github.run_id || github.event.pull_request.number || github.event.issue.number || github.event.workflow_run.pull_requests[0].number || inputs.pr_number }}
   cancel-in-progress: true
 
 jobs:
   first-pass-closure:
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      ((github.event_name == 'pull_request_target' || github.event_name == 'pull_request_review') &&
+      (github.event_name == 'pull_request_review' &&
        github.event.pull_request.draft == false) ||
+      (github.event_name == 'issue_comment' &&
+       github.event.issue.pull_request != null &&
+       github.event.issue.state == 'open' &&
+       github.event.issue.draft != true &&
+       github.event.comment.user.login == 'chatgpt-codex-connector[bot]') ||
       (github.event_name == 'workflow_run' &&
        github.event.workflow_run.event == 'pull_request' &&
        github.event.workflow_run.head_repository.full_name == github.repository &&
@@ -50,10 +58,19 @@ jobs:
       - name: Capture trigger identity before fallible API calls
         id: trigger
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           case "${{ github.event_name }}" in
-            pull_request_target|pull_request_review)
+            issue_comment)
+              # This event carries no head SHA, so it is the one trigger that needs a lookup here.
+              # If the lookup fails, no status is written and the job is red. A new finding always
+              # arrives as a review event, which still invalidates the head before any lookup.
+              PR_NUMBER="${{ github.event.issue.number }}"
+              TRIGGER_HEAD_SHA="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq '.head.sha')"
+              ;;
+            pull_request_review)
               PR_NUMBER="${{ github.event.pull_request.number }}"
               TRIGGER_HEAD_SHA="${{ github.event.pull_request.head.sha }}"
               ;;

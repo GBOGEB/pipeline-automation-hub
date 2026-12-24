@@ -95,7 +95,7 @@ R5 demonstrated that byte-binding only the proof workflow is insufficient when t
 
 For ordinary governed PRs:
 
-1. `pull_request_target` resolves the live PR number, head SHA and base SHA without executing candidate content.
+1. a base-side event (see "Trigger events") resolves the live PR number, head SHA and base SHA without executing candidate content.
 2. the gate checks out the exact PR **base SHA** into a separate trusted controller directory;
 3. unit tests, policy and `first_pass_closure_gate.py` execute only from that base revision;
 4. the candidate exact-head proof run is treated as evidence data;
@@ -115,7 +115,7 @@ The candidate proof workflow now runs on every PR to `master`; it proves candida
 
 R6 established trusted-base admission, but its first independent review exposed a protected-path rename escape: GitHub represents a rename with both `filename` and `previous_filename`. Admission must therefore test **both** names against the protected controller set. Moving a protected controller to an unprotected destination is still a controller mutation and requires the bootstrap path.
 
-The trusted controller also publishes the FPC outcome directly on the resolved **PR head SHA** using status context `First-Pass Closure Gate / first-pass-closure`. This is required because the `pull_request_target` workflow/check-suite identity belongs to a trusted base-side event and is not, by itself, a branch-protection proof on the candidate head.
+The trusted controller also publishes the FPC outcome directly on the resolved **PR head SHA** using status context `First-Pass Closure Gate / first-pass-closure`. This is required because the base-side workflow/check-suite identity belongs to a trusted base-side event and is not, by itself, a branch-protection proof on the candidate head.
 
 Head-status lifecycle:
 
@@ -231,3 +231,20 @@ Unchanged by the waiver: the three exact-head proof runs, the control-plane boot
 Owner steps: create the label once (`gh label create fpc:codex-unavailable --color FBCA04 --description "Owner waiver: Codex usage limit reached on this head"`), then add it to a PR whose gate failed with that reason. The gate re-runs on `labeled`.
 
 Control-plane change: this section and the policy block are protected control paths. They merge only as an explicit bootstrap (see "Controller-maintenance bootstrap"), followed by a distinct non-controller canary PR that passes with the waiver.
+
+
+## R10 trigger events (2026-12-24)
+
+Since 2026-12-02 GitHub blocks `pull_request_target` by default in public repositories, so every such gate run ended in `startup_failure`. The gate no longer uses that event, and the repository keeps GitHub's default protection.
+
+| PR change | Event that re-evaluates the gate |
+|---|---|
+| New head (opened, pushed, reopened) | `workflow_run` after First-Pass Closure Proof |
+| Body receipt, label or ready-for-review | `workflow_run` after First-Pass Closure Recheck (no permissions, no checkout) |
+| Codex review with findings | `pull_request_review` |
+| Codex review without findings | `issue_comment`, only when its author is `chatgpt-codex-connector[bot]` |
+| Manual | `workflow_dispatch` with the expected head SHA |
+
+A new head has no status until the gate runs on it, so it stays blocked by the required context. `issue_comment` carries no head SHA: it is the only trigger that looks the head up before invalidating. If that lookup fails, the job is red and writes no status.
+
+`first-pass-closure-proof.yml` is unchanged on purpose. Its bytes are part of proof identity, so changing it would invalidate the proof of every open PR.

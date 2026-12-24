@@ -1,0 +1,24 @@
+name: First-Pass Closure Recheck
+
+# Signal only. The gate used to listen to these PR changes through pull_request_target, which GitHub
+# blocks by default in public repositories since 2026-12-02. This run has no permissions and checks
+# nothing out; its completion makes the trusted gate re-evaluate the PR through workflow_run.
+on:
+  pull_request:
+    types: [edited, labeled, unlabeled, ready_for_review]
+    branches: [master]
+
+permissions: {}
+
+concurrency:
+  group: first-pass-closure-recheck-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  signal:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Request a gate re-evaluation
+        run: echo "FPC_RECHECK_REQUESTED=1"
