@@ -362,14 +362,20 @@ def simulate(nodes: list[str], edges: list[tuple[str, str]], duration: dict | No
         while ready and len(running) < cap:
             _, c = heapq.heappop(ready)
             heapq.heappush(running, (t + cdur[c], c))
-        t, c = heapq.heappop(running)
-        completion[c] = t
-        for s in sorted(succ[c]):
-            remaining[s] -= 1
-            if remaining[s] == 0 and cdur[s] > 0:
-                heapq.heappush(ready, (keys[s], s))
-                if s in initially_blocked and first_unlock is None:
-                    first_unlock = t
+        # Release everything that finishes now before any freed worker picks again;
+        # otherwise the pick depends on the names of the tied items.
+        t = running[0][0]
+        finishing = []
+        while running and running[0][0] <= t + 1e-9:
+            finishing.append(heapq.heappop(running)[1])
+        for c in finishing:
+            completion[c] = t
+            for s in sorted(succ[c]):
+                remaining[s] -= 1
+                if remaining[s] == 0 and cdur[s] > 0:
+                    heapq.heappush(ready, (keys[s], s))
+                    if s in initially_blocked and first_unlock is None:
+                        first_unlock = t
     n_items = sum(len(members[c]) for c in work)
     flow_t = sum(completion[c] * len(members[c]) for c in work) / n_items if n_items else 0.0
     return {"policy": policy, "workers": workers, "wip_cap": cap, "makespan": round(t, 6),

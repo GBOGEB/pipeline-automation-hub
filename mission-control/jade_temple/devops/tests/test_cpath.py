@@ -201,6 +201,39 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(capped["wip_cap"], 2)
         self.assertGreaterEqual(capped["makespan"], free["makespan"])
 
+    def test_simultaneous_completions_do_not_depend_on_item_names(self):
+        # x and y finish together; the old loop refilled one worker before y's release was seen,
+        # so swapping the two names moved the makespan from 7 to 6.
+        spans = []
+        for x, y in (("a", "b"), ("b", "a")):
+            r = C.simulate([x, y, "T0", "T1", "T2"], [(y, "T0"), (x, "T1"), (x, "T2")],
+                           {x: 1, y: 1, "T0": 4, "T1": 2, "T2": 3}, workers=2, policy="PRIORITY",
+                           priority={"T0": 1, "T1": 2, "T2": 3})
+            spans.append(r["makespan"])
+        self.assertEqual(spans, [7.0, 7.0])
+
+    def test_a_private_cycle_on_the_critical_path_is_redacted(self):
+        P = load("cpath_pilot", HERE / "cpath_pilot.py")
+
+        class Fake:
+            build_graph = staticmethod(lambda snap: {"nodes": snap["nodes"], "edges": snap["edges"]})
+            dep_edges = staticmethod(lambda edges: edges)
+            _ts = staticmethod(lambda v: None)
+            priority_of = staticmethod(lambda n: (1.0, None))
+        node = {"open": True, "stub": False, "created_at": None}
+        priv, pub = "O/secret", "O/open"
+        a, b, c = f"{priv}#1", f"{priv}#2", f"{pub}#3"
+        snap = {"nodes": {k: dict(node) for k in (a, b, c)}, "edges": [(a, b), (b, a), (c, a)],
+                "repos": {priv: {"private": True, "head_sha": "x"}, pub: {"private": False, "head_sha": "y"}}}
+        orig, P._issue_rank = P._issue_rank, lambda: Fake
+        try:
+            out, _ = P.issue_pilot(snap)
+        finally:
+            P._issue_rank = orig
+        text = json.dumps({k: out[k] for k in ("critical_path", "deadlocks", "top_unlock")})
+        self.assertNotIn("secret", text)
+        self.assertIn("PRIVATE", out["critical_path"])
+
     def test_unknown_policy_rejected(self):
         with self.assertRaises(ValueError):
             C.simulate(TN, TE, policy="RANDOM")

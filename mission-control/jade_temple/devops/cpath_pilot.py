@@ -189,7 +189,9 @@ def issue_pilot(snap: dict) -> tuple[dict, tuple]:
     private = {full for full, rr in snap["repos"].items() if rr["private"]}
 
     def pub(k):
-        return k.rsplit("#", 1)[0] not in private
+        # cpm() names a condensed cycle "SCC(a+b)": every member must be public.
+        members = k[4:-1].split("+") if k.startswith("SCC(") else [k]
+        return all(m.rsplit("#", 1)[0] not in private for m in members)
 
     def show(keys):
         return [k if pub(k) else "PRIVATE" for k in keys]
