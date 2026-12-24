@@ -102,6 +102,33 @@ CREATED_RE = re.compile(r"\b(?:saved|wrote|written|created|exported|generated|re
 # User sentences that ask for a file to be produced, versus ones that point at a source to read.
 MAKE_INTENT_RE = re.compile(r"\b(?:build|create|make|write|save|export|generate|render|produce|draft|deliver)\b", re.I)
 READ_INTENT_RE = re.compile(r"\b(?:read|review|summari[sz]e|open|analy[sz]e|from|based on|look at)\b", re.I)
+# Assistant plans and read narration are not evidence of a produced file.
+COMPLETED_OUTPUT_RE = re.compile(
+    r"\b(?:saved|wrote|written|created|exported|generated|rendered|produced|delivered|built)\b"
+    r"|(?:^|\s)(?:outputs?|deliverables?|files? (?:created|saved))\s*:", re.I)
+NOT_COMPLETED_RE = re.compile(r"\b(?:will|would|could|should|plan(?:ned)?|intend|failed|unable|not|never)\b", re.I)
+
+
+def assistant_output_paths(text: str) -> set[str]:
+    paths = set()
+    split = (r"(?<=[.!?;])\s+|\n+|\s+and\s+(?=(?:I\s+)?"
+             r"(?:saved|wrote|created|exported|generated|rendered|produced|delivered|built)\b)")
+    for clause in re.split(split, text, flags=re.I):
+        match = COMPLETED_OUTPUT_RE.search(clause)
+        if not match or NOT_COMPLETED_RE.search(clause):
+            continue
+        # A completion clause can still name source files after 'from' or 'based on'.
+        # Only the produced part is evidence; do not promote earlier read narration.
+        prefix, suffix = clause[:match.start()], clause[match.end():]
+        if READ_INTENT_RE.search(prefix):
+            continue
+        source = READ_INTENT_RE.search(suffix)
+        if source:
+            suffix = suffix[:source.start()]
+        paths.update(output_paths(prefix + " " + suffix))
+    return paths
+
+
 # Shell commands that only read or list files; their path arguments are inputs.
 READONLY_CMD_RE = re.compile(
     r"^\s*(?:ls|dir|cat|type|head|tail|less|more|stat|wc|file|find|grep|rg|test|Test-Path|Get-ChildItem|gci"
@@ -262,10 +289,33 @@ def text_of(content) -> str:
     return "\n".join(out)
 
 
+def failed_tool_ids(paths: list[str]) -> set[str]:
+    """Find explicit tool-result errors before recording any matching call evidence."""
+    failed = set()
+    for path in paths:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                try:
+                    o = json.loads(line)
+                except ValueError:
+                    continue
+                if not isinstance(o, dict) or o.get("type") != "user":
+                    continue
+                c = (o.get("message") or {}).get("content")
+                if isinstance(c, list):
+                    for part in c:
+                        if (isinstance(part, dict) and part.get("type") == "tool_result"
+                                and part.get("is_error") is True
+                                and isinstance(part.get("tool_use_id"), str)):
+                            failed.add(part["tool_use_id"])
+    return failed
+
+
 def scan_transcript(paths: list[str]) -> dict:
     r = dict(bytes=0, user_turns=0, first_intent="", last_user="", last_outcome="",
              writes={}, edits=set(), outputs=set(), artifacts=set(), prs=set(),
              pasted=0, pasted_bytes=0, foldback=False, mentions=set(), compactions=0)
+    failed = failed_tool_ids(paths)
     for path in paths:
         r["bytes"] += os.path.getsize(path)
         with open(path, encoding="utf-8", errors="replace") as fh:
@@ -285,10 +335,16 @@ def scan_transcript(paths: list[str]) -> dict:
                         # A tool's listing names input/source paths, not produced files. Only a line
                         # that reports creating a file (e.g. "Saved D:\x.pdf") counts as an output,
                         # which keeps runtime-chosen output names a command reports.
-                        for ln in txt.splitlines():
-                            if CREATED_RE.search(ln):
-                                for m in output_paths(ln):
-                                    r["outputs"].add(norm(m))
+                        for part in c:
+                            if (not isinstance(part, dict) or part.get("type") != "tool_result"
+                                    or part.get("is_error") is True
+                                    or (isinstance(part.get("tool_use_id"), str)
+                                        and part["tool_use_id"] in failed)):
+                                continue
+                            for ln in text_of(part.get("content")).splitlines():
+                                if CREATED_RE.search(ln):
+                                    for m in output_paths(ln):
+                                        r["outputs"].add(norm(m))
                         continue
                     if "This session is being continued from a previous conversation" in txt:
                         r["compactions"] += 1
@@ -323,12 +379,14 @@ def scan_transcript(paths: list[str]) -> dict:
                                 r["last_outcome"] = tx[:900]
                             if FOLDBACK_RE.search(tx):
                                 r["foldback"] = True
-                            for m in output_paths(tx):
+                            for m in assistant_output_paths(tx):
                                 r["outputs"].add(norm(m))
                             r["artifacts"].update(ARTIFACT_RE.findall(tx))
                             r["prs"].update(f"{a}#{b}" for a, b in PR_RE.findall(tx))
                             r["mentions"].update(LOCAL_RE.findall(tx))
                         elif p.get("type") == "tool_use":
+                            if isinstance(p.get("id"), str) and p["id"] in failed:
+                                continue
                             inp = p.get("input") or {}
                             name = p.get("name", "")
                             fp = inp.get("file_path")
