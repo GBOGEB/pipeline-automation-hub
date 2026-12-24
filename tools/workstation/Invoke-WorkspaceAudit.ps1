@@ -200,6 +200,7 @@ function Get-PushTriage {
     #     LANDED here (fail closed: a false LANDED hides unpushed work). Detached HEADs and single-branch
     #     clones have no tracking refs, so exact tip equality is checked against every live branch.
     $onRemote = @(); $notes = @()   # notes only qualify a final PUSH-ME verdict
+    $live = $null   # live branch tips; stays $null when origin cannot be read
     if ($head) {
         $ls = & $run @('ls-remote', '--heads', 'origin')
         if ($ls.Code -eq 0) {
@@ -246,6 +247,10 @@ function Get-PushTriage {
     $refs = @($State.Upstream, $(if ($State.Branch -and $State.Branch -ne '(detached)') { "origin/$($State.Branch)" }), $DefaultRef) |
         Where-Object { $_ } | Select-Object -Unique
     foreach ($ref in $refs) {
+        # A cached origin/<branch> can outlive the server branch. It counts only while its tip is the live tip.
+        if (-not $live -or $ref -notmatch '^origin/(.+)$' -or -not $live.Contains($Matches[1])) { continue }
+        $liveTip = $live[$Matches[1]]
+        if ("$((& $run @('rev-parse', $ref)).Out | Select-Object -First 1)" -ne $liveTip) { continue }
         if ((& $run @('diff', '--quiet', '--no-renames', '--no-ext-diff', 'HEAD', $ref, '--')).Code -eq 0) {
             $res.Class = 'LANDED'; $res.Reasons += "tree identical to $ref"
             return [pscustomobject]$res
