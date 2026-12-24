@@ -44,6 +44,7 @@ import json
 import ntpath
 import os
 import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -105,6 +106,48 @@ READ_INTENT_RE = re.compile(r"\b(?:read|review|summari[sz]e|open|analy[sz]e|from
 READONLY_CMD_RE = re.compile(
     r"^\s*(?:ls|dir|cat|type|head|tail|less|more|stat|wc|file|find|grep|rg|test|Test-Path|Get-ChildItem|gci"
     r"|Get-Content|gc|Get-Item|gi|Select-String|sls|Resolve-Path)(?:\s|$)", re.I)
+
+def shell_output_paths(command: str) -> set[str]:
+    """Collect redirection targets and outputs from non-read-only command segments.
+
+    Preserve Windows path separators and matching quotes; don't treat read-only
+    operands or quoted operator characters as output destinations.
+    """
+    lexer = shlex.shlex(command, posix=False, punctuation_chars=";&|>\n")
+    lexer.whitespace = " \t\r"
+    lexer.whitespace_split = True
+    lexer.commenters = ""
+    try:
+        tokens = list(lexer)
+    except ValueError:
+        # Malformed quoting is not reliable evidence of a write.
+        return set()
+    outputs = set()
+    segment = []
+    def finish():
+        text = " ".join(segment)
+        if text and not READONLY_CMD_RE.match(text):
+            outputs.update(output_paths(text))
+        segment.clear()
+    i = 0
+    while i < len(tokens):
+        token = tokens[i]
+        if token in (">", ">>"):
+            if i + 1 < len(tokens):
+                outputs.update(output_paths(tokens[i + 1]))
+                i += 1
+        elif token in (">&", ">>&"):
+            # Numeric file-descriptor duplication (e.g. 2>&1) is not a file.
+            if i + 1 < len(tokens):
+                i += 1
+        elif token and all(ch in ";&|\n" for ch in token):
+            finish()
+        else:
+            segment.append(token)
+        i += 1
+    finish()
+    return outputs
+
 
 # Placeholders, temp caches and pasted-image caches are never deliverables.
 SKIP_RE = re.compile(
@@ -297,10 +340,9 @@ def scan_transcript(paths: list[str]) -> dict:
                             # A Read/Grep/Glob argument references input, not a created output.
                             # Shell-like tools can write a runtime-selected path in their command.
                             # A read-only shell command (ls, dir, cat, Get-ChildItem, ...) only lists inputs.
-                            if name in ("Bash", "Shell", "PowerShell") and READONLY_CMD_RE.match(
-                                    str(inp.get("command") or "")):
-                                pass
-                            elif name in ("Write", "Edit", "NotebookEdit", "Bash", "Shell", "PowerShell"):
+                            if name in ("Bash", "Shell", "PowerShell"):
+                                r["outputs"].update(norm(m) for m in shell_output_paths(str(inp.get("command") or "")))
+                            elif name in ("Write", "Edit", "NotebookEdit"):
                                 for m in output_paths(blob):
                                     r["outputs"].add(norm(m))
                             r["artifacts"].update(ARTIFACT_RE.findall(blob))

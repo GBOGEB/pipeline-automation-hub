@@ -325,6 +325,24 @@ class Census(unittest.TestCase):
         self.assertNotIn(r"D:\Documents\source.pdf", report["outputs"])
         self.assertNotIn(r"D:\Documents\other.pdf", report["outputs"])
 
+    def test_read_only_shell_redirection_and_composition(self):
+        commands = [
+            ("Bash", "cat D:/Documents/input.csv > D:/Documents/generated.csv"),
+            ("Bash", "cat D:/Documents/input.csv >> 'D:/Documents/append report.csv'"),
+            ("PowerShell", 'Get-Content "D:/Documents/input.csv" | Set-Content "D:/Documents/pipe report.csv"'),
+            ("Bash", "ls D:/Documents/source.pdf && python export.py D:/Documents/exported.pdf"),
+            ("Bash", "cat D:/Documents/source.pdf 2>&1"),
+            ("Bash", "grep '>' D:/Documents/source.pdf"),
+        ]
+        rows = [{"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": name, "input": {"command": command}}
+            for name, command in commands]}}]
+        result = self.scan_rows(rows)["outputs"]
+        self.assertEqual(result, {
+            r"D:\Documents\generated.csv", r"D:\Documents\append report.csv",
+            r"D:\Documents\pipe report.csv", r"D:\Documents\exported.pdf",
+        })
+
     def test_quoted_path_preserves_opposite_quote_style(self):
         double_quoted = r'''"D:\O'Brien\OneDrive - Org\deck.pdf"'''
         single_quoted = r"""'D:\Company "East"\OneDrive - Org\slides.pptx'"""
