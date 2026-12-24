@@ -25,7 +25,7 @@ def review(login, state, commit=PRHEAD, kind="User"):
     return {"user": user(login, kind), "state": state, "commit_id": commit, "html_url": f"https://x/{login}"}
 
 
-def fake(pulls=(), reviews=(), tag_objs=None, releases=None):
+def fake(pulls=(), reviews=(), tag_objs=None, releases=None, compare="ahead"):
     """tag_objs: name -> git tag object (None = lightweight); releases: name -> release."""
     tag_objs, releases = tag_objs or {}, releases or {}
 
@@ -47,6 +47,10 @@ def fake(pulls=(), reviews=(), tag_objs=None, releases=None):
             if name not in releases:
                 raise subprocess.CalledProcessError(1, ["gh"])
             return releases[name]
+        if path == f"repos/{R}/compare/{OTHER}...{HEAD}":
+            if compare is None:
+                raise subprocess.CalledProcessError(1, ["gh"])
+            return {"status": compare}
         raise AssertionError(path)
     return lookup
 
@@ -162,6 +166,13 @@ class H12(unittest.TestCase):
             st, _, why = self.run_h12(**kw)
             self.assertEqual(st, "UNKNOWN", expect)
             self.assertIn(expect, why)
+
+    def test_rollback_target_must_be_an_ancestor_of_the_release_head(self):
+        for status in ("behind", "diverged", None):
+            st, _, why = ge.evaluate_h12(R, HEAD, [tag("v1.0"), tag("v0.9", OTHER)],
+                                         fake(tag_objs={"v1.0": tobj()}, releases={"v1.0": self.REL}, compare=status))
+            self.assertEqual(st, "UNKNOWN", status)
+            self.assertIn("not proven to precede", why)
 
     def test_owner_logins_can_be_declared_and_match_case_insensitively(self):
         objs = {"v1.0": tobj(email="alice@users.noreply.github.com")}

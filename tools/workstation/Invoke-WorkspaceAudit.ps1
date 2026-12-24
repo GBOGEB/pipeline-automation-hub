@@ -227,8 +227,16 @@ function Get-PushTriage {
     }
 
     # (2a) HEAD is the head of a merged PR.
+    $prLookupFailed = $false
     if ($Slug -and $head) {
-        $r = & $Gh @('api', "repos/$Slug/commits/$head/pulls", '--jq', '[.[] | select(.merged_at != null) | "#\(.number)"] | join(",")')
+        # HTTP 422 is an answer: GitHub does not know this commit, so no PR has it. Any other failure is
+        # retried, and if it persists the push verdict is withheld at the end.
+        for ($i = 1; $i -le 3; $i++) {
+            $r = & $Gh @('api', "repos/$Slug/commits/$head/pulls", '--jq', '[.[] | select(.merged_at != null) | "#\(.number)"] | join(",")')
+            $prLookupFailed = $r.ExitCode -ne 0 -and "$($r.Err)" -notmatch 'HTTP 422'
+            if (-not $prLookupFailed) { break }
+            if ($i -lt 3 -and $GhRetryDelayMs -gt 0) { Start-Sleep -Milliseconds ($GhRetryDelayMs * $i) }
+        }
         if ($r.ExitCode -eq 0 -and $r.Out) {
             $res.Class = 'LANDED'; $res.Reasons += "in merged PR $($r.Out)"
             return [pscustomobject]$res
@@ -300,6 +308,11 @@ function Get-PushTriage {
                 }
             }
         }
+    }
+    if ($prLookupFailed) {
+        $res.Class = 'KEEP'
+        $res.Reasons += @($notes) + 'merged-PR lookup failed 3 times: cannot tell whether this work already landed; run the audit again before pushing'
+        return [pscustomobject]$res
     }
     $res.Reasons += @($notes) + 'real unlanded work: push it and open a draft PR'
     [pscustomobject]$res

@@ -146,6 +146,14 @@ def evaluate_h09(repo: str, sha: str, lookup: Lookup) -> tuple[str, str | None, 
     return "UNKNOWN", base, reason
 
 
+def _precedes(repo: str, older: str, sha: str, lookup: Lookup) -> bool:
+    """True only when GitHub reports ``sha`` strictly ahead of ``older`` (``older`` is an ancestor)."""
+    try:
+        return lookup(f"repos/{repo}/compare/{older}...{sha}").get("status") == "ahead"
+    except subprocess.CalledProcessError:
+        return False
+
+
 def evaluate_h12(repo: str, sha: str, tags: list[dict], lookup: Lookup,
                  owners: tuple[str, ...] | None = None) -> tuple[str, str | None, str]:
     good, why = _verified_tags_on(repo, sha, [t for t in tags if not t["name"].startswith(SCOPE_PREFIX)],
@@ -175,6 +183,8 @@ def evaluate_h12(repo: str, sha: str, tags: list[dict], lookup: Lookup,
             elif commit_of[m.group(1)] == sha:
                 problems.append(f"{t['name']}: rollback target {m.group(1)} points at the release head, "
                                 "not an older commit")
+            elif not _precedes(repo, commit_of[m.group(1)], sha, lookup):
+                problems.append(f"{t['name']}: rollback target {m.group(1)} is not proven to precede the release head")
             else:
                 return "PASS", url, (f"Signed tag {t['name']}, published release with {len(rel['assets'])} asset(s), "
                                      f"rollback to {m.group(1)}")

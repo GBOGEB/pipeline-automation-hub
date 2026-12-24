@@ -52,6 +52,7 @@ $fakeGh = {
     $global:Calls.Add("gh $k")
     $v = $global:GhMap[$k]
     if ($null -eq $v) { return [pscustomobject]@{ ExitCode = 1; Out = ''; Err = 'HTTP 422' } }
+    if ("$v" -like 'ERR *') { return [pscustomobject]@{ ExitCode = 1; Out = ''; Err = "$v" } }
     [pscustomobject]@{ ExitCode = 0; Out = [string]$v; Err = '' }
 }
 $fakeAttrib = { param($Path) $global:Calls.Add("attrib $Path"); [pscustomobject]@{ Code = 0; Out = '' } }
@@ -148,6 +149,14 @@ class WorkspaceAuditTriage(unittest.TestCase):
         r = self.triage({}, gh={f"api repos/o/r/commits/{HEAD}/pulls --jq {jq}": "#1047"})
         self.assertEqual(r["Class"], "LANDED")
         self.assertEqual(r["Reasons"], ["in merged PR #1047"])
+
+    def test_failed_merged_pr_lookup_withholds_the_push_verdict(self) -> None:
+        jq = '[.[] | select(.merged_at != null) | "#\\(.number)"] | join(",")'
+        call = f"api repos/o/r/commits/{HEAD}/pulls --jq {jq}"
+        r = self.triage({}, gh={call: "ERR HTTP 502"})
+        self.assertEqual(r["Class"], "KEEP")
+        self.assertEqual(r["Calls"].count("gh " + call), 3)
+        self.assertIn("lookup failed", r["Reasons"][-1])
 
     def test_tree_identical_twin_is_landed(self) -> None:
         r = self.triage({"diff --quiet --no-renames --no-ext-diff HEAD origin/feature --": ok()})
