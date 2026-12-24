@@ -104,3 +104,71 @@ def test_unpin_save_writes_only_its_keys(tmp_path):
     got = _merge(tmp_path, disk, "$s = @{ oneDrive = @{ lastUnpin = '2026-11-27T10:00:00Z'; waitingBytes = 3 }; freeHistory = @() }; "
                                  "Save-StateMerged $s -UnpinOwner")
     assert '"waitingBytes":3' in got and "99" in got and '"restartedAt":"x"' in got
+
+
+
+def test_unpin_dry_run_never_touches_lock_or_state():
+    scratch = Path(tempfile.gettempdir()) / f"rw-dry-{uuid.uuid4().hex}"
+    scratch.mkdir()
+    root = scratch / "onedrive"
+    root.mkdir()
+    f = root / "old.txt"
+    f.write_text("keep")
+    lock = scratch / "unpin.lock"
+    lock.write_text("sentinel")
+    try:
+        got = run(f"$ErrorActionPreference = 'Stop'; $DryRun = $true; $Here = '{scratch}'; "
+                  f"$LogPath = '{scratch / 'watch.log'}'; $env:OneDriveCommercial = '{root}'; "
+                  f"$f = Get-Item -LiteralPath '{f}'; $f.LastWriteTime = (Get-Date).AddDays(-365); "
+                  "$before = $f.Attributes; $s = @{ oneDrive = @{} }; Invoke-Unpin 1 $s; "
+                  f"$after = (Get-Item -LiteralPath '{f}').Attributes; "
+                  "if ($before -ne $after -or $s.oneDrive.Count -ne 0) { throw 'dry run mutated' }; 'safe'")
+        assert got == "safe"
+        assert lock.read_text() == "sentinel"
+        assert not (scratch / "watch.log").exists()
+        assert f.read_text() == "keep"
+    finally:
+        shutil.rmtree(scratch)
+
+
+def test_unpin_directory_link_rejected_and_cloud_tag_distinguished():
+    scratch = Path(tempfile.gettempdir()) / f"rw-unpin-link-{uuid.uuid4().hex}"
+    scratch.mkdir()
+    target = scratch / "target"
+    root = scratch / "onedrive"
+    link = root / "link"
+    try:
+        target.mkdir()
+        root.mkdir()
+        (target / "keep.txt").write_text("keep")
+        made = subprocess.run([PS, "-NoProfile", "-Command",
+            f"New-Item -ItemType Junction -Path '{link}' -Target '{target}' -ErrorAction Stop | Out-Null"],
+            capture_output=True, text=True, timeout=30)
+        if made.returncode != 0 or not link.exists():
+            if REQUIRE_NATIVE:
+                pytest.fail(f"native junction creation failed: {made.stderr}")
+            pytest.skip("cannot create junction here")
+        got = run(f"$ErrorActionPreference = 'Stop'; "
+                  f"if (-not (Test-UnpinEntrySafe (Get-Item -LiteralPath '{root}'))) {{ throw 'ordinary dir rejected' }}; "
+                  f"if (Test-UnpinEntrySafe (Get-Item -LiteralPath '{link}')) {{ throw 'junction accepted' }}; "
+                  "$parse = [Globalization.NumberStyles]::HexNumber; "
+                  "foreach ($tag in '9000001A','9000101A','9000F01A') { "
+                  "if (-not [RWNative]::IsCloudTag([uint32]::Parse($tag,$parse))) { throw 'cloud rejected' } }; "
+                  "foreach ($tag in 'A0000003','A000000C','80000000') { "
+                  "if ([RWNative]::IsCloudTag([uint32]::Parse($tag,$parse))) { throw 'non-cloud accepted' } }; 'safe'")
+        assert got == "safe"
+        assert (target / "keep.txt").read_text() == "keep"
+    finally:
+        if link.exists():
+            link.rmdir()
+        shutil.rmtree(scratch)
+
+
+def test_onedrive_cached_measurement_unknown_zero_and_timestamp():
+    got = run("$ErrorActionPreference = 'Stop'; "
+              "Format-OneDriveCachedBytes @{} 'waitingBytes'; "
+              "Format-OneDriveCachedBytes @{ waitingBytes=0; lastUnpin='2026-12-01T10:00:00Z' } 'waitingBytes'; "
+              "Format-OneDriveCachedBytes @{ cloudBytes=1GB; lastUnpin='2026-12-01T10:00:00Z' } 'cloudBytes'").splitlines()
+    assert got[0] == "not measured yet"
+    assert "cached at 2026-12-01" in got[1] and "0" in got[1]
+    assert "cached at 2026-12-01" in got[2] and "1" in got[2]
