@@ -120,6 +120,37 @@ class Focus5PulseTests(unittest.TestCase):
         self.assertEqual(self.gates(fp.observe_repo("O/R", PREV, fake_github(
             runs=[run(".github/workflows/ci.yml", "failure")], started=False)))["H05"], "UNKNOWN")
 
+    def test_unstarted_rerun_cannot_mask_earlier_evidence_on_the_same_sha(self):
+        # 2026-11-22: a scheduled run refused for billing landed after the push run that
+        # succeeded on the same head; the refusal proves nothing and must not hide it.
+        def with_runs(runs, started_ids):
+            base = fake_github(runs=runs)
+
+            def lookup(path):
+                if "/actions/runs/" in path and "/jobs" in path:
+                    rid = int(path.split("/actions/runs/")[1].split("/")[0])
+                    steps = [{"name": "t", "conclusion": "failure"}] if rid in started_ids else []
+                    return {"total_count": 1, "jobs": [{"run_attempt": 1, "steps": steps}]}
+                return base(path)
+            return lookup
+
+        def r(conclusion, rid, t):
+            return dict(run(".github/workflows/a.yml", conclusion, f"2026-11-2{t}T00:00:00Z"), id=rid,
+                        html_url=f"https://github.com/O/R/actions/runs/{rid}")
+        declared = {"H05": [".github/workflows/a.yml"]}
+        cases = [
+            ([r("success", 1, 0), r("failure", 2, 2)], set(), "PASS", "runs/1"),        # refusal after success
+            ([r("failure", 1, 0), r("failure", 2, 2)], {1}, "FAIL", "runs/1"),          # real failure survives
+            ([r("success", 1, 0), r("failure", 2, 2)], {2}, "FAIL", "runs/2"),          # later real failure wins
+            ([r("failure", 1, 0), r("failure", 2, 2)], set(), "UNKNOWN", None),         # nothing ever started
+            ([r("success", 1, 0), r("failure", 2, 1), r("failure", 3, 2)], set(), "PASS", "runs/1"),
+        ]
+        for runs, started, want, url in cases:
+            g = {x["id"]: x for x in fp.observe_repo("O/R", None, with_runs(runs, started), declared)["gates"]}
+            self.assertEqual(g["H05"]["status"], want, (want, started))
+            if url:
+                self.assertIn(url, g["H05"]["evidence"])
+
     def test_started_job_on_a_later_page_keeps_the_failure(self):
         # 150 jobs: page 1 holds 100 never-started jobs, page 2 one job that ran and failed.
         calls = []
