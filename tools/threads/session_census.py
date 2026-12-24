@@ -389,7 +389,13 @@ def scan_transcript(paths: list[str]) -> dict:
                                 continue
                             inp = p.get("input") or {}
                             name = p.get("name", "")
+                            # Structured write tools declare their destination separately
+                            # from source references in content/replacement strings.
                             fp = inp.get("file_path")
+                            if name == "NotebookEdit":
+                                fp = inp.get("notebook_path") or fp
+                            if not isinstance(fp, str):
+                                fp = None
                             if name == "Write" and fp:
                                 r["writes"][norm(fp)] = len(inp.get("content") or "")
                             elif name in ("Edit", "NotebookEdit") and fp:
@@ -400,8 +406,10 @@ def scan_transcript(paths: list[str]) -> dict:
                             # A read-only shell command (ls, dir, cat, Get-ChildItem, ...) only lists inputs.
                             if name in ("Bash", "Shell", "PowerShell"):
                                 r["outputs"].update(norm(m) for m in shell_output_paths(str(inp.get("command") or "")))
-                            elif name in ("Write", "Edit", "NotebookEdit"):
-                                for m in output_paths(blob):
+                            elif name in ("Write", "Edit", "NotebookEdit") and fp:
+                                # Quote only the destination, preserving paths containing
+                                # spaces without searching the input payload for outputs.
+                                for m in output_paths(json.dumps(fp, ensure_ascii=False)):
                                     r["outputs"].add(norm(m))
                             r["artifacts"].update(ARTIFACT_RE.findall(blob))
     return r
