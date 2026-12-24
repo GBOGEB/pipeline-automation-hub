@@ -1,9 +1,13 @@
 """Controls for scripts/ci/pin_actions.py (resolution is mocked; no network, no gh)."""
 import importlib.util
 import io
+import os
+import shutil
+import stat
 import sys
 import tempfile
 import unittest
+import uuid
 from contextlib import redirect_stdout, redirect_stderr
 from pathlib import Path
 
@@ -173,8 +177,14 @@ class FrozenBlobTests(unittest.TestCase):
     """--frozen-blob-scan and the rewrite refusal, in a throwaway git repo."""
 
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.root = Path(self.tmp.name)
+        self.root = Path(tempfile.gettempdir()) / ('pin-actions-test-' + uuid.uuid4().hex)
+        os.makedirs(self.root)
+        def remove_readonly(function, name, error):
+            if not isinstance(error[1], PermissionError):
+                raise error[1]
+            os.chmod(name, stat.S_IREAD | stat.S_IWRITE)
+            function(name)
+        self.addCleanup(shutil.rmtree, self.root, onerror=remove_readonly)
         import subprocess
         subprocess.run(["git", "init", "-q", str(self.root)], check=True)
         wfd = self.root / ".github" / "workflows"
@@ -186,11 +196,8 @@ class FrozenBlobTests(unittest.TestCase):
         oid = next(iter(pa.git_blob_oids([self.frozen], self.root)))
         (self.root / "lineage.json").write_bytes(b'{"frozen.yml": "%s"}\n' % oid.encode())
         subprocess.run(["git", "-C", str(self.root), "add", "-A"], check=True)
-        self.old_root, pa.ROOT = pa.ROOT, self.root
-
-    def tearDown(self):
-        pa.ROOT = self.old_root
-        self.tmp.cleanup()
+        self.addCleanup(setattr, pa, 'ROOT', pa.ROOT)
+        pa.ROOT = self.root
 
     def run_main(self, argv, resolve=None):
         out, err = io.StringIO(), io.StringIO()
