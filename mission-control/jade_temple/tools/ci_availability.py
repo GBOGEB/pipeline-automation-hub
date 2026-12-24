@@ -113,17 +113,37 @@ def _age_days(ts: str, now: str) -> float:
     return (dt.datetime.strptime(now, f) - dt.datetime.strptime(ts, f)).total_seconds() / 86400
 
 
+def _attempt_timestamp(run: dict) -> str | None:
+    """Latest attempt start, never original creation for an unbound rerun."""
+    timestamp = run.get("run_started_at")
+    if timestamp is None and type(run.get("run_attempt")) is int and run["run_attempt"] == 1:
+        timestamp = run.get("created_at")
+    if not isinstance(timestamp, str):
+        return None
+    try:
+        dt.datetime.strptime(timestamp, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        return None
+    return timestamp
+
+
 def probe_repo(repo: str, lookup=FP.gh, probe: int = PROBE, now: str | None = None) -> dict:
     now = now or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     try:
         data = lookup(f"repos/{repo}/actions/runs?status=completed&per_page={FETCH}")
     except subprocess.CalledProcessError:
         return {"repo": repo, "state": "UNREADABLE", "probed": 0}
-    runs = sorted((data or {}).get("workflow_runs") or [], key=lambda r: r["created_at"], reverse=True)
-    runs = [r for r in runs if r.get("conclusion") not in IGNORED][:probe]
+    runs = [r for r in (data or {}).get("workflow_runs") or [] if r.get("conclusion") not in IGNORED]
+    # An unbound attempt could be newer than every timestamp we know; keep it
+    # in the probe, ahead of dated attempts, instead of claiming freshness.
+    runs.sort(key=lambda r: (_attempt_timestamp(r) is None, _attempt_timestamp(r) or ""), reverse=True)
+    runs = runs[:probe]
     executed, refused, unknown = [], [], []
     for r in runs:
         attempt = r.get("run_attempt")
+        if _attempt_timestamp(r) is None:
+            unknown.append(r)
+            continue
         try:
             started, jobs = execution_evidence(repo, r["id"], attempt, lookup)
         except subprocess.CalledProcessError:
@@ -142,15 +162,19 @@ def probe_repo(repo: str, lookup=FP.gh, probe: int = PROBE, now: str | None = No
     if not runs:
         return {"repo": repo, "state": "IDLE", "probed": 0}
     row = {"repo": repo, "probed": len(runs), "executed": len(executed), "refused": len(refused), "unknown": len(unknown),
-           "newest_run_at": runs[0]["created_at"],
-           "last_executed_at": executed[0]["created_at"] if executed else None,
-           "earliest_refused_in_probe_at": refused[-1][0]["created_at"] if refused else None,
+           "newest_run_at": _attempt_timestamp(runs[0]),
+           "last_executed_at": _attempt_timestamp(executed[0]) if executed else None,
+           "earliest_refused_in_probe_at": _attempt_timestamp(refused[-1][0]) if refused else None,
            "reason": None, "reason_text": None, "evidence": None}
     if refused:
         r, text = refused[0]
         row.update(reason=classify_reason(text), reason_text=text, evidence=r.get("html_url"))
     newest_ok = runs[0] in executed
-    row["newest_age_days"] = round(_age_days(runs[0]["created_at"], now), 1)
+    newest_at = row["newest_run_at"]
+    if newest_at is None:
+        row.update(state="UNKNOWN", newest_age_days=None)
+        return row
+    row["newest_age_days"] = round(_age_days(newest_at, now), 1)
     if row["newest_age_days"] > FRESH_DAYS:
         row["state"] = "STALE"  # nothing recent ran: says nothing about availability today
         return row
