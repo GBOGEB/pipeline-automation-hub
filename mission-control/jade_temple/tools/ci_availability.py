@@ -65,18 +65,47 @@ def classify_reason(text: str | None) -> str | None:
     return None
 
 
-def refusal_text(repo: str, run_id, run_attempt, lookup) -> str | None:
-    """Only return a positively classified annotation from the same attempt."""
-    try:
-        data = lookup(f"repos/{repo}/actions/runs/{run_id}/attempts/{run_attempt}/jobs?per_page=1")
-        jobs = (data or {}).get("jobs") or []
-        if not jobs or jobs[0].get("run_attempt") != run_attempt:
-            return None
-        notes = lookup(f"repos/{repo}/check-runs/{jobs[0]['id']}/annotations")
-    except subprocess.CalledProcessError:
-        return None
-    return next((note.get("message") for note in notes
-                 if isinstance(note, dict) and classify_reason(note.get("message"))), None) if isinstance(notes, list) else None
+def execution_evidence(repo: str, run_id, attempt, lookup) -> tuple[bool | None, list[dict]]:
+    """Reuse the shared failure-retention probe, distinguishing real steps from its unknowns.
+
+    Capture the same-attempt job population as the shared probe reads it; a
+    conservative True without positive step evidence is not an availability PASS.
+    """
+    captured = []
+    confirmed = False
+
+    def capture(path):
+        nonlocal confirmed
+        data = lookup(path)
+        jobs = data.get("jobs") if isinstance(data, dict) else None
+        count = data.get("total_count") if isinstance(data, dict) else None
+        if (type(count) is int and count >= 0 and isinstance(jobs, list)
+                and all(isinstance(j, dict) and j.get("run_attempt") == attempt for j in jobs)):
+            captured.extend(jobs)
+            confirmed = confirmed or any(isinstance(j.get("steps"), list) and j["steps"] for j in jobs)
+        return data
+
+    started = FP.any_job_started(repo, run_id, attempt, capture)
+    if started:
+        return (True if confirmed else None), captured
+    return False, captured
+
+
+def refusal_text(repo: str, jobs: list[dict], lookup) -> str | None:
+    """Search all captured same-attempt zero-step jobs for affirmative refusal evidence."""
+    for job in jobs:
+        if type(job.get("id")) is not int:
+            continue
+        try:
+            notes = lookup(f"repos/{repo}/check-runs/{job['id']}/annotations")
+        except subprocess.CalledProcessError:
+            continue
+        if isinstance(notes, list):
+            for note in notes:
+                if (isinstance(note, dict) and isinstance(note.get("message"), str)
+                        and classify_reason(note["message"])):
+                    return note["message"]
+    return None
 
 
 def _age_days(ts: str, now: str) -> float:
@@ -96,16 +125,16 @@ def probe_repo(repo: str, lookup=FP.gh, probe: int = PROBE, now: str | None = No
     for r in runs:
         attempt = r.get("run_attempt")
         try:
-            started = FP.any_job_started(repo, r["id"], attempt, lookup)
+            started, jobs = execution_evidence(repo, r["id"], attempt, lookup)
         except subprocess.CalledProcessError:
             unknown.append(r)
             continue
-        if type(attempt) is not int or attempt <= 0:
+        if type(attempt) is not int or attempt <= 0 or started is None:
             unknown.append(r)
         elif started:
             executed.append(r)
         else:
-            text = refusal_text(repo, r["id"], attempt, lookup)
+            text = refusal_text(repo, jobs, lookup)
             if classify_reason(text):
                 refused.append((r, text))
             else:
