@@ -757,12 +757,18 @@ function Show-Status {
 
 # ---------- install ----------
 
-function Install-Watch {
-    $vbs = Join-Path $Here 'run-hidden.vbs'
+function Write-WatchLauncher {
+    param([string]$LauncherPath, [string]$ScriptPath, [string]$PowerShellPath)
     @"
 ' Starts the ResourceWatch check without flashing a console window.
-CreateObject("WScript.Shell").Run """$PsExe"" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""$PSCommandPath"" -Mode Check", 0, False
-"@ | Set-Content -Path $vbs -Encoding ASCII
+CreateObject("WScript.Shell").Run """$PowerShellPath"" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""$ScriptPath"" -Mode Check", 0, False
+"@ | Set-Content -LiteralPath $LauncherPath -Encoding Unicode
+}
+
+function Install-Watch {
+    $vbs = Join-Path $Here 'run-hidden.vbs'
+    # Windows Script Host accepts UTF-16LE with BOM; ASCII loses Unicode paths.
+    Write-WatchLauncher -LauncherPath $vbs -ScriptPath $PSCommandPath -PowerShellPath $PsExe
 
     $key = "HKCU:\Software\Classes\$Protocol"
     New-Item -Path "$key\shell\open\command" -Force | Out-Null
