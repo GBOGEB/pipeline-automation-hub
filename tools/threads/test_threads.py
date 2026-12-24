@@ -368,6 +368,43 @@ class Census(unittest.TestCase):
         self.assertIn(r"D:\share\deck.pptx", report["outputs"])
         self.assertIn("O/R#7", report["prs"])
 
+    def test_assistant_source_prose_is_not_output(self):
+        report = self.scan_rows([
+            {"type": "assistant", "message": {"content":
+                "I will read D:/Documents/source.pdf and summarize it. "
+                "Delivered D:/Documents/actual.pdf. Output: D:/Documents/report.csv. "
+                "Generated D:/Documents/results.csv from D:/Documents/source.csv"}},
+            {"type": "assistant", "message": {"content":
+                "I will create D:/Documents/planned.pdf tomorrow."}},
+        ])
+        self.assertEqual(report["outputs"], {
+            r"D:\Documents\actual.pdf", r"D:\Documents\report.csv",
+            r"D:\Documents\results.csv"})
+
+    def test_failed_calls_are_not_write_or_output_evidence(self):
+        def call(id_, name, **inp):
+            return {"type": "tool_use", "id": id_, "name": name, "input": inp}
+        def result(id_, failed, content):
+            return {"type": "tool_result", "tool_use_id": id_, "is_error": failed,
+                    "content": content}
+        report = self.scan_rows([
+            {"type": "assistant", "message": {"content": [
+                call("bad", "Write", file_path="D:/Documents/never-created.pdf", content="x"),
+                call("bad-edit", "Edit", file_path="D:/Documents/not-edited.pdf"),
+                call("bad-shell", "Bash", command="cat D:/Documents/source.csv > D:/Documents/bad.csv"),
+                call("good", "Write", file_path="D:/Documents/real.pdf", content="ok"),
+            ]}},
+            {"type": "user", "message": {"content": [
+                result("bad", True, "Failed to create D:/Documents/never-created.pdf"),
+                result("bad-edit", True, "permission denied"),
+                result("bad-shell", True, "Created D:/Documents/bad.csv: error"),
+                result("good", False, "Saved D:/Documents/real.pdf"),
+            ]}},
+        ])
+        self.assertEqual(report["outputs"], {r"D:\Documents\real.pdf"})
+        self.assertEqual(report["writes"], {r"D:\Documents\real.pdf": 2})
+        self.assertEqual(report["edits"], set())
+
     def test_scheduled_task_parent_preserves_normal_descendants(self):
         root = self.base(id="local_parent", parent=None, task_run=True)
         child = self.base(id="local_child", parent="local_parent")
