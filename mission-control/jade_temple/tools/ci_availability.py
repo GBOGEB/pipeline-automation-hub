@@ -9,16 +9,16 @@ not copied: AGENTS.md L4): did any job execute a step?
 
 Per repo:
   AVAILABLE   the newest probed run executed a step
-  REFUSED     every probed run was refused (no job executed a step)
+  REFUSED     every probed run has affirmative infrastructure refusal evidence
   RECOVERING  the newest run executed, but refusals sit among the probed runs
   DEGRADED    the newest run was refused, but an older probed run executed
+  UNKNOWN     zero-step runs without positive refusal evidence prevent a refusal claim
   UNREADABLE  the session cannot read the repo (never counts as available)
   STALE       the newest meant-to-run run is older than FRESH_DAYS (7): no claim today
   IDLE        no completed run that was meant to execute (skipped etc. are ignored)
 
-Refusal reasons come from the first refused job's check-run annotation
-(``billing issue`` -> BILLING_LOCK, ``spending limit`` -> SPENDING_LIMIT, else
-RUNNER_UNAVAILABLE). Fleet state is REFUSED only if every readable repo is
+Refusal requires an explicit infrastructure annotation on a zero-step run.
+Missing, unrelated, or unreadable annotations remain UNKNOWN. Fleet state is REFUSED only if every readable repo is
 REFUSED or DEGRADED; one AVAILABLE repo makes it PARTIAL.
 
 Read-only. Writes data/CI_AVAILABILITY.json only with --write.
@@ -50,22 +50,33 @@ FP = importlib.util.module_from_spec(_fp)
 _fp.loader.exec_module(FP)
 
 
-def classify_reason(text: str | None) -> str:
+def classify_reason(text: str | None) -> str | None:
     t = (text or "").lower()
-    if "billing" in t:
+    if "billing issue" in t and ("locked" in t or "not started" in t):
         return "BILLING_LOCK"
-    if "spending limit" in t:
+    if "spending limit" in t and ("reached" in t or "exceeded" in t):
         return "SPENDING_LIMIT"
-    return "RUNNER_UNAVAILABLE"
+    if any(phrase in t for phrase in (
+        "no hosted runner available", "no runner available",
+        "runner is unavailable", "runner unavailable",
+        "no runners available",
+    )):
+        return "RUNNER_UNAVAILABLE"
+    return None
 
 
 def refusal_text(repo: str, run_id, run_attempt, lookup) -> str | None:
-    data = lookup(f"repos/{repo}/actions/runs/{run_id}/attempts/{run_attempt}/jobs?per_page=1")
-    jobs = (data or {}).get("jobs") or []
-    if not jobs:
+    """Only return a positively classified annotation from the same attempt."""
+    try:
+        data = lookup(f"repos/{repo}/actions/runs/{run_id}/attempts/{run_attempt}/jobs?per_page=1")
+        jobs = (data or {}).get("jobs") or []
+        if not jobs or jobs[0].get("run_attempt") != run_attempt:
+            return None
+        notes = lookup(f"repos/{repo}/check-runs/{jobs[0]['id']}/annotations")
+    except subprocess.CalledProcessError:
         return None
-    notes = lookup(f"repos/{repo}/check-runs/{jobs[0]['id']}/annotations")
-    return (notes[0].get("message") if isinstance(notes, list) and notes else None)
+    return next((note.get("message") for note in notes
+                 if isinstance(note, dict) and classify_reason(note.get("message"))), None) if isinstance(notes, list) else None
 
 
 def _age_days(ts: str, now: str) -> float:
@@ -81,24 +92,33 @@ def probe_repo(repo: str, lookup=FP.gh, probe: int = PROBE, now: str | None = No
         return {"repo": repo, "state": "UNREADABLE", "probed": 0}
     runs = sorted((data or {}).get("workflow_runs") or [], key=lambda r: r["created_at"], reverse=True)
     runs = [r for r in runs if r.get("conclusion") not in IGNORED][:probe]
-    executed, refused = [], []
+    executed, refused, unknown = [], [], []
     for r in runs:
-        c = r.get("conclusion")
-        if c in IGNORED:
-            continue  # skipped/action_required/stale: no job was meant to run; proves neither way
-        # success/neutral come only from executed steps; a failure, cancel or timeout may be a refusal
-        started = c in ("success", "neutral") or FP.any_job_started(repo, r["id"], r.get("run_attempt"), lookup)
-        (executed if started else refused).append(r)
+        attempt = r.get("run_attempt")
+        try:
+            started = FP.any_job_started(repo, r["id"], attempt, lookup)
+        except subprocess.CalledProcessError:
+            unknown.append(r)
+            continue
+        if type(attempt) is not int or attempt <= 0:
+            unknown.append(r)
+        elif started:
+            executed.append(r)
+        else:
+            text = refusal_text(repo, r["id"], attempt, lookup)
+            if classify_reason(text):
+                refused.append((r, text))
+            else:
+                unknown.append(r)
     if not runs:
         return {"repo": repo, "state": "IDLE", "probed": 0}
-    row = {"repo": repo, "probed": len(runs), "executed": len(executed), "refused": len(refused),
+    row = {"repo": repo, "probed": len(runs), "executed": len(executed), "refused": len(refused), "unknown": len(unknown),
            "newest_run_at": runs[0]["created_at"],
            "last_executed_at": executed[0]["created_at"] if executed else None,
-           "earliest_refused_in_probe_at": refused[-1]["created_at"] if refused else None,
+           "earliest_refused_in_probe_at": refused[-1][0]["created_at"] if refused else None,
            "reason": None, "reason_text": None, "evidence": None}
     if refused:
-        r = refused[0]
-        text = refusal_text(repo, r["id"], r.get("run_attempt") or 1, lookup)
+        r, text = refused[0]
         row.update(reason=classify_reason(text), reason_text=text, evidence=r.get("html_url"))
     newest_ok = runs[0] in executed
     row["newest_age_days"] = round(_age_days(runs[0]["created_at"], now), 1)
@@ -106,13 +126,13 @@ def probe_repo(repo: str, lookup=FP.gh, probe: int = PROBE, now: str | None = No
         row["state"] = "STALE"  # nothing recent ran: says nothing about availability today
         return row
     row["state"] = ("AVAILABLE" if newest_ok and not refused else "RECOVERING" if newest_ok else
-                    "REFUSED" if not executed else "DEGRADED")
+                    "UNKNOWN" if unknown else "REFUSED" if not executed else "DEGRADED")
     return row
 
 
 def fleet_state(rows: list[dict]) -> str:
     readable = [r for r in rows if r["state"] not in ("UNREADABLE", "IDLE", "STALE")]
-    if not readable:
+    if not readable or all(r["state"] == "UNKNOWN" for r in readable):
         return "UNKNOWN"
     if all(r["state"] in ("REFUSED", "DEGRADED") for r in readable):
         return "REFUSED"
@@ -135,7 +155,7 @@ def observe(repos=DEFAULT_REPOS, lookup=FP.gh, now: str | None = None) -> dict:
                          "Clear the refusal (see reasons), then pulse." if state == "REFUSED" else
                          "Pulse allowed; repos not AVAILABLE keep their last started evidence." if state == "PARTIAL" else
                          "Pulse allowed." if state == "AVAILABLE" else
-                         "No readable repo; availability unknown, do not infer either way."),
+                         "Availability unknown; no infrastructure HOLD may be inferred."),
         "unreadable": [r["repo"] for r in rows if r["state"] == "UNREADABLE"],
         "repos": rows,
     }

@@ -1,5 +1,5 @@
-"""CI availability probe: refusals are detected from executed steps, never from
-conclusions alone; skipped runs and stale history prove nothing either way."""
+"""CI availability probe: refusals require positive infrastructure annotations, never
+conclusions or zero steps alone; skipped runs and stale history prove nothing either way."""
 import importlib.util
 import subprocess
 import unittest
@@ -27,7 +27,7 @@ def fake(runs, started=(), note=BILL, unreadable=False):
             return {"workflow_runs": list(runs)}
         if "/attempts/1/jobs" in path:
             rid = int(path.split("/actions/runs/")[1].split("/")[0])
-            steps = [{"name": "s"}] if rid in started else []
+            steps = [{"name": "s"}] if rid in started or any(r["id"] == rid and r["conclusion"] == "success" for r in runs) else []
             return {"total_count": 1, "jobs": [{"id": 1000 + rid, "run_attempt": 1, "steps": steps}]}
         if path.startswith("repos/O/R/check-runs/"):
             return [{"message": note}] if note else []
@@ -59,7 +59,22 @@ class Probe(unittest.TestCase):
         self.assertEqual(probe([run(2, "failure", hour=12), run(1, "success")])["state"], "DEGRADED")
         self.assertEqual(probe([run(2, "success", hour=12), run(1, "failure")])["state"], "RECOVERING")
         self.assertEqual(probe([run(1, "failure")], note="Spending limit reached")["reason"], "SPENDING_LIMIT")
-        self.assertEqual(probe([run(1, "failure")], note=None)["reason"], "RUNNER_UNAVAILABLE")
+        self.assertEqual(probe([run(1, "failure")], note=None)["state"], "UNKNOWN")
+        self.assertEqual(probe([run(1, "failure")], note="No hosted runner available")["reason"], "RUNNER_UNAVAILABLE")
+
+    def test_zero_step_non_refusals_do_not_hold(self):
+        for conclusion, note in (("cancelled", None), ("cancelled", "Concurrency cancellation"),
+                                 ("failure", "Invalid workflow file"), ("failure", None)):
+            with self.subTest(conclusion=conclusion, note=note):
+                row = probe([run(1, conclusion)], note=note)
+                self.assertEqual((row["state"], row["refused"], row["unknown"]), ("UNKNOWN", 0, 1))
+                obs = ca.observe(("O/R",), fake([run(1, conclusion)], note=note), now=NOW)
+                self.assertNotEqual(obs["fleet_state"], "REFUSED")
+                self.assertFalse(obs["pulse_advice"].startswith("HOLD"))
+
+    def test_mixed_unknown_and_refusal_does_not_hold(self):
+        self.assertEqual(ca.fleet_state([{"state": "REFUSED"}, {"state": "UNKNOWN"}]), "PARTIAL")
+        self.assertEqual(ca.fleet_state([{"state": "UNKNOWN"}]), "UNKNOWN")
 
     def test_stale_and_unreadable_make_no_claim(self):
         self.assertEqual(probe([run(1, "success", day=1)])["state"], "STALE")
