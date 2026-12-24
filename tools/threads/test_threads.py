@@ -402,6 +402,26 @@ class Census(unittest.TestCase):
             r"D:\Documents\actual.pdf", r"D:\Documents\report.csv",
             r"D:\Documents\results.csv"})
 
+    def test_structured_write_contents_do_not_create_phantom_outputs(self):
+        report = self.scan_rows([
+            {"type": "assistant", "message": {"content": [
+                {"type": "tool_use", "name": "Write", "input": {
+                    "file_path": "D:/clones/repo/README.md",
+                    "content": "Source document: D:/Documents/source.pdf"}},
+                {"type": "tool_use", "name": "Edit", "input": {
+                    "file_path": "D:/Documents/actual report.csv",
+                    "old_string": "D:/Documents/old.csv",
+                    "new_string": "D:/Documents/new.pdf"}},
+                {"type": "tool_use", "name": "NotebookEdit", "input": {
+                    "notebook_path": "D:/Documents/actual.ipynb",
+                    "new_source": "D:/Documents/input.csv"}},
+            ]}},
+        ])
+        self.assertEqual(report["outputs"], {
+            r"D:\Documents\actual report.csv", r"D:\Documents\actual.ipynb"})
+        self.assertIn(r"D:\clones\repo\README.md", report["writes"])
+        self.assertIn(r"D:\Documents\actual.ipynb", report["edits"])
+
     def test_failed_calls_are_not_write_or_output_evidence(self):
         def call(id_, name, **inp):
             return {"type": "tool_use", "id": id_, "name": name, "input": inp}
