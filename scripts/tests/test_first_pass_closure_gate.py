@@ -450,11 +450,53 @@ class TestFirstPassClosureGate(unittest.TestCase):
         workflow = (
             ROOT.parent / ".github/workflows/first-pass-closure-gate.yml"
         ).read_text(encoding="utf-8")
-        self.assertIn("workflow_run:\n    workflows: [First-Pass Closure Proof]\n    types: [completed]", workflow)
+        self.assertIn("workflow_run:\n    workflows: [First-Pass Closure Proof, First-Pass Closure Recheck]\n    types: [completed]", workflow)
         self.assertIn("github.event.workflow_run.pull_requests[0].number || inputs.pr_number", workflow)
         self.assertIn("github.event.workflow_run.head_repository.full_name == github.repository", workflow)
         self.assertIn('TRIGGER_HEAD_SHA="${{ github.event.workflow_run.head_sha }}"', workflow)
         self.assertNotIn("workflow_run.head_branch", workflow)
+
+    def test_workflow_avoids_the_event_github_blocks_in_public_repositories(self):
+        # Since 2026-12-02 pull_request_target runs end in startup_failure on public repositories.
+        workflow = (
+            ROOT.parent / ".github/workflows/first-pass-closure-gate.yml"
+        ).read_text(encoding="utf-8")
+        triggers = workflow.split("\npermissions:", 1)[0]
+        self.assertNotIn("\n  pull_request_target:", triggers)
+        for event in ("pull_request_review", "issue_comment", "workflow_run", "workflow_dispatch"):
+            self.assertIn(f"\n  {event}:", triggers)
+
+    def test_only_the_codex_app_can_trigger_the_gate_by_comment(self):
+        workflow = (
+            ROOT.parent / ".github/workflows/first-pass-closure-gate.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("github.event.issue.pull_request != null", workflow)
+        self.assertIn("github.event.comment.user.login == 'chatgpt-codex-connector[bot]'", workflow)
+        self.assertNotIn("github.event.comment.body", workflow)
+
+    def test_recheck_signal_has_no_permissions_and_runs_no_candidate_code(self):
+        workflow = (
+            ROOT.parent / ".github/workflows/first-pass-closure-recheck.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("types: [edited, labeled, unlabeled, ready_for_review]", workflow)
+        self.assertIn("\npermissions: {}\n", workflow)
+        self.assertNotIn("uses:", workflow)
+        self.assertNotIn("secrets.", workflow)
+
+    def test_recheck_signal_is_a_protected_control_path(self):
+        policy = fpc.load_policy(str(ROOT.parent / "mission-control/quality/FIRST_PASS_CLOSURE_POLICY_v1.json"))
+        path = ".github/workflows/first-pass-closure-recheck.yml"
+        self.assertIn(path, policy["protected_control_paths"])
+        self.assertTrue((ROOT.parent / path).is_file())
+
+    def test_fork_recheck_finds_its_pr_by_exact_head_and_fails_closed(self):
+        workflow = (
+            ROOT.parent / ".github/workflows/first-pass-closure-gate.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("github.event.workflow_run.name == 'First-Pass Closure Recheck'", workflow)
+        self.assertIn("inputs.pr_number || github.event.workflow_run.head_sha }}", workflow)
+        head = workflow.index('echo "trigger_head_sha=$TRIGGER_HEAD_SHA"')
+        self.assertLess(head, workflow.index("pulls?state=open&base=master"))
 
     def test_repository_policy_exemption_is_valid_and_narrow(self):
         policy = fpc.load_policy(str(ROOT.parent / "mission-control/quality/FIRST_PASS_CLOSURE_POLICY_v1.json"))
