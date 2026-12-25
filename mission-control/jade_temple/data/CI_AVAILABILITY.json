@@ -1,0 +1,59 @@
+{
+  "schema": "jade.focus5.ci_availability.v1",
+  "observed_at": "2026-11-28T16:04:42Z",
+  "fleet_state": "REFUSED",
+  "reasons": [
+    "BILLING_LOCK"
+  ],
+  "pulse_advice": "HOLD: Actions is refusing jobs; a pulse now can gain no run-gate evidence. Clear the refusal (see reasons), then pulse.",
+  "unreadable": [
+    "GBOGEB/cryoplant-project",
+    "GBOGEB/gg_MATH",
+    "GBOGEB/DOCX_RTM_Automation"
+  ],
+  "repos": [
+    {
+      "repo": "GBOGEB/pipeline-automation-hub",
+      "probed": 12,
+      "executed": 0,
+      "refused": 12,
+      "newest_run_at": "2026-11-28T16:02:35Z",
+      "last_executed_at": null,
+      "earliest_refused_in_probe_at": "2026-11-28T15:38:59Z",
+      "reason": "BILLING_LOCK",
+      "reason_text": "The job was not started because your account is locked due to a billing issue.",
+      "evidence": "https://github.com/GBOGEB/pipeline-automation-hub/actions/runs/46163015220",
+      "newest_age_days": 0.0,
+      "state": "REFUSED"
+    },
+    {
+      "repo": "GBOGEB/cryoplant-project",
+      "state": "UNREADABLE",
+      "probed": 0
+    },
+    {
+      "repo": "GBOGEB/gg_MATH",
+      "state": "UNREADABLE",
+      "probed": 0
+    },
+    {
+      "repo": "GBOGEB/DOCX_RTM_Automation",
+      "state": "UNREADABLE",
+      "probed": 0
+    },
+    {
+      "repo": "GBOGEB/yaml-grammar",
+      "probed": 12,
+      "executed": 12,
+      "refused": 0,
+      "newest_run_at": "2026-10-27T21:18:46Z",
+      "last_executed_at": "2026-10-27T21:18:46Z",
+      "earliest_refused_in_probe_at": null,
+      "reason": null,
+      "reason_text": null,
+      "evidence": null,
+      "newest_age_days": 31.8,
+      "state": "STALE"
+    }
+  ]
+}
