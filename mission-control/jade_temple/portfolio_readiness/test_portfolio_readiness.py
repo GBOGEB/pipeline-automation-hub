@@ -8,6 +8,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -572,14 +573,21 @@ class RootNextControlSafetyTests(unittest.TestCase):
         doc = json.loads((HERE / "root_next_pilot_hub.json").read_text(encoding="utf-8"))
         self.assertEqual(doc["source_scope"], "HUB_README_PILOT_ONLY")
         self.assertEqual(len(doc["items"]), 2)
-        # On the candidate branch the Hub root README is unchanged from the
-        # pilot source. Native Git blob equality, not a self-declared hash alone.
+        # The pilot is evidence about the README at its recorded commit, so read that
+        # commit. The README on the current branch may change without affecting it.
         import subprocess
-        blob = subprocess.check_output(
-            ["git", "hash-object", str(portfolio.REPO / "README.md")],
-            text=True).strip()
-        self.assertEqual(blob, doc["source_blob_sha"])
-        readme = (portfolio.REPO / "README.md").read_text(encoding="utf-8").splitlines()
+        source = f"{doc['source_commit']}:README.md"
+
+        def git(*args):
+            return subprocess.run(["git", "-C", str(portfolio.REPO), *args],
+                                  capture_output=True, text=True, encoding="utf-8")
+
+        found = git("rev-parse", "--verify", "--quiet", source)
+        if found.returncode and not os.environ.get("GITHUB_ACTIONS"):
+            self.skipTest("the recorded commit is not in this shallow clone")
+        self.assertEqual(found.returncode, 0, "the recorded commit must be readable in CI")
+        self.assertEqual(found.stdout.strip(), doc["source_blob_sha"])
+        readme = git("cat-file", "blob", source).stdout.splitlines()
         self.assertIn("two-phase pipeline", readme[116])
         self.assertIn("Excel schedule/data table engine", readme[169])
         for item in doc["items"]:
