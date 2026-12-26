@@ -154,7 +154,21 @@ def shell_output_paths(command: str) -> set[str]:
     def finish():
         text = " ".join(segment)
         if text and not READONLY_CMD_RE.match(text):
-            outputs.update(output_paths(text))
+            verb = segment[0].lower()
+            if verb in ("cp", "mv"):
+                # SOURCE operands are never produced files. With target-directory
+                # mode the final operand is a source; don't infer filenames from
+                # the directory or filesystem state.
+                args = segment[1:]
+                flags = args[:args.index("--")] if "--" in args else args
+                target_directory = any(
+                    arg == "-t" or arg.startswith("--target-directory")
+                    or (arg.startswith("-") and not arg.startswith("--") and "t" in arg[1:])
+                    for arg in flags)
+                if len(args) >= 2 and not target_directory and not args[-1].startswith("-"):
+                    outputs.update(output_paths(args[-1]))
+            else:
+                outputs.update(output_paths(text))
         segment.clear()
     i = 0
     while i < len(tokens):

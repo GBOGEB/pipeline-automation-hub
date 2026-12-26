@@ -254,6 +254,23 @@ class Census(unittest.TestCase):
         self.assertFalse(self.sc.under(escape, (root,)))
         self.assertTrue(self.sc.under(root + r"\child\..\project\deck.pdf", (root,)))
 
+    def test_copy_and_move_shell_sources_are_not_deliverables(self):
+        for command in (
+            "cp D:/Documents/source.pdf D:/Documents/actual.pdf",
+            'cp -f "D:/My Documents/source.pdf" D:/Documents/actual.pdf',
+            "mv -- D:/Documents/source.pdf D:/Documents/actual.pdf",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(self.sc.shell_output_paths(command),
+                                 {"D:/Documents/actual.pdf"})
+        for command in (
+            "cp -t D:/Documents D:/Documents/source.pdf",
+            "cp --target-directory=D:/Documents D:/Documents/source.pdf",
+            "mv -ft D:/Documents D:/Documents/source.pdf",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(self.sc.shell_output_paths(command), set())
+
     def test_read_only_tool_input_is_not_produced_output(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "mixed.jsonl"
