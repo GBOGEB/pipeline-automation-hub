@@ -3,6 +3,12 @@ import json
 import unittest
 from pathlib import Path
 
+def _require(condition, message):
+    """Preserve evidence validation even under python -O."""
+    if not condition:
+        raise AssertionError(message)
+
+
 ROOT = Path(__file__).resolve().parents[1]
 OLDER = ROOT / "data/FOCUS5_POINT_RELEASE_NPLUS7.json"
 NEWER = ROOT / "data/FOCUS5_POINT_RELEASE_P0002.json"
@@ -11,15 +17,15 @@ def reconcile(older, newer):
     ids = {f"H{i:02d}" for i in range(1, 13)}
     out = {}
     for label, data in (("earlier", older), ("later", newer)):
-        assert data["schema"] == "jade.temple.focus5.readonly/1.0"
+        _require((data["schema"] == "jade.temple.focus5.readonly/1.0"), 'test_focus5_pulse_reconciliation: invariant at source line 14')
         rows = data["rows"]
-        assert len(rows) == 5
-        assert len({r["repo"] for r in rows}) == 5
-        assert all({g["id"] for g in r["gates"]} == ids for r in rows)
+        _require((len(rows) == 5), 'test_focus5_pulse_reconciliation: invariant at source line 16')
+        _require((len({r["repo"] for r in rows}) == 5), 'test_focus5_pulse_reconciliation: invariant at source line 17')
+        _require((all({g["id"] for g in r["gates"]} == ids for r in rows)), 'test_focus5_pulse_reconciliation: invariant at source line 18')
         counts = {state: sum(g["status"] == state for r in rows for g in r["gates"])
                   for state in ("PASS", "FAIL", "UNKNOWN")}
-        assert sum(counts.values()) == 60
-        assert counts == {"PASS": data["metrics"]["passed"], "FAIL": data["metrics"]["failed"], "UNKNOWN": data["metrics"]["unknown"]}
+        _require((sum(counts.values()) == 60), 'test_focus5_pulse_reconciliation: invariant at source line 21')
+        _require((counts == {"PASS": data["metrics"]["passed"], "FAIL": data["metrics"]["failed"], "UNKNOWN": data["metrics"]["unknown"]}), 'test_focus5_pulse_reconciliation: invariant at source line 22')
         out[label] = counts
     return {"before": out["earlier"], "after": out["later"],
             "delta_pass": out["later"]["PASS"] - out["earlier"]["PASS"],
