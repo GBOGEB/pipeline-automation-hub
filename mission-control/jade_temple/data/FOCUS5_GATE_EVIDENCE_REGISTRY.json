@@ -4,6 +4,12 @@
   "gates": ["H04", "H05", "H06", "H10", "H11"],
   "repos": {
     "GBOGEB/pipeline-automation-hub": {
+      "H11": [
+        {"workflow": ".github/workflows/code-purple-method-atlas.yml",
+         "proves": "after the Pages deploy of this exact SHA, every published JADE file is fetched from the live site twice and its SHA-256 equals the source-bound manifest; three-viewport browser QA of the portal pages"},
+        {"workflow": ".github/workflows/jade-temple-readonly-qa.yml",
+         "proves": "generated JADE outputs match their sources, and three-viewport browser QA of the JADE pages with external requests refused"}
+      ],
       "H10": [
         {"workflow": ".github/workflows/jade-temple-readonly-qa.yml",
          "proves": "the H10 pilot itself: 90% statement and 80% branch floors on nine named jade_temple modules, minimum denominators of 1615 statements and 608 branches, and the contract, adversarial and hash-drift tests (at least 130)"}
