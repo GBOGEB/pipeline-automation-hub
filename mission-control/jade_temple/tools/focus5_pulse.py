@@ -106,15 +106,28 @@ def load_registry(root: Path) -> dict[str, dict[str, list[str]]]:
 NOT_STARTED = "not_started"
 
 
-def mark_unstarted_failures(repo: str, latest: dict[str, dict], paths, lookup=gh) -> None:
+def mark_unstarted_failures(repo: str, latest: dict[str, dict], paths, lookup=gh,
+                            history: dict[str, list[dict]] | None = None) -> None:
     """A failed run whose jobs never ran a step (no runner: billing, spending limit,
     runner outage) proves nothing about the code: its conclusion becomes not_started,
-    which classifies as UNKNOWN, never FAIL or PASS."""
+    which classifies as UNKNOWN, never FAIL or PASS.
+
+    Because it proves nothing, it also cannot supersede evidence: when ``history``
+    (attempt-ordered runs of the path on this SHA, oldest first) holds an earlier run that
+    did start, that run is the latest evidence instead. Each earlier failure is checked
+    the same way, so only a run that executed a step can stand."""
     for path in paths:
-        run = latest.get(path)
-        if run and run["conclusion"] == "failure":
-            if not any_job_started(repo, run["id"], run.get("run_attempt"), lookup):
-                latest[path] = dict(run, conclusion=NOT_STARTED)
+        candidates = list(reversed((history or {}).get(path) or ([latest[path]] if path in latest else [])))
+        first_unstarted = None
+        for run in candidates:
+            if run["conclusion"] == "failure" and not any_job_started(repo, run["id"], run.get("run_attempt"), lookup):
+                first_unstarted = first_unstarted or dict(run, conclusion=NOT_STARTED)
+                continue
+            latest[path] = run
+            break
+        else:
+            if first_unstarted:
+                latest[path] = first_unstarted
 
 
 def head_runs(repo: str, sha: str, lookup=gh) -> list[dict]:
@@ -181,30 +194,37 @@ def attempt_started(run: dict) -> datetime | None:
     return dt if dt.tzinfo is not None else None
 
 
-def latest_attempts(runs: list[dict]) -> dict[str, dict]:
-    """Select per workflow including incomplete attempts; unknown ordering fails closed."""
+def ordered_attempts(runs: list[dict]) -> dict[str, list[dict]]:
+    """Per-path attempt chronology; unresolved ordering cannot inherit green."""
     grouped: dict[str, list[dict]] = {}
     for run in runs:
         grouped.setdefault(run["path"], []).append(run)
-    latest = {}
+    history = {}
     for path, group in grouped.items():
-        timed = [(attempt_started(run), run) for run in group]
-        unbound = [run for stamp, run in timed if stamp is None]
+        by_time: dict[datetime, list[dict]] = {}
+        unbound = []
+        for run in group:
+            stamp = attempt_started(run)
+            if stamp is None:
+                unbound.append(run)
+            else:
+                by_time.setdefault(stamp, []).append(run)
         if unbound:
             # An unordered attempt could supersede a completed green.
-            latest[path] = dict(min(unbound, key=lambda r: r["id"]),
-                                conclusion="attempt_time_unknown")
+            history[path] = [dict(min(unbound, key=lambda r: r["id"]),
+                                  conclusion="attempt_time_unknown")]
             continue
-        newest = max(stamp for stamp, _ in timed)
-        candidates = [run for stamp, run in timed if stamp == newest]
-        selected = max(candidates, key=lambda r: r["id"])
-        states = {(r["status"], r.get("conclusion")) for r in candidates}
-        if len(states) != 1:
-            selected = dict(selected, conclusion="attempt_order_ambiguous")
-        elif selected["status"] != "completed":
-            selected = dict(selected, conclusion="not_completed")
-        latest[path] = selected
-    return latest
+        ordered = []
+        for stamp, candidates in sorted(by_time.items()):
+            selected = max(candidates, key=lambda r: r["id"])
+            states = {(r["status"], r.get("conclusion")) for r in candidates}
+            if len(states) != 1:
+                selected = dict(selected, conclusion="attempt_order_ambiguous")
+            elif selected["status"] != "completed":
+                selected = dict(selected, conclusion="not_completed")
+            ordered.append(selected)
+        history[path] = ordered
+    return history
 
 
 def classify_run(conclusion: str | None) -> str:
@@ -246,11 +266,12 @@ def observe_repo(repo: str, prev_row: dict | None, lookup=gh, declared: dict[str
     gate("H03", "UNKNOWN", None, "Owner acceptance of release applicability not evidenced in this pulse")
 
     runs = head_runs(repo, sha, lookup)
-    latest = latest_attempts(runs)
+    history = ordered_attempts(runs)
+    latest = {path: ordered[-1] for path, ordered in history.items()}
     declared = declared or {}
     wf = evidence_workflows(prev_row, repo, lookup) if set(RUN_GATES) - set(declared) else {}
     evidence_paths = {p for ps in declared.values() for p in ps} | set(wf.values())
-    mark_unstarted_failures(repo, latest, sorted(evidence_paths), lookup)
+    mark_unstarted_failures(repo, latest, sorted(evidence_paths), lookup, history)
     for gid in RUN_GATES:
         if gid in declared:
             status, url, why = classify_gate(declared[gid], latest)
