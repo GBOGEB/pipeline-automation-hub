@@ -218,7 +218,7 @@
     "MIP": "Modernize-Innovate-Perpetuate improvement family, admitted conditionally rather than automatically.",
     "DMAIC": "Define-Measure-Analyze-Improve-Control supervisory improvement loop for Mission Control and suitable missions.",
     "REX": "Return of experience / reusable learning and control feedback.",
-    "DoV": "Definition of Value/Verification as defined by the governing mission; never inferred from run success alone.",
+    "DoV": "Definition of Verification, with the criteria set by the governing mission; never inferred from run success alone.",
     "BT": "Bradley-Terry pairwise ranking diagnostic using real observed winner/loser pairs; not an alias for backtesting.",
     "PCA": "Principal Component Analysis, a measured multivariate advisory diagnostic requiring comparable observed rows.",
     "SIPOC": "Suppliers-Inputs-Process-Outputs-Customers flow model; governed feedback may seed a subsequent pulse.",
