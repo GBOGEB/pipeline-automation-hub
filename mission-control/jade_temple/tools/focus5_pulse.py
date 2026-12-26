@@ -11,7 +11,9 @@ exact SHA only, writing a snapshot in the FOCUS5 shape that rolling5.py pins:
        data/FOCUS5_GATE_EVIDENCE_REGISTRY.json (else the workflow that evidenced it
        in the previous pulse) are looked up on the new head: every one success ->
        PASS, any failure -> FAIL, otherwise (not run, cancelled, skipped) ->
-       UNKNOWN. A gate with neither stays UNKNOWN.
+       UNKNOWN. Select the latest attempt, including queued/running runs; an
+       unbound attempt or conflicting equal-time observations stay UNKNOWN.
+       A gate with neither stays UNKNOWN.
   H08  FAIL when the default branch is unprotected. With a pull request rule it is
        PASS only when a receipt in data/FOCUS5_H08_CANARY_RECEIPTS.json re-verifies live
        (tools/h08_canary.py: active ruleset without bypass, the canary's red check still
@@ -31,6 +33,7 @@ import importlib.util
 import json
 import re
 import subprocess
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -161,6 +164,49 @@ def any_job_started(repo: str, run_id, run_attempt, lookup=gh) -> bool:
         page += 1
 
 
+def attempt_started(run: dict) -> datetime | None:
+    """Time of the observed attempt, never the first attempt for a rerun."""
+    attempt = run.get("run_attempt")
+    if type(attempt) is not int or attempt < 1:
+        return None
+    stamp = run.get("run_started_at")
+    if stamp is None and attempt == 1:
+        stamp = run.get("created_at")
+    if not isinstance(stamp, str):
+        return None
+    try:
+        dt = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return dt if dt.tzinfo is not None else None
+
+
+def latest_attempts(runs: list[dict]) -> dict[str, dict]:
+    """Select per workflow including incomplete attempts; unknown ordering fails closed."""
+    grouped: dict[str, list[dict]] = {}
+    for run in runs:
+        grouped.setdefault(run["path"], []).append(run)
+    latest = {}
+    for path, group in grouped.items():
+        timed = [(attempt_started(run), run) for run in group]
+        unbound = [run for stamp, run in timed if stamp is None]
+        if unbound:
+            # An unordered attempt could supersede a completed green.
+            latest[path] = dict(min(unbound, key=lambda r: r["id"]),
+                                conclusion="attempt_time_unknown")
+            continue
+        newest = max(stamp for stamp, _ in timed)
+        candidates = [run for stamp, run in timed if stamp == newest]
+        selected = max(candidates, key=lambda r: r["id"])
+        states = {(r["status"], r.get("conclusion")) for r in candidates}
+        if len(states) != 1:
+            selected = dict(selected, conclusion="attempt_order_ambiguous")
+        elif selected["status"] != "completed":
+            selected = dict(selected, conclusion="not_completed")
+        latest[path] = selected
+    return latest
+
+
 def classify_run(conclusion: str | None) -> str:
     return {"success": "PASS", "failure": "FAIL"}.get(conclusion or "", "UNKNOWN")
 
@@ -200,10 +246,7 @@ def observe_repo(repo: str, prev_row: dict | None, lookup=gh, declared: dict[str
     gate("H03", "UNKNOWN", None, "Owner acceptance of release applicability not evidenced in this pulse")
 
     runs = head_runs(repo, sha, lookup)
-    latest: dict[str, dict] = {}
-    for run in sorted(runs, key=lambda r: r["created_at"]):
-        if run["status"] == "completed":
-            latest[run["path"]] = run
+    latest = latest_attempts(runs)
     declared = declared or {}
     wf = evidence_workflows(prev_row, repo, lookup) if set(RUN_GATES) - set(declared) else {}
     evidence_paths = {p for ps in declared.values() for p in ps} | set(wf.values())
