@@ -32,8 +32,13 @@ def row(repo, rank, statuses, sha=SHA_A, candidate=None):
 
 
 def snapshot(date, rows, edges=()):
+    states = [g["status"] for r in rows for g in r["gates"]]
     return {"schema": "jade.temple.focus5.readonly/1.0",
-            "source": {"observed_date": date}, "rows": rows, "edges": list(edges)}
+            "source": {"observed_date": date, "release_authority_transfer": False},
+            "metrics": {"required_gate_total": len(states), "passed": states.count("PASS"),
+                        "failed": states.count("FAIL"), "unknown": states.count("UNKNOWN"),
+                        "globally_admitted_point_release": None},
+            "rows": rows, "edges": list(edges)}
 
 
 ALL_PASS = dict.fromkeys(GATES, "PASS")
@@ -277,17 +282,95 @@ class EndToEndTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "empty"):
             r5.project(self.box.root)
 
+    def admission_evidence(self, date, rows, *, bad_head=False, bad_date=False, bad_digest=False):
+        spec = importlib.util.spec_from_file_location("admission_census_fixture", ROOT / "devops" / "census.py")
+        producer = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(producer)
+        statuses = {pid: producer.L.UNKNOWN for pid, *_ in producer.L.PROBES}
+        census_rows = []
+        objects = {"schema": producer.OBJ_SCHEMA, "repos": {}}
+        for index, row in enumerate(rows):
+            sha = SHA_A if bad_head and index == 0 else row["source_sha"]
+            census_rows.append({"repo": row["repo"], "head_sha": sha, "tree_oid": SHA_A,
+                                 "reachable": True, "stages": producer.L.score(statuses),
+                                 "probes": {k: {"state": v, "evidence": []} for k, v in statuses.items()},
+                                 "tests": {"py_tested": 0, "py_untested": 0, "py_modules": 0, "files": 0},
+                                 "evidence": {}, "workflows": []})
+            objects["repos"][row["repo"]] = {"head_sha": sha, "py_modules": [], "test_files": []}
+        census = {"schema": producer.SCHEMA, "observed_at_utc": ("2026-09-01" if bad_date else date) + "T12:00:00Z",
+                  "authority": {"merge_admission": "HOLD", "merge_authorized": False, "release_authorized": False,
+                                "deploy_authorized": False, "authority_transfer": False, "security_waiver": False},
+                  "lifecycle": {"stages": [{"key": k} for k in producer.L.STAGE_KEYS]},
+                  "repos": census_rows, "fleet": {"reachable": len(census_rows)}}
+        digest = hashlib.sha256(producer.canonical(census)).hexdigest()
+        census["digest_sha256"] = "0" * 64 if bad_digest else digest
+        objects["census_digest_sha256"] = digest
+        self.box.write("data/census.json", census)
+        self.box.write("data/objects.json", objects)
+        return self.box.root / "data/census.json", self.box.root / "data/objects.json"
+
     def test_append_pulse_pins_and_rejects_duplicates(self):
         self.box.add("P1", snapshot("2026-10-01", five()))
-        self.box.write("data/next.json", snapshot("2026-10-02", five(sha=SHA_B)))
+        rows = five(sha=SHA_B)
+        self.box.write("data/next.json", snapshot("2026-10-02", rows))
+        census, objects = self.admission_evidence("2026-10-02", rows)
         with redirect_stdout(io.StringIO()):
-            self.assertEqual(r5.main(["--append-pulse", "data/next.json",
-                                      "--pulse-id", "P2"], root=self.box.root), 0)
+            self.assertEqual(r5.main(["--append-pulse", "data/next.json", "--pulse-id", "P2",
+                                      "--census", str(census), "--objects", str(objects)], root=self.box.root), 0)
         ledger = json.loads((self.box.root / "data/ROLLING5_PULSES.json").read_text(encoding="utf-8"))
         self.assertEqual([p["id"] for p in ledger["pulses"]], ["P1", "P2"])
         self.assertEqual(ledger["pulses"][1]["origin"], "APPENDED")
+        self.assertEqual(ledger["pulses"][1]["alignment"]["matched_repositories"], 5)
+        self.assertFalse(ledger["pulses"][1]["alignment"]["independent_acceptance"])
         with self.assertRaisesRegex(ValueError, "duplicate"):
             r5.append_pulse(self.box.root, "data/next.json", "P3")
+
+    def test_append_alignment_failures_leave_ledger_unchanged(self):
+        self.box.add("P1", snapshot("2026-10-01", five()))
+        rows = five(sha=SHA_B)
+        self.box.write("data/next.json", snapshot("2026-10-02", rows))
+        ledger = self.box.root / "data/ROLLING5_PULSES.json"
+        original = ledger.read_bytes()
+        with self.assertRaisesRegex(ValueError, "census and objects"):
+            r5.append_pulse(self.box.root, "data/next.json", "P2")
+        with self.assertRaisesRegex(ValueError, "relative data path"):
+            r5.append_pulse(self.box.root, str(self.box.root / "data/next.json"), "P2")
+        self.assertEqual(ledger.read_bytes(), original)
+        for kwargs, error in (({"bad_head": True}, "mismatched exact heads"),
+                              ({"bad_date": True}, "dates differ"),
+                              ({"bad_digest": True}, "canonical validation")):
+            with self.subTest(kwargs=kwargs):
+                census, objects = self.admission_evidence("2026-10-02", rows, **kwargs)
+                with self.assertRaisesRegex(ValueError, error):
+                    r5.append_pulse(self.box.root, "data/next.json", "P2", census_path=census, objects_path=objects)
+                self.assertEqual(ledger.read_bytes(), original)
+        census, objects = self.admission_evidence("2026-10-02", rows)
+        self.box.write("data/raw.json", snapshot("2026-10-02", five(sha=SHA_A)))
+        with self.assertRaisesRegex(ValueError, "safe projection"):
+            r5.append_pulse(self.box.root, "data/next.json", "P2", census_path=census, objects_path=objects,
+                            raw_snapshot_path=self.box.root / "data/raw.json")
+        bad = snapshot("2026-10-02", rows)
+        bad["metrics"]["passed"] += 1
+        self.box.write("data/next.json", bad)
+        with self.assertRaisesRegex(ValueError, "denominator or authority"):
+            r5.append_pulse(self.box.root, "data/next.json", "P2", census_path=census, objects_path=objects)
+        self.assertEqual(ledger.read_bytes(), original)
+
+    def test_private_marker_is_not_an_exact_head_receipt(self):
+        rows = five(sha=SHA_B)
+        rows[0]["repo"] = r5.PB.private_repos()[0]
+        raw = snapshot("2026-10-02", rows)
+        public = r5.PB.project(raw)
+        census_path, objects_path = self.admission_evidence("2026-10-02", rows)
+        census = json.loads(census_path.read_bytes())
+        objects = json.loads(objects_path.read_bytes())
+        expected = {r["repo"] for r in rows}
+        with self.assertRaisesRegex(ValueError, "mismatched exact heads"):
+            r5.validate_admission(public, census, objects, expected)
+        receipt = r5.validate_admission(public, census, objects, expected, raw)
+        self.assertEqual(receipt["matched_repositories"], 5)
+        self.assertNotIn(SHA_B, json.dumps(receipt))
+        self.assertNotIn(rows[0]["repo"], json.dumps(receipt))
 
     def test_append_refuses_a_ledger_that_already_drifted(self):
         self.box.add("P1", snapshot("2026-10-01", five()))

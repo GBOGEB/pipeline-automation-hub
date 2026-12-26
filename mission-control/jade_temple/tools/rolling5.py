@@ -7,7 +7,7 @@ GitHub, never grants release credit and never treats UNKNOWN as PASS.
 
   python tools/rolling5.py --write          regenerate site/rolling5.{json,csv}
   python tools/rolling5.py --check          fail if committed outputs drift
-  python tools/rolling5.py --append-pulse data/FOCUS5_X.json --pulse-id P0002
+  python tools/rolling5.py --append-pulse data/FOCUS5_X.json --pulse-id P0002 --census CENSUS --objects OBJECTS
 """
 from __future__ import annotations
 
@@ -18,6 +18,10 @@ import importlib.util
 import io
 import json
 import re
+import os
+import tempfile
+import stat
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,13 +69,72 @@ def verified_pulses(root: Path, ledger: dict) -> list[tuple[dict, dict]]:
     return out
 
 
-def append_pulse(root: Path, snapshot_rel: str, pulse_id: str) -> dict:
-    """Temporal hook: pin a new snapshot as the next pulse (append-only)."""
-    ledger = load(root, LEDGER)
-    verified_pulses(root, ledger)  # never extend a ledger that already drifted
-    raw = (root / snapshot_rel).read_bytes()
+def validate_admission(snapshot: dict, census: dict, objects: dict,
+                       expected_repos: set[str], raw_snapshot: dict | None = None) -> dict:
+    """Verify source alignment before any ledger write. Redacted equality is not proof."""
+    source = snapshot if raw_snapshot is None else raw_snapshot
+    if PB.project(source) != snapshot or PB.project(snapshot) != snapshot:
+        raise ValueError("PULSE_ADMISSION: public snapshot does not match safe projection")
+    if source.get("schema") != "jade.temple.focus5.readonly/1.0":
+        raise ValueError("PULSE_ADMISSION: invalid gate snapshot schema")
+    gates = rows_of(source)
+    if not gates or set(gates) != expected_repos:
+        raise ValueError("PULSE_ADMISSION: gate cohort does not match active rolling window")
+    metrics = source.get("metrics", {})
+    states = [state for row in gates.values() for state in row["gates"].values()]
+    if (source.get("source", {}).get("release_authority_transfer") is not False
+            or "globally_admitted_point_release" not in metrics
+            or metrics["globally_admitted_point_release"] is not None
+            or metrics.get("required_gate_total") != len(states)
+            or any(metrics.get(key) != states.count(state)
+                   for key, state in (("passed", PASS), ("failed", FAIL), ("unknown", UNKNOWN)))):
+        raise ValueError("PULSE_ADMISSION: inconsistent gate denominator or authority")
+    # Reuse the census owner's digest, authority and object reconciliation checks.
+    spec = importlib.util.spec_from_file_location("jade_admission_census", ROOT / "devops" / "census.py")
+    producer = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(producer)
+    try:
+        if (objects.get("schema") != producer.OBJ_SCHEMA
+                or census.get("authority", {}).get("security_waiver") is not False
+                or producer.check(census, objects)):
+            raise ValueError("PULSE_ADMISSION: census or objects failed canonical validation")
+        observed = datetime.fromisoformat(census["observed_at_utc"].replace("Z", "+00:00"))
+        if observed.tzinfo is None or observed.astimezone(timezone.utc).date().isoformat() != source["source"]["observed_date"]:
+            raise ValueError("PULSE_ADMISSION: census and gate dates differ")
+        rows = census["repos"]
+        by_repo = {r["repo"]: r for r in rows}
+        if len(by_repo) != len(rows):
+            raise ValueError("PULSE_ADMISSION: duplicate census repositories")
+        for repo, gate in gates.items():
+            row = by_repo.get(repo)
+            sha = gate.get("source_sha")
+            if (not row or row.get("reachable") is not True or not isinstance(sha, str)
+                    or not SHA40.fullmatch(sha) or row.get("head_sha") != sha):
+                raise ValueError("PULSE_ADMISSION: missing or mismatched exact heads")
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise ValueError("PULSE_ADMISSION: malformed census or objects") from None
+    # Public ledger records only aggregate alignment, never raw private identities.
+    return {"basis": "EXACT_HEAD_CENSUS_AND_GATE_SNAPSHOT",
+            "matched_repositories": len(gates),
+            "observed_date": source["source"]["observed_date"],
+            "independent_acceptance": False}
+
+
+def append_pulse(root: Path, snapshot_rel: str, pulse_id: str, *,
+                 census_path: Path | None = None, objects_path: Path | None = None,
+                 raw_snapshot_path: Path | None = None) -> dict:
+    """Append only after safe projection and complete source alignment."""
+    ledger_path = root / LEDGER
+    original = ledger_path.read_bytes()
+    ledger = json.loads(original)
+    verified_pulses(root, ledger)
+    relative = Path(snapshot_rel)
+    candidate = (root / relative).resolve()
+    if relative.is_absolute() or ".." in relative.parts or not candidate.is_relative_to((root / "data").resolve()):
+        raise ValueError("PULSE_ADMISSION: snapshot must be a relative data path")
+    raw = candidate.read_bytes()
     snapshot = json.loads(raw)
-    rows_of(snapshot)  # validate shape before pinning
+    rows_of(snapshot)
     pulse = {
         "id": pulse_id,
         "observed_date": snapshot["source"]["observed_date"],
@@ -79,10 +142,29 @@ def append_pulse(root: Path, snapshot_rel: str, pulse_id: str) -> dict:
         "snapshot_sha256": sha256(raw),
         "origin": "APPENDED",
     }
+    # Duplicate/date/hash validation happens before inspecting external evidence.
+    expected = set(project(root)["window"]["current"])
     ledger["pulses"].append(pulse)
     verified_pulses(root, ledger)
-    (root / LEDGER).write_text(json.dumps(ledger, indent=2) + "\n",
-                               encoding="utf-8", newline="\n")
+    if census_path is None or objects_path is None:
+        raise ValueError("PULSE_ADMISSION: census and objects are required")
+    census = json.loads(Path(census_path).read_bytes())
+    objects = json.loads(Path(objects_path).read_bytes())
+    source = json.loads(Path(raw_snapshot_path).read_bytes()) if raw_snapshot_path else None
+    pulse["alignment"] = validate_admission(snapshot, census, objects, expected, source)
+    payload = (json.dumps(ledger, indent=2) + "\n").encode("utf-8")
+    # Atomic replacement prevents a partial ledger on write failure; reject
+    # a changed ledger observed before replacement rather than overwriting it.
+    with tempfile.NamedTemporaryFile(dir=ledger_path.parent, delete=False) as tmp:
+        pending = Path(tmp.name)
+        tmp.write(payload)
+    try:
+        pending.chmod(stat.S_IMODE(ledger_path.stat().st_mode))
+        if ledger_path.read_bytes() != original:
+            raise ValueError("PULSE_ADMISSION: ledger changed during validation")
+        os.replace(pending, ledger_path)
+    finally:
+        pending.unlink(missing_ok=True)
     return pulse
 
 
@@ -417,11 +499,18 @@ def main(argv=None, root: Path = ROOT) -> int:
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--append-pulse", metavar="SNAPSHOT")
     ap.add_argument("--pulse-id")
+    ap.add_argument("--census", type=Path, help="Local census evidence, not copied into ledger")
+    ap.add_argument("--objects", type=Path, help="Local census object evidence")
+    ap.add_argument("--raw-snapshot", type=Path, help="Controlled local unprojected gate snapshot, if needed")
     args = ap.parse_args(argv)
     if args.append_pulse:
         if not args.pulse_id:
             ap.error("--append-pulse requires --pulse-id")
-        print(json.dumps(append_pulse(root, args.append_pulse, args.pulse_id)))
+        if args.census is None or args.objects is None:
+            ap.error("--append-pulse requires --census and --objects")
+        print(json.dumps(append_pulse(root, args.append_pulse, args.pulse_id,
+                                     census_path=args.census, objects_path=args.objects,
+                                     raw_snapshot_path=args.raw_snapshot)))
         return 0
     files = render(project(root))
     if args.check:
