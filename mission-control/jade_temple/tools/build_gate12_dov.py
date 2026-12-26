@@ -230,9 +230,89 @@ def latest_recorded(root: Path = ROOT) -> dict:
     return PB.project(model)
 
 
+def public_projection(model: dict, private_repos=None) -> dict:
+    """Anonymous presentation slots only, with no identity mapping exported.
+
+    Assign view-local slots by gate state rather than original roster rank.
+    The canonical observation is unchanged. Slot labels are presentation
+    identifiers, not a persistent cross-pulse identity or proof of anonymity
+    against a reader who already knows the underlying evidence.
+    """
+    repos = PB.private_repos() if private_repos is None else private_repos
+    projected = PB.Boundary(repos).project(model)
+
+    def anonymize(view):
+        rows = view.get("repositories", [])
+        # Derive the ordering from public state alone, not canonical rank.
+        tasks = view.get("queue", [])
+        summaries = {row["repository"]: tuple(sorted(
+            (task["pillar"], task["status"], task.get("readiness", ""))
+            for task in tasks if task["repository"] == row["repository"]))
+            for row in rows}
+        ordered = sorted(rows, key=lambda row: (
+            not row.get("observed", False), summaries[row["repository"]]))
+        aliases = {}
+        ranks = {}
+        for index, row in enumerate(ordered, 1):
+            repo = row["repository"]
+            alias = f"Cohort {index:02d}"
+            ranks[repo.casefold()] = index
+            for name in (repo, repo.split("/", 1)[-1]):
+                key = name.casefold()
+                need(key not in aliases or aliases[key] == alias, "ambiguous cohort label")
+                aliases[key] = alias
+        pattern = re.compile("|".join(re.escape(x) for x in sorted(aliases, key=len, reverse=True)), re.I)
+
+        def label(text):
+            return pattern.sub(lambda m: aliases[m.group().casefold()], text) if aliases else text
+
+        def scrub(value):
+            if isinstance(value, dict):
+                out = {}
+                identity = value.get("repository", value.get("repo"))
+                for key, child in value.items():
+                    masked_key = label(key)
+                    need(masked_key not in out, "cohort alias key collision")
+                    if key == "git_blob_oids":
+                        out[masked_key] = {}
+                    elif PB.sha_key(key) or key in ("evidence", "snapshot_path"):
+                        out[masked_key] = None
+                    elif key == "reason":
+                        out[masked_key] = "Evidence retained in canonical source" if child else None
+                    elif key == "rank" and isinstance(identity, str) and identity.casefold() in ranks:
+                        out[masked_key] = ranks[identity.casefold()]
+                    elif key == "assets":
+                        out[masked_key] = []
+                    else:
+                        out[masked_key] = scrub(child)
+                return out
+            if isinstance(value, list):
+                return [scrub(child) for child in value]
+            if isinstance(value, str):
+                need(not re.search(r"https?://|\b[0-9a-f]{40,64}\b", value, re.I),
+                     "unclassified public evidence token")
+                return label(value)
+            return value
+
+        result = scrub(view)
+        # No canonical roster ordering survives the public projection.
+        if "repositories" in result:
+            result["repositories"].sort(key=lambda row: row["rank"])
+        if "queue" in result:
+            result["queue"].sort(key=lambda row: (row["rank"], row["pillar"]))
+        return result
+
+    latest = projected.pop("latest_recorded", None)
+    result = anonymize(projected)
+    if latest is not None:
+        result["latest_recorded"] = anonymize(latest)
+    return result
+
+
 def outputs(root: Path = ROOT) -> dict[str, bytes]:
     view = project(root)
     view["latest_recorded"] = latest_recorded(root)
+    view = public_projection(view)
     buf = io.StringIO()
     writer = csv.writer(buf, lineterminator="\n")
     writer.writerow(COLUMNS)

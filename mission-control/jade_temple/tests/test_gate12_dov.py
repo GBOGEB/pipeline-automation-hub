@@ -61,8 +61,36 @@ class Gate12Tests(unittest.TestCase):
         output = gate12.outputs()
         model = json.loads(output["gate12_data.json"])
         self.assertEqual(model["metrics"], frozen["metrics"])
-        self.assertEqual(model["latest_recorded"], latest)
+        self.assertEqual(model["latest_recorded"], gate12.public_projection(latest))
         self.assertIn("gate12_latest_queue.csv", output)
+
+    def test_public_projection_masks_private_identity_and_evidence(self):
+        repo = "ExampleOwner/ExamplePrivate"
+        model = {"repositories": [{"repository": repo, "rank": 4, "source_sha": "a" * 40,
+                                   "gate_counts": {"PASS": 3}}],
+                 "queue": [{"repository": repo, "rank": 4, "pillar": "H01", "evidence": "https://github.com/" + repo + "/actions/runs/123",
+                            "reason": "internal path /secret/notes", "status": "UNKNOWN"}],
+                 "race": [{"repo": "exampleprivate", "pass": 3}],
+                 "index": {repo: {"status": "UNKNOWN"}}}
+        projected = gate12.public_projection(model, [repo])
+        encoded = json.dumps(projected).lower()
+        self.assertNotIn("exampleprivate", encoded)
+        self.assertNotIn("exampleowner", encoded)
+        self.assertNotIn("secret", encoded)
+        self.assertNotIn("a" * 40, encoded)
+        self.assertEqual(projected["repositories"][0]["repository"], projected["race"][0]["repo"])
+        self.assertEqual(projected["repositories"][0]["gate_counts"], {"PASS": 3})
+        self.assertIsNone(projected["queue"][0]["evidence"])
+        self.assertEqual(projected["queue"][0]["status"], "UNKNOWN")
+        self.assertIn("Cohort 01", projected["index"])
+        self.assertEqual(projected["repositories"][0]["rank"], 1)
+
+    def test_every_public_artifact_excludes_all_repository_labels(self):
+        for name, output in gate12.outputs().items():
+            self.assertNotRegex(output.decode(), r"https?://|\b[0-9a-fA-F]{40,64}\b")
+            for repo in [r["repository"] for r in gate12.project()["repositories"]]:
+                with self.subTest(asset=name):
+                    self.assertNotIn(repo.split("/", 1)[-1].lower().encode(), output.lower())
 
     def test_latest_tampered_or_missing_snapshot_has_no_frozen_fallback(self):
         for missing in (False, True):

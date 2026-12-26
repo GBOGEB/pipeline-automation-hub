@@ -164,7 +164,7 @@
       const td3 = create("td"), td4 = create("td"), td5 = create("td"), td6 = create("td");
       attach(td1, create("strong", "", t.rank + " / " + t.repository));
       if (t.source_sha) attach(td1, create("div", "minor", t.source_sha.slice(0, 12)));
-      else attach(td1, create("div", "minor", "No exact-head gate readback"));
+      else attach(td1, create("div", "minor", "Canonical evidence withheld"));
       td3.appendChild(chip(t.status));
       if (t.reason) td3.appendChild(create("div", "minor gate-reason", t.reason));
       if (t.streak) td3.appendChild(create("div", "minor", "PASS streak " + t.streak.streak_on_current +
@@ -184,7 +184,7 @@
   });
   renderQueue();
   const matrixHeader = create("tr");
-  attach(matrixHeader, create("th", "", "Repository / recorded PASS"));
+  attach(matrixHeader, create("th", "", "Anonymous cohort / recorded PASS"));
   d.pillars.forEach(p => matrixHeader.appendChild(create("th", "", p.id)));
   byId("matrix-head").appendChild(matrixHeader);
   for (const repo of d.repositories.filter(r => r.observed)) {
@@ -249,6 +249,9 @@
            create("small", "", "Hosted Pages: " + a.hosted_status));
     byId("asset-grid").appendChild(card);
   });
+  if (!Object.keys(d.source.git_blob_oids).length) {
+    byId("source-oids").appendChild(create("div", "", "Anonymous presentation slots only; source identities and evidence are retained in the canonical records."));
+  }
   for (const [name, oid] of Object.entries(d.source.git_blob_oids)) {
     const row = create("div");
     attach(row, create("dt", "", name), create("dd", "", oid));
@@ -257,6 +260,7 @@
   if (latest) {
     for (const key of ["snapshot_path", "snapshot_sha256", "ledger_sha256"]) {
       const row = create("div");
+      if (d.source[key] === null) continue;
       attach(row, create("dt", "", key), create("dd", "", d.source[key]));
       byId("source-oids").appendChild(row);
     }
