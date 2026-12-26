@@ -22,6 +22,12 @@
       ]
     },
     "GBOGEB/cryoplant-project": {
+      "H10": [
+        {"workflow": ".github/workflows/jade-ci.yml",
+         "proves": "core suite with an 80% coverage floor measured with branches, a minimum test count and refusal-path tests"},
+        {"workflow": ".github/workflows/jade-ci-burndown.yml",
+         "proves": "burn-down suite with a 75% coverage floor measured with branches over its included source trees, a minimum test count and negative tests"}
+      ],
       "H04": [
         {"workflow": ".github/workflows/jade-dependency-lock.yml",
          "proves": "JADE CI test path installs only from a hash lock (--require-hashes); exact pins, no drift vs manifest or registry hashes, clean install and pip check"}
@@ -54,6 +60,10 @@
       ]
     },
     "GBOGEB/DOCX_RTM_Automation": {
+      "H10": [
+        {"workflow": ".github/workflows/domain-coverage.yml",
+         "proves": "80% floor measured with branches over 22 named document and QPS bridge files, 65% per file, every named file measured, and negative tests; the untested src/core converters are outside this scope (DOCX_RTM_Automation#119)"}
+      ],
       "H04": [
         {"workflow": ".github/workflows/dependency-lock.yml",
          "proves": "hash-pinned Python lock (--require-hashes, no drift, installed set equals lock) and npm ci from the committed lockfile with no rewrite (DOCX_RTM_Automation#97)"}
@@ -66,6 +76,10 @@
       ]
     },
     "GBOGEB/yaml-grammar": {
+      "H10": [
+        {"workflow": ".github/workflows/grammar-regen-coverage.yml",
+         "proves": "statement and branch floors for the three Perl grammar tools, byte-exact rebuild from the spec text, and rejection of a changed production and five kinds of parity difference (yaml-grammar#9)"}
+      ],
       "H04": [
         {"workflow": ".github/workflows/build-contract.yml",
          "proves": "stdlib-only CI path under python -I -S, SHA-pinned actions, stated Python floor 3.11, test-count guard (yaml-grammar#6)"}
