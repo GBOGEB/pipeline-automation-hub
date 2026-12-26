@@ -9,6 +9,7 @@ written to GitHub, and the receipt carries no closure or merge credit.
 """
 import argparse, json, os, pathlib, re, sys, urllib.error, urllib.request
 from datetime import datetime, timedelta, timezone
+from typing import NamedTuple
 
 API = "https://api.github.com"
 PROBE_REPO = "GBOGEB/cryoplant-project"  # private: only a valid token that selects it reads it
@@ -23,12 +24,22 @@ SIGNALS = (
 )
 TOKEN_SIGNALS = {"AUTH_INVALID", "FORBIDDEN", "SECRET_MISSING"}
 PROBE_STATES = {200: "VALID", 401: "INVALID", 403: "FORBIDDEN", 404: "NOT_SELECTED"}
+EXPIRY_HEADER = "github-authentication-token-expiration"
+EXPIRY_FORMATS = ("%Y-%m-%d %H:%M:%S %Z", "%Y-%m-%d %H:%M:%S %z")  # GitHub sends "... UTC" or "... +0200"
+WARN_LEFT, RED_LEFT = timedelta(days=14), timedelta(days=3)
 OWNER_TEXT = {
     "AUTH_INVALID": "re-save this secret from token #{token}: GitHub rejects the stored value (401)",
     "FORBIDDEN": "token #{token} lacks a permission this workflow needs (403)",
     "SECRET_MISSING": "the workflow reports the secret as missing",
     "REPO_SETTING": "repo setting: Settings > Actions > General > allow GitHub Actions to create pull requests",
 }
+
+
+class Reply(NamedTuple):
+    status: int
+    body: bytes
+    location: str | None = None
+    expires: str | None = None  # raw EXPIRY_HEADER; only parse_expiry() reads it
 
 
 class ReadError(Exception):
@@ -51,9 +62,9 @@ def http(url, token=None, timeout=30):
     opener = urllib.request.build_opener(_NoRedirect)
     try:
         with opener.open(urllib.request.Request(url, headers=headers), timeout=timeout) as response:
-            return response.status, response.read(), None
+            return Reply(response.status, response.read(), None, response.headers.get(EXPIRY_HEADER))
     except urllib.error.HTTPError as exc:
-        return exc.code, exc.read(), exc.headers.get("Location")
+        return Reply(exc.code, exc.read(), exc.headers.get("Location"))
 
 
 def parse_time(value):
@@ -147,16 +158,16 @@ class GitHub:
         return self.private_token if repo in self.private_repos else self.public_token
 
     def json(self, repo, path):
-        status, body, _ = self.fetch(API + "/repos/" + repo + path, self._token(repo))
+        status, body = self.fetch(API + "/repos/" + repo + path, self._token(repo))[:2]
         if status != 200:
             raise ReadError(status)
         return json.loads(body)
 
     def log(self, repo, job_id):
         status, body, location = self.fetch(
-            "%s/repos/%s/actions/jobs/%d/logs" % (API, repo, job_id), self._token(repo))
+            "%s/repos/%s/actions/jobs/%d/logs" % (API, repo, job_id), self._token(repo))[:3]
         if status in REDIRECT and location:
-            status, body, _ = self.fetch(location, None)
+            status, body = self.fetch(location, None)[:2]
         if status != 200:
             raise ReadError(status)
         return body.decode("utf-8", "replace")
@@ -219,15 +230,39 @@ def red_signal(gh, repo, run_id, max_jobs=3):
         return "UNREAD"
 
 
-def probe(token, fetch=http):
+def parse_expiry(text):
+    """The header as a UTC datetime, or None when it is missing or not a plain date."""
+    for form in EXPIRY_FORMATS:
+        try:
+            when = datetime.strptime((text or "").strip(), form)
+        except ValueError:
+            continue
+        return when.replace(tzinfo=timezone.utc) if when.tzinfo is None else when.astimezone(timezone.utc)
+    return None
+
+
+def probe_token(token, fetch=http):
+    """(state, expiry). The expiry is known only while GitHub still accepts the token."""
     if not token:
-        return "UNSET"
-    status, _, _ = fetch(API + "/repos/" + PROBE_REPO, token)
-    # Return only constants: nothing derived from the token-bearing response reaches logs or receipts.
+        return "UNSET", None
+    reply = fetch(API + "/repos/" + PROBE_REPO, token)
+    # Only constants and a parsed date leave here: nothing else from the token-bearing reply reaches logs or receipts.
     for code, label in PROBE_STATES.items():
-        if status == code:
-            return label
-    return "HTTP_OTHER"
+        if reply[0] == code:
+            return label, parse_expiry(reply[3] if len(reply) > 3 else None)
+    return "HTTP_OTHER", None
+
+
+def probe(token, fetch=http):
+    return probe_token(token, fetch)[0]
+
+
+def expiry_state(expires, now):
+    """RED at 3 days, WARN at 14. Only a real date is judged; an estimate never raises an alarm."""
+    if expires is None:
+        return "UNKNOWN"
+    left = expires - now
+    return "RED" if left <= RED_LEFT else "WARN" if left <= WARN_LEFT else "OK"
 
 
 def action_for(lane):
@@ -246,7 +281,8 @@ def action_for(lane):
     return "THREAD", "red for a reason other than the token (signal %s); needs a lane owner" % signal
 
 
-def census(registry, gh, probes, now):
+def census(registry, gh, probes, now, expiries=None):
+    expiries = expiries or {}
     lanes = []
     for s in registry["secrets"]:
         set_at = parse_time(s["set_at"]) if s.get("set_at") else None
@@ -272,12 +308,18 @@ def census(registry, gh, probes, now):
         own = [s for s in registry["secrets"] if s["token"] == t["id"]]
         saved = [parse_time(s["set_at"]) for s in own if s.get("set_at")]
         mine = [l for l in lanes if l["token"] == t["id"]]
-        expires = min(saved) + timedelta(days=t["expires_days"]) if saved else None
+        estimate = min(saved) + timedelta(days=t["expires_days"]) if saved else None
+        # Secrets of one token can hold different saves of it, so the earliest real date counts.
+        real = min((expiries[s["name"]] for s in own if expiries.get(s["name"])), default=None)
+        expires = real or estimate
         tokens.append({"id": t["id"], "name": t["name"],
                        "secrets_saved": len(saved), "secrets_required": sum(1 for s in own if not s.get("optional")),
                        "probes": {s["name"]: probes[s["name"]] for s in own if s["name"] in probes},
                        "lanes": {a: sum(1 for l in mine if l["action"] == a) for a in ("OK", "OWNER", "THREAD", "WAIT")},
-                       "expires_estimate": expires.strftime("%Y-%m-%d") if expires else None,
+                       "expires_estimate": estimate.strftime("%Y-%m-%d") if estimate else None,
+                       "expires": expires.strftime("%Y-%m-%d") if expires else None,
+                       "expires_source": "GITHUB" if real else "ESTIMATE" if estimate else None,
+                       "expiry_state": expiry_state(real, now),
                        "days_left": (expires - now).days if expires else None})
     stacks = {}
     for lane in lanes:
@@ -293,7 +335,8 @@ def census(registry, gh, probes, now):
                        "broke": sum(1 for l in lanes if l.get("verdict") == "BROKE"),
                        "runs_since_set": sum(l.get("runs_since_set", 0) for l in lanes)},
             "threads_needed": [{"stack": repo, "lanes": wfs} for repo, wfs in sorted(stacks.items())],
-            "token_health": "ACTION_REQUIRED" if unhealthy else "HEALTHY",
+            "token_health": ("ACTION_REQUIRED" if unhealthy or any(t["expiry_state"] == "RED" for t in tokens)
+                             else "HEALTHY"),
             "formal_root_closure_credit": 0, "merge_authorized": False}
 
 
@@ -311,7 +354,8 @@ def markdown(receipt):
         lanes = "{OK} / {OWNER} / {THREAD} / {WAIT}".format(**tok["lanes"])
         lines.append("| %d | `%s` | %d of %d | %s | %s | %s (%s) |" % (
             tok["id"], tok["name"], tok["secrets_saved"], tok["secrets_required"], probes, lanes,
-            tok["expires_estimate"], tok["days_left"]))
+            (tok["expires"] or "-") + {"ESTIMATE": " estimated", "GITHUB": ""}.get(tok["expires_source"], "")
+            + {"WARN": " **renew soon**", "RED": " **renew now**"}.get(tok["expiry_state"], ""), tok["days_left"]))
     lines += ["", "| Secret | Consumer | Before → after | Runs since | Signal | Action |", "|---|---|---|---|---|---|"]
     for l in receipt["lanes"]:
         lines.append("| `%s` | %s `%s` | %s → %s (%s) | %s | %s | **%s**: %s |" % (
@@ -367,6 +411,14 @@ def annotations(receipt):
     warnings = ["::warning title=token census THREAD: %s::%s" % (_esc(l["workflow"]), _esc(
         "%s on %s: %s" % (l[F_CRED], l["repo"], l["why"]))) for l in receipt["lanes"] if l["action"] == "THREAD"]
 
+    for t in receipt["tokens"]:
+        text = "token #%s %s expires on %s (%s days left): regenerate it, re-save its secrets and update set_at" % (
+            t["id"], t["name"], t.get("expires"), t.get("days_left"))
+        if t.get("expiry_state") == "RED":
+            errors.insert(0, "::error title=token census: token #%s expires::%s" % (t["id"], _esc(text)))
+        elif t.get("expiry_state") == "WARN":
+            warnings.insert(0, "::warning title=token census: token #%s expires::%s" % (t["id"], _esc(text)))
+
     def cap(lines, level):
         if len(lines) <= ANNOTATION_LIMIT:
             return lines
@@ -385,12 +437,14 @@ def main(argv=None, environ=None, fetch=http, now=None):
     registry = load_registry(args.registry)
     hub_secrets = [s["name"] for s in registry["secrets"] if s["repo"] == registry["hub"]]
     # CI passes every PROBE_<secret> (empty when unset); a local owner run passes none.
-    probes = {name: probe(env["PROBE_" + name], fetch) if "PROBE_" + name in env else "NOT_PROBED"
+    probed = {name: probe_token(env["PROBE_" + name], fetch) if "PROBE_" + name in env else ("NOT_PROBED", None)
               for name in hub_secrets}
+    probes = {name: state for name, (state, _) in probed.items()}
+    expiries = {name: expires for name, (_, expires) in probed.items()}
     private = env.get("PRIVATE_READ_TOKEN") or next(
         (env["PROBE_" + n] for n in registry["private_readers"] if probes.get(n) == "VALID"), "")
     gh = GitHub(env.get("GH_TOKEN", ""), private, registry["private_repos"], fetch)
-    receipt = census(registry, gh, probes, now or datetime.now(timezone.utc))
+    receipt = census(registry, gh, probes, now or datetime.now(timezone.utc), expiries)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "token_census.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")
     (args.out / "token_census.md").write_text(markdown(receipt), encoding="utf-8", newline="\n")

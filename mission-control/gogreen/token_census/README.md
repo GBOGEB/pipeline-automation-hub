@@ -21,7 +21,7 @@ No secret value is stored here or printed by the tool. The receipt carries
 
 ## The four tokens
 
-| # | Token | Repositories | Permissions | Expiry | Secrets |
+| # | Token | Repositories | Permissions | Planned expiry | Secrets |
 |---|---|---|---|---|---|
 | 1 | `dag-census-read-federation` | ABACUS, CODEX, cryoplant-project, pipeline-automation-hub | Contents, Actions, Pull requests: Read | 180 d | hub `CROSS_REPO_READ_TOKEN`, hub `QPS_FEDERATION_READ_TOKEN`, ABACUS `QPS_REPO_READ_TOKEN`, ABACUS env `cryoplant-federation` `CRYOPLANT_FEDERATION_TOKEN` |
 | 2 | `dag-census-read-fleet` | cryoplant-project, github_Documents, qps_deck (the private TOP21 members; public repos are readable by any token) | same as #1 | 180 d | hub `GOGREEN_TOP21_READ_TOKEN` |
@@ -90,6 +90,7 @@ non-empty list names the repositories that need a lane owner.
 run then goes red:
 
 - a hub secret probe is not `VALID`;
+- a probed token expires within 3 days;
 - a consumer log shows `AUTH_INVALID`, `FORBIDDEN` or `SECRET_MISSING`.
 
 Each hub probe is one `GET /repos/GBOGEB/cryoplant-project`. That repo is
@@ -123,9 +124,11 @@ At that point `threads_needed` was empty: no new thread or stack was needed for 
 - **When a workflow starts or stops reading a secret,** add or remove the
   consumer here. The contract test fails if a hub consumer no longer reads its
   secret.
-- **Expiry** is estimated from the earliest save of each token's secrets.
-  GitHub emails about a week ahead. Regenerate the token, re-save its secrets,
-  and update `set_at`.
+- **Expiry** is read from GitHub for tokens the hub can probe: the reply to a
+  valid token carries its real expiry date. The census warns at 14 days and goes
+  red at 3. Where no date comes back, it shows an estimate marked "estimated"
+  (earliest save plus `expires_days`), which never raises an alarm. When warned,
+  regenerate the token, re-save its secrets, and update `set_at`.
 
 Run it locally as the owner. The probes are skipped, and your own login reads
 the private repo:

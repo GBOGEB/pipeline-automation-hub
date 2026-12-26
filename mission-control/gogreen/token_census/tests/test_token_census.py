@@ -43,8 +43,8 @@ class Fake:
 
     def __call__(self, url, token=None, timeout=30):
         self.calls.append((url, token))
-        status, body, location = self.routes.get(url, (404, b"{}", None))
-        return status, body if isinstance(body, bytes) else json.dumps(body).encode(), location
+        status, body, *rest = self.routes.get(url, (404, b"{}", None))
+        return (status, body if isinstance(body, bytes) else json.dumps(body).encode(), *rest)
 
 
 def runs_url(repo, wf, branch, page=1):
@@ -231,6 +231,65 @@ class Census(unittest.TestCase):
         self.assertEqual(self.lane(r, "READ")["action"], "OWNER")
         self.assertEqual((self.lane(r, "WRITE")["verdict"], self.lane(r, "WRITE")["read_status"]), ("UNREAD", 404))
         self.assertEqual(r["token_health"], "ACTION_REQUIRED")
+
+
+class Expiry(unittest.TestCase):
+    def live(self, header, actions=False):
+        """main() with one probed secret whose reply carries the given expiry header."""
+        url = tc.API + "/repos/" + tc.PROBE_REPO
+        routes = dict(world([run(1, "2026-10-23T10:30:00Z", "success")]), **{url: (200, b"{}", None, header)})
+        env = {"GH_TOKEN": "public", "PROBE_READ": SECRET_VALUE}
+        if actions:
+            env["GITHUB_ACTIONS"] = "true"
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code, receipt, text = Main.run_main(self, env, routes)
+        token = next(t for t in receipt["tokens"] if t["id"] == 1)
+        return code, token, text, out.getvalue()
+
+    def test_real_date_replaces_the_estimate(self):
+        code, token, text, _ = self.live("2026-12-09 10:00:00 UTC")
+        self.assertEqual((token["expires"], token["expires_source"], token["days_left"]), ("2026-12-09", "GITHUB", 46))
+        self.assertEqual((code, token["expiry_state"], token["expires_estimate"]), (0, "OK", "2027-04-21"))
+        self.assertIn("2026-12-09 (46)", text)
+        self.assertNotIn(SECRET_VALUE, text)
+
+    def test_warning_at_14_days_and_red_at_3(self):
+        cases = (("2026-11-06 12:00:01 UTC", "OK", 0), ("2026-11-06 12:00:00 UTC", "WARN", 0),
+                 ("2026-10-26 12:00:01 UTC", "WARN", 0), ("2026-10-26 12:00:00 UTC", "RED", 1))
+        for header, state, want in cases:
+            code, token, _, _ = self.live(header)
+            self.assertEqual((token["expiry_state"], code), (state, want), header)
+
+    def test_owner_sees_a_warning_then_an_error(self):
+        _, _, text, out = self.live("2026-11-01 12:00:00 UTC", actions=True)
+        self.assertIn("::warning title=token census: token #1 expires::", out)
+        self.assertIn("**renew soon**", text)
+        _, _, text, out = self.live("2026-10-25 12:00:00 UTC", actions=True)
+        self.assertIn("::error title=token census: token #1 expires::", out)
+        self.assertIn("**renew now**", text)
+        self.assertNotIn(SECRET_VALUE, out + text)
+
+    def test_missing_or_odd_header_falls_back_to_a_marked_estimate(self):
+        for header in (None, "", "soon", "2026-13-40 10:00:00 UTC", "2026-12-09 10:00:00 UTC; " + SECRET_VALUE):
+            code, token, text, _ = self.live(header)
+            self.assertEqual((token["expires"], token["expires_source"]), ("2027-04-21", "ESTIMATE"), header)
+            self.assertEqual((token["expiry_state"], code), ("UNKNOWN", 0))
+            self.assertIn("2027-04-21 estimated", text)
+            self.assertNotIn(SECRET_VALUE, text)
+
+    def test_offset_form_is_converted_to_utc(self):
+        self.assertEqual(tc.parse_expiry("2026-12-09 01:00:00 +0200"),
+                         datetime(2026, 12, 8, 23, 0, tzinfo=timezone.utc))
+
+    def test_earliest_real_date_of_a_shared_token_counts(self):
+        reg = registry()
+        reg["secrets"].append(dict(reg["secrets"][0], name="READ2"))
+        gh = tc.GitHub("public", "private", ["GBOGEB/private"], Fake(world([run(1, "2026-10-23T10:30:00Z", "success")])))
+        late, early = datetime(2027, 1, 1, tzinfo=timezone.utc), datetime(2026, 12, 1, tzinfo=timezone.utc)
+        r = tc.census(tc.load_registry_from(reg), gh, {"READ": "VALID", "READ2": "VALID"}, NOW,
+                      {"READ": late, "READ2": early})
+        self.assertEqual(r["tokens"][0]["expires"], "2026-12-01")
 
 
 class Registry(unittest.TestCase):
