@@ -123,7 +123,9 @@ At that point `threads_needed` was empty: no new thread or stack was needed for 
 - **When a workflow starts or stops reading a secret,** add or remove the
   consumer here. The contract test fails if a hub consumer no longer reads its
   secret.
-- **Expiry** is estimated from the earliest save of each token's secrets.
+- **Expiry** is the date GitHub reports for the hub's own secrets. A token without a hub secret, or a reply
+  without the date, shows an estimate from the earliest save, marked `estimated`. The census warns at 14 days
+  and fails at 3 days; an estimate only warns.
   GitHub emails about a week ahead. Regenerate the token, re-save its secrets,
   and update `set_at`.
 
