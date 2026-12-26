@@ -1,9 +1,13 @@
 {
   "schema": "jade.focus5.gate_evidence_registry.v1",
-  "note": "Declared workflow evidence for the run gates H04-H06, read by tools/focus5_pulse.py. A gate is PASS only when every declared workflow completed with success on the exact head SHA of that pulse; any failure is FAIL; anything else is UNKNOWN. A repo or gate absent here falls back to the workflow that evidenced it in the previous pulse. Each entry states what the workflow proves. Owner gates (H03, H09, H12) and independent gates (H07, H10, H11) are never declared here and never PASS from a workflow run.",
-  "gates": ["H04", "H05", "H06"],
+  "note": "Declared workflow evidence for the run gates H04-H06 and the declared-only gates H10 and H11, read by tools/focus5_pulse.py. A gate is PASS only when every declared workflow completed with success on the exact head SHA of that pulse; any failure is FAIL; anything else is UNKNOWN. For H04-H06 a repo or gate absent here falls back to the workflow that evidenced it in the previous pulse; H10 and H11 have no fallback and stay UNKNOWN until declared. Each entry states what the workflow proves. Declaring an H10 or H11 workflow is an owner decision. H03, H07, H08, H09 and H12 are never declared here.",
+  "gates": ["H04", "H05", "H06", "H10", "H11"],
   "repos": {
     "GBOGEB/pipeline-automation-hub": {
+      "H10": [
+        {"workflow": ".github/workflows/jade-temple-readonly-qa.yml",
+         "proves": "the H10 pilot itself: 90% statement and 80% branch floors on nine named jade_temple modules, minimum denominators of 1615 statements and 608 branches, and the contract, adversarial and hash-drift tests (at least 130)"}
+      ],
       "H04": [
         {"workflow": ".github/workflows/jade-temple-readonly-qa.yml",
          "proves": "scope mission-control/jade_temple: tests/test_jade_build_contract.py (stdlib, local or declared imports only; coverage and playwright installed only via the Dependabot-owned manifest; Python floor 3.12)"}
@@ -32,6 +36,10 @@
       ]
     },
     "GBOGEB/gg_MATH": {
+      "H10": [
+        {"workflow": ".github/workflows/coverage-negative-proof.yml",
+         "proves": "90% statement and 80% branch floors over kernels, mission, release and research with no untested module, and ten declared kernel faults each caught by their tests (gg_MATH#166)"}
+      ],
       "H04": [
         {"workflow": ".github/workflows/release-infrastructure-v1.yml",
          "proves": "install from direct pins plus transitive constraints lock, runtime census against the lock"}
