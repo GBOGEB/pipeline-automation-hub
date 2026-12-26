@@ -218,6 +218,9 @@ class Focus5PulseTests(unittest.TestCase):
             ([r("success", 1, 0), r("failure", 2, 2)], {2}, "FAIL", "runs/2"),          # later real failure wins
             ([r("failure", 1, 0), r("failure", 2, 2)], set(), "UNKNOWN", None),         # nothing ever started
             ([r("success", 1, 0), r("failure", 2, 1), r("failure", 3, 2)], set(), "PASS", "runs/1"),
+            ([r("success", 1, 0), r("failure", 2, 2), r("failure", 3, 2)], {2}, "FAIL", "runs/2"),
+            ([r("failure", 3, 2), r("success", 1, 0), r("failure", 2, 2)], {3}, "FAIL", "runs/3"),
+            ([r("failure", 3, 2), r("success", 1, 0), r("failure", 2, 2)], set(), "PASS", "runs/1"),
         ]
         for runs, started, want, url in cases:
             g = {x["id"]: x for x in fp.observe_repo("O/R", None, with_runs(runs, started), declared)["gates"]}

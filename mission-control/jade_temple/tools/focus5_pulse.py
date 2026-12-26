@@ -227,6 +227,11 @@ def ordered_attempts(runs: list[dict]) -> dict[str, list[dict]]:
         for stamp, candidates in sorted(by_time.items()):
             selected = max(candidates, key=lambda r: r["id"])
             states = {(r["status"], r.get("conclusion")) for r in candidates}
+            if states == {("completed", "failure")}:
+                # A tied failure may have executed even if another tied run was
+                # refused. Keep all candidates until attempt-specific job checks.
+                ordered.extend(sorted(candidates, key=lambda r: r["id"]))
+                continue
             if len(states) != 1:
                 selected = dict(selected, conclusion="attempt_order_ambiguous")
             elif selected["status"] != "completed":
