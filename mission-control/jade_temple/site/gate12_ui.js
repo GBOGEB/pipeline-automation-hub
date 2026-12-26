@@ -10,26 +10,17 @@
     return n;
   };
   const attach = (target, ...nodes) => nodes.forEach(node => target.appendChild(node));
-  const safeLink = (url, text) => {
-    if (typeof url !== "string" ||
-        !(url.startsWith("https://github.com/") || /^[a-z0-9][a-z0-9_.-]*$/.test(url))) {
-      return create("span", "muted", text || "Not qualified");
-    }
-    const a = create("a", "", text || "Evidence");
-    a.href = url;
-    if (url.startsWith("https://")) {
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-    }
-    return a;
-  };
   const chip = (status, title) => create("span", "chip " + status, title || status);
   const format = x => String(x).replaceAll("_", " ");
   const safe = d => d && d.schema === "jade.temple.gate12.dov_projection.v1" &&
     d.authority && d.authority.merge_admission === "HOLD" &&
     d.authority.formal_release_credit === 0 && d.authority.current_head_recertified === false &&
     d.metrics && d.source && /^\d{4}-\d{2}-\d{2}$/.test(d.source.observed_date) &&
+    Array.isArray(d.repositories) && d.repositories.every(r => /^Cohort \d{2}$/.test(r.repository) && r.source_sha === null) &&
+    Array.isArray(d.assets) && d.assets.length === 0 &&
+    d.source.git_blob_oids && Object.keys(d.source.git_blob_oids).length === 0 &&
     Array.isArray(d.queue) && d.queue.length === d.metrics.portfolio_gate_slots &&
+    d.queue.every(t => /^Cohort \d{2}$/.test(t.repository) && t.source_sha === null && t.evidence === null) &&
     Array.isArray(d.pillars) && d.pillars.length === 12 &&
     d.metrics.observed_pass + d.metrics.observed_fail + d.metrics.observed_unknown ===
       d.metrics.observed_gate_denominator &&
@@ -163,15 +154,14 @@
       const tr = create("tr"), td1 = create("td"), td2 = create("td", "code", t.pillar);
       const td3 = create("td"), td4 = create("td"), td5 = create("td"), td6 = create("td");
       attach(td1, create("strong", "", t.rank + " / " + t.repository));
-      if (t.source_sha) attach(td1, create("div", "minor", t.source_sha.slice(0, 12)));
-      else attach(td1, create("div", "minor", "Canonical evidence withheld"));
+      attach(td1, create("div", "minor", "Canonical evidence withheld"));
       td3.appendChild(chip(t.status));
       if (t.reason) td3.appendChild(create("div", "minor gate-reason", t.reason));
       if (t.streak) td3.appendChild(create("div", "minor", "PASS streak " + t.streak.streak_on_current +
         " · regressions " + t.streak.regressions));
       attach(td4, chip(t.readiness), create("div", "minor", t.blocked_by || "No prerequisite veto"));
       attach(td5, create("strong", "", t.owner), create("div", "minor", t.action));
-      td6.appendChild(safeLink(t.evidence, t.evidence ? "Source proof ↗" : "Unqualified"));
+      td6.appendChild(create("span", "muted", "Canonical evidence withheld"));
       attach(tr, td1, td2, td3, td4, td5, td6);
       fragment.appendChild(tr);
     });
@@ -241,13 +231,6 @@
     attach(li, create("span", "n", String(i + 1).padStart(2, "0")),
            document.createTextNode(format(step)));
     byId("acceptance-ladder").appendChild(li);
-  });
-  d.assets.forEach(a => {
-    const card = create("article", "asset");
-    attach(card, safeLink(a.path, a.title + " ↗"),
-           create("small", "", format(a.kind) + " / repository candidate"),
-           create("small", "", "Hosted Pages: " + a.hosted_status));
-    byId("asset-grid").appendChild(card);
   });
   if (!Object.keys(d.source.git_blob_oids).length) {
     byId("source-oids").appendChild(create("div", "", "Anonymous presentation slots only; source identities and evidence are retained in the canonical records."));

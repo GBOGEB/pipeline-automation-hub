@@ -3,6 +3,7 @@ import copy
 import hashlib
 import importlib.util
 import json
+import re
 import shutil
 import tempfile
 import unittest
@@ -263,6 +264,14 @@ class Gate12Tests(unittest.TestCase):
                 gate12.project(root)
         finally:
             tmp.cleanup()
+
+    def test_public_page_contains_no_identified_repo_links_or_labels(self):
+        for name in ("gate12_hub.html", "gate12_ui.js"):
+            source = (ROOT / "site" / name).read_text(encoding="utf-8").lower()
+            self.assertNotIn("github.com/", source)
+            for row in gate12.project()["repositories"]:
+                label = re.escape(row["repository"].split("/", 1)[-1].lower())
+                self.assertNotRegex(source, r"(?<![a-z0-9_])" + label + r"(?![a-z0-9_])")
 
     def test_asset_discovery_and_ui_navigation_are_real_repo_files(self):
         p = gate12.project()
