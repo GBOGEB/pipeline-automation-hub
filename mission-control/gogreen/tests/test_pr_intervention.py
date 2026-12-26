@@ -141,6 +141,13 @@ class Snapshot(unittest.TestCase):
         self.assertEqual((mod.state_of(lanes['ci']), lanes['gate']['fail']),
                          ('GREEN', ['status :: First-Pass Closure Gate / first-pass-closure']))
 
+    def test_undated_queued_rerun_keeps_the_check_pending(self):
+        done = check('unit', 'SUCCESS')
+        for unset in (None, '', '0001-01-01T00:00:00Z'):
+            queued = {**done, 'status': 'QUEUED', 'conclusion': '', 'startedAt': unset, 'completedAt': unset}
+            for rollup in ([done, queued], [queued, done]):
+                self.assertEqual(mod.state_of(mod.checks(rollup, set())['ci']), 'PENDING', (unset, rollup))
+
     def test_latest_cancelled_check_is_never_green(self):
         lanes = mod.checks([check('unit', 'SUCCESS'), check('lint', 'CANCELLED')], set())
         self.assertEqual(mod.state_of(lanes['ci']), 'PENDING')
