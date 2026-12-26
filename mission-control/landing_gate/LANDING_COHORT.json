@@ -1,0 +1,71 @@
+{
+  "schema": "hub.landing_gate.cohort.v1",
+  "purpose": "Repositories whose root README adopted the landing skeleton R2 (pilot GEMINI #54; rollout 15 Nov 2026, follow-ups 16 Nov 2026). The census reads this list together with jade_temple/data/TOP21_PORTFOLIO.json.",
+  "skeleton": "GBOGEB/GEMINI:docs/landing/LANDING_SKELETON.md",
+  "authority_transfer": false,
+  "repositories": [
+    {
+      "repo": "GBOGEB/GEMINI"
+    },
+    {
+      "repo": "GBOGEB/ABACUS"
+    },
+    {
+      "repo": "GBOGEB/CODEX"
+    },
+    {
+      "repo": "GBOGEB/pipeline-automation-hub"
+    },
+    {
+      "repo": "GBOGEB/cryoplant-project"
+    },
+    {
+      "repo": "GBOGEB/gg_MATH"
+    },
+    {
+      "repo": "GBOGEB/kahn-worktree"
+    },
+    {
+      "repo": "GBOGEB/sas-replication"
+    },
+    {
+      "repo": "GBOGEB/orchestration-sandbox"
+    },
+    {
+      "repo": "GBOGEB/MINERVA_PID"
+    },
+    {
+      "repo": "GBOGEB/WT-PY312-315-MIP-DMAIC"
+    },
+    {
+      "repo": "GBOGEB/document-organization-system"
+    },
+    {
+      "repo": "GBOGEB/DOCX_RTM_Automation"
+    },
+    {
+      "repo": "GBOGEB/github_Documents"
+    },
+    {
+      "repo": "GBOGEB/archive-incubator"
+    },
+    {
+      "repo": "GBOGEB/Q_engineering_tools"
+    },
+    {
+      "repo": "GBOGEB/qps_deck"
+    },
+    {
+      "repo": "GBOGEB/cryogenic-accelerator-workspace"
+    },
+    {
+      "repo": "GBOGEB/CODESPACES_jyperter"
+    },
+    {
+      "repo": "GBOGEB/skills-introduction-to-github"
+    },
+    {
+      "repo": "GBOGEB/Edit_WORD_Roundtrip"
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+"""Tests for the landing gate (structure, snapshot, links) and the fleet census."""
+import base64
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+import landing_check as LC  # noqa: E402
+import landing_census as CEN  # noqa: E402
+
+GOOD = """# Demo — a repository
+
+> **Promise.**
+
+## At a glance
+
+| | |
+|---|---|
+| **Domain** | Demo domain |
+| **EPICs carried here** | [#1](https://github.com/GBOGEB/demo/issues/1) |
+| **Owner and decision authority** | GBOGEB |
+| **Role in the federation** | Example |
+| **Owns** | `src/` |
+| **Does not own** | Everything else |
+| **Status snapshot** | `main@abc1234`, read 15 November 2026 — 1 open issues, 0 open PRs. [Details ↓](#6-status-and-open-gates) |
+
+**New here?** Read [§1](#1-why-demo-exists--bios).
+
+## 1. Why Demo exists — BIOS
+## 2. From source to decision
+## 3. What is inside
+
+See [src](src/) and [the tool](src/tool.py).
+
+```mermaid
+flowchart LR
+  A[link](nowhere.md) --> B[pinned main@deadbeef]
+```
+
+## 4. Where Demo sits in the federation
+## 5. Process diagrams
+## 6. Status and open gates
+
+Snapshot `main@abc1234`.
+
+## 7. Run it locally
+## 8. Evidence rules and non-compensation
+## 9. Repository map and next actions
+"""
+
+FILES = ["README.md", "src/tool.py"]
+
+
+def exists():
+    return LC.tree_exists(FILES)
+
+
+class CheckTests(unittest.TestCase):
+    def test_good_page_passes(self):
+        r = LC.check(GOOD, exists(), "main")
+        self.assertEqual(r["errors"], [])
+        self.assertTrue(r["pass"] and r["adopted"])
+        self.assertEqual(r["snapshot"], {"branch": "main", "slot_sha": "abc1234", "shas": ["abc1234"],
+                                         "read_on": "2026-11-15"})
+
+    def test_code_blocks_are_not_links_or_snapshots(self):
+        r = LC.check(GOOD, exists(), "main")
+        self.assertNotIn("deadbeef", json.dumps(r))  # main@ inside a fenced block is not a snapshot
+        # the fenced Mermaid link 'nowhere.md' must not be reported
+        self.assertFalse(any("nowhere" in e["detail"] for e in r["errors"]))
+
+    def test_second_snapshot_sha_fails(self):
+        r = LC.check(GOOD + "\nAlso `main@fedcba9`.\n", exists(), "main")
+        self.assertIn("SNAPSHOT", [e["rule"] for e in r["errors"]])
+
+    def test_short_and_long_form_are_one_snapshot(self):
+        r = LC.check(GOOD + "\nFull `main@abc1234ffffffffffffffffffffffffffffffff`.\n", exists(), "main")
+        self.assertTrue(r["pass"], r["errors"])
+
+    def test_other_branch_refs_do_not_count(self):
+        r = LC.check(GOOD.replace("Snapshot `main@abc1234`.", "Pinned `release@fedcba9`."), exists(), "main")
+        self.assertTrue(r["pass"], r["errors"])
+
+    def test_missing_part_and_order(self):
+        text = GOOD.replace("## 4. Where Demo sits in the federation\n", "")
+        self.assertIn("PART", [e["rule"] for e in LC.check(text, exists(), "main")["errors"]])
+        swapped = GOOD.replace("## 7. Run it locally", "## 7x").replace("## 2. From source to decision",
+                                                                         "## 2. From source to decision\n## 7. Run it locally")
+        self.assertIn("PART_ORDER", [e["rule"] for e in LC.check(swapped, exists(), "main")["errors"]])
+
+    def test_empty_slot_and_placeholder(self):
+        r = LC.check(GOOD.replace("| **Owns** | `src/` |", "| **Owns** | — |"), exists(), "main")
+        self.assertIn("SLOT", [e["rule"] for e in r["errors"]])
+        r = LC.check(GOOD.replace("main@abc1234`, read", "main@{{SHA}}`, read"), exists(), "main")
+        self.assertIn("SLOT", [e["rule"] for e in r["errors"]])
+
+    def test_dates_with_and_without_read(self):
+        for slot, day in [("read 15 November 2026", "2026-11-15"), ("13 November 2026", "2026-11-13"),
+                          ("read 2026-11-02", "2026-11-02"), ("3 Nov 2026", "2026-11-03")]:
+            text = GOOD.replace("read 15 November 2026", slot)
+            self.assertEqual(LC.snapshot(text, "main")["read_on"], day, slot)
+        r = LC.check(GOOD.replace(", read 15 November 2026", ""), exists(), "main")
+        self.assertIn("SNAPSHOT", [e["rule"] for e in r["errors"]])
+
+    def test_broken_link_anchor_and_escape(self):
+        text = GOOD + "\n[x](missing.md) [y](#no-such-part) [z](../outside.md) [ok](src/tool.py#L3)\n"
+        details = [e["detail"] for e in LC.check(text, exists(), "main")["errors"]]
+        self.assertIn("missing.md does not exist", details)
+        self.assertIn("#no-such-part", details)
+        self.assertIn("../outside.md climbs out of the repository", details)
+        self.assertEqual(len(details), 3)
+
+    def test_explicit_anchor_and_duplicate_headings(self):
+        text = GOOD + '\n<a id="10-next-execution-order"></a>\n### Notes\n### Notes\n[a](#10-next-execution-order) [b](#notes-1)\n'
+        self.assertTrue(LC.check(text, exists(), "main")["pass"])
+
+    def test_not_adopted(self):
+        self.assertFalse(LC.adopted("# Old\n\n## Usage\n"))
+
+    def test_freshness_uses_owner_module(self):
+        snap = LC.snapshot(GOOD, "main")
+        self.assertEqual(LC.freshness(snap, "2026-11-23")["state"], "FRESH")
+        self.assertEqual(LC.freshness(snap, "2027-01-30")["state"], "STALE")
+        self.assertEqual(LC.freshness(snap, None)["state"], "UNKNOWN")
+        self.assertEqual(LC.freshness(snap, "2026-11-01")["state"], "FUTURE_INVALID")
+
+    def test_cli_exit_codes(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "src").mkdir()
+            (root / "src" / "tool.py").write_text("")
+            (root / "README.md").write_text(GOOD, encoding="utf-8")
+            self.assertEqual(LC.main([d, "--default-branch", "main", "--observed-on", "2026-11-23"]), 0)
+            self.assertEqual(LC.main([d, "--observed-on", "2027-03-01", "--strict-freshness"]), 2)
+            (root / "README.md").write_text(GOOD.replace("## 9. Repository map and next actions", ""), encoding="utf-8")
+            self.assertEqual(LC.main([d]), 1)
+
+
+def fake_api(repos):
+    """GitHub API stub: repos maps name -> dict(meta, readme, files, ahead)."""
+    def get(url, timeout=None, token=None):
+        path = url.replace(CEN.API, "")
+        for name, spec in repos.items():
+            base = f"/repos/{name}"
+            if path == base:
+                return 200, json.dumps(spec["meta"]).encode()
+            if path.startswith(base + "/commits/"):
+                return 200, json.dumps({"sha": spec["head"]}).encode()
+            if path.startswith(base + "/contents/README.md"):
+                if spec.get("readme") is None:
+                    return 404, b""
+                return 200, json.dumps({"encoding": "base64",
+                                        "content": base64.b64encode(spec["readme"].encode()).decode()}).encode()
+            if path.startswith(base + "/git/trees/"):
+                return 200, json.dumps({"truncated": False,
+                                        "tree": [{"path": p, "type": "blob"} for p in spec["files"]]}).encode()
+            if path.startswith(base + "/compare/"):
+                if spec.get("ahead") is None:
+                    return 404, b""
+                return 200, json.dumps({"status": "ahead" if spec["ahead"] else "identical",
+                                        "ahead_by": spec["ahead"]}).encode()
+        return 404, b""
+    return get
+
+
+class CensusTests(unittest.TestCase):
+    HEAD = "1" * 40
+
+    def repos(self):
+        meta = lambda **kw: dict({"default_branch": "main", "private": False, "fork": False, "archived": False}, **kw)  # noqa: E731
+        return {
+            "GBOGEB/good": {"meta": meta(), "head": self.HEAD, "readme": GOOD, "files": FILES, "ahead": 3},
+            "GBOGEB/drifted": {"meta": meta(), "head": self.HEAD, "readme": GOOD, "files": FILES, "ahead": 250},
+            "GBOGEB/old": {"meta": meta(), "head": self.HEAD, "readme": "# Old\n\n## Usage\n", "files": FILES},
+            "GBOGEB/none": {"meta": meta(), "head": self.HEAD, "readme": None, "files": []},
+            "GBOGEB/fork": {"meta": meta(fork=True), "head": self.HEAD, "readme": GOOD, "files": FILES},
+            "GBOGEB/secret": {"meta": meta(private=True), "head": "2" * 40, "readme": GOOD, "files": FILES, "ahead": 1},
+        }
+
+    def test_census_verdicts_and_privacy(self):
+        repos = self.repos()
+        doc = CEN.run(list(repos), "2026-11-23", 30, get=fake_api(repos))
+        rows = {r["repo"]: r for r in doc["rows"]}
+        self.assertEqual(rows["GBOGEB/good"]["structure"], "PASS")
+        self.assertIs(rows["GBOGEB/good"]["refresh_due"], False)
+        self.assertIs(rows["GBOGEB/drifted"]["refresh_due"], True)
+        self.assertEqual(rows["GBOGEB/old"]["structure"], "NOT_ADOPTED")
+        self.assertEqual(rows["GBOGEB/none"]["structure"], "NO_README")
+        self.assertEqual(rows["GBOGEB/fork"]["structure"], "OUT_OF_SCOPE")
+        self.assertEqual(doc["summary"]["refresh_due"], 1)
+        self.assertEqual(doc["summary"]["max_drift_commits"], 250)
+        # a private repo outside the boundary registry: its SHAs never reach the output
+        text = json.dumps(doc)
+        self.assertNotIn("2" * 40, text)
+        self.assertNotIn("abc1234", json.dumps(rows["GBOGEB/secret"]))
+        self.assertIn("GBOGEB/secret", doc["registry_gaps"])
+        self.assertEqual(rows["GBOGEB/secret"]["structure"], "PASS")
+
+    def test_reading_and_roster(self):
+        repos = self.repos()
+        doc = CEN.run(["GBOGEB/good"], None, 30, get=fake_api(repos))
+        self.assertEqual(doc["rows"][0]["freshness"], "UNKNOWN")
+        self.assertIsNone(doc["rows"][0]["refresh_due"])
+        self.assertIn("| GBOGEB/good | PASS |", CEN.reading(doc))
+        names = CEN.roster([CEN.ROSTER, CEN.COHORT])
+        self.assertEqual(len(names), len({n.lower() for n in names}))
+        self.assertIn("GBOGEB/GEMINI", names)
+
+
+if __name__ == "__main__":
+    unittest.main()
