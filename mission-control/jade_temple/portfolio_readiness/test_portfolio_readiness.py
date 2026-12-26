@@ -876,13 +876,18 @@ class CanonicalIntegrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "data").mkdir()
-            snapshot = {"source": {"observed_date": "2026-11-04"}, "rows": [], "metrics": {"unknown": 1}}
+            gates = [{"id": f"H{i:02d}", "status": "UNKNOWN"} for i in range(1, 13)]
+            snapshot = {"schema": "jade.temple.focus5.readonly/1.0", "source": {"observed_date": "2026-11-04"},
+                        "rows": [{"rank": 1, "repo": "GBOGEB/synthetic", "source_sha": BASE_SHA, "gates": gates}],
+                        "metrics": {"passed": 0, "failed": 0, "unknown": 12, "required_gate_count_per_repo": 12,
+                                    "required_gate_total": 12}}
             data = json.dumps(snapshot).encode()
             (root / "data/pulse.json").write_bytes(data)
-            (root / "data/ROLLING5_PULSES.json").write_text(json.dumps({"pulses": [{
+            ledger = {"schema": "jade.temple.rolling5.pulses/1.0", "pulses": [{
                 "id": "P1", "observed_date": "2026-11-04", "snapshot": "data/pulse.json",
                 "snapshot_sha256": hashlib.sha256(data).hexdigest(),
-            }]}), encoding="utf-8", newline="\n")
+            }]}
+            (root / "data/ROLLING5_PULSES.json").write_text(json.dumps(ledger), encoding="utf-8", newline="\n")
             self.assertEqual("P1", portfolio.history_view(root, AT)[0]["id"])
             (root / "data/pulse.json").write_bytes(data + b"\n")
             with self.assertRaisesRegex(ValueError, "snapshot drift"):
