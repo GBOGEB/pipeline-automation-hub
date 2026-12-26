@@ -78,6 +78,46 @@ class Focus5PulseTests(unittest.TestCase):
         self.assertEqual(self.gates(fp.observe_repo("O/R", PREV, fake_github(runs=runs)))["H05"], "FAIL")
         self.assertEqual(self.gates(fp.observe_repo("O/R", PREV, fake_github(runs=[])))["H05"], "UNKNOWN")
 
+    def test_pending_newer_run_invalidates_old_completed_green(self):
+        path = ".github/workflows/ci.yml"
+        old = run(path, "success", "2026-10-25T01:00:00Z")
+        pending = dict(run(path, None, "2026-10-25T02:00:00Z"),
+                       id=10, status="queued")
+        row = fp.observe_repo("O/R", PREV, fake_github(runs=[pending, old]))
+        self.assertEqual(self.gates(row)["H05"], "UNKNOWN")
+
+    def test_rerun_attempt_start_not_original_creation_orders_evidence(self):
+        path = ".github/workflows/ci.yml"
+        newer_creation = dict(run(path, "success", "2026-10-25T02:00:00Z"), id=10)
+        rerun = dict(run(path, "failure", "2026-10-25T01:00:00Z"),
+                     run_attempt=2, run_started_at="2026-10-25T03:00:00Z")
+        # The default fixture jobs are attempt 1; retain failure when their attempt
+        # identity differs from the observed failure.
+        row = fp.observe_repo("O/R", PREV, fake_github(runs=[newer_creation, rerun]))
+        self.assertEqual(self.gates(row)["H05"], "FAIL")
+
+    def test_unbound_rerun_attempt_never_inherits_green(self):
+        path = ".github/workflows/ci.yml"
+        old = dict(run(path, "success", "2026-10-25T02:00:00Z"), id=10)
+        for stamp in (None, "invalid"):
+            with self.subTest(stamp=stamp):
+                rerun = dict(run(path, "success", "2026-10-25T01:00:00Z"),
+                             run_attempt=2, run_started_at=stamp)
+                row = fp.observe_repo("O/R", PREV, fake_github(runs=[old, rerun]))
+                self.assertEqual(self.gates(row)["H05"], "UNKNOWN")
+
+    def test_tied_conflicting_attempts_and_pending_declared_gate_are_unknown(self):
+        path = ".github/workflows/ci.yml"
+        good = run(path, "success")
+        bad = dict(run(path, "failure"), id=10)
+        pending = dict(run(path, "success", "2026-10-25T02:00:00Z"),
+                       id=11, status="in_progress")
+        declared = {"H05": [path]}
+        for runs in ([good, bad], [bad, good], [good, pending]):
+            with self.subTest(runs=runs):
+                row = fp.observe_repo("O/R", None, fake_github(runs=runs), declared)
+                self.assertEqual(self.gates(row)["H05"], "UNKNOWN")
+
     def test_protection_never_passes_h08_and_owner_gates_stay_unknown(self):
         open_repo = self.gates(fp.observe_repo("O/R", None, fake_github()))
         self.assertEqual(open_repo["H08"], "FAIL")
