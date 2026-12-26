@@ -65,6 +65,42 @@ class Gate12Tests(unittest.TestCase):
         self.assertEqual(model["latest_recorded"], gate12.public_projection(latest))
         self.assertIn("gate12_latest_queue.csv", output)
 
+    def test_operator_view_names_what_the_public_view_hides(self):
+        operator = {name: raw.decode("utf-8") for name, raw in gate12.operator_outputs().items()}
+        public = {name: raw.decode("utf-8") for name, raw in gate12.outputs().items()}
+        doc, shown = json.loads(operator["gate12_operator.json"]), json.loads(public["gate12_data.json"])
+        for view, hidden in ((doc, shown), (doc["latest_recorded"], shown["latest_recorded"])):
+            name = "latest_recorded" if view is not doc else "baseline"
+            key = {row["cohort"]: row["repository"] for row in doc["cohort_key"] if row["view"] == name}
+            self.assertEqual(set(key.values()), {row["repository"] for row in view["repositories"]})
+            state = {(row["repository"], row["pillar"]): row["status"] for row in view["queue"]}
+            # The key joins both views: every public cell has the same status as the repository behind it.
+            self.assertEqual({(key[row["repository"]], row["pillar"]): row["status"] for row in hidden["queue"]}, state)
+            for repo in key.values():
+                self.assertFalse(any(repo in text for text in public.values()), repo)
+
+    def test_operator_view_keeps_private_identifiers_masked(self):
+        doc = json.loads(gate12.operator_outputs()["gate12_operator.json"])
+        self.assertEqual(doc, gate12.PB.project(doc))
+
+    def test_operator_view_is_refused_inside_this_repository(self):
+        repo = gate12.ROOT.parents[1]
+        for folder in (repo, gate12.ROOT / "site", repo / "docs" / ".." / "operator"):
+            with self.assertRaisesRegex(ValueError, "outside this public repository"):
+                gate12.write_operator(folder)
+        self.assertFalse((repo / "operator").exists())
+        with tempfile.TemporaryDirectory() as tmp:
+            link = Path(tmp) / "link"
+            try:
+                link.symlink_to(gate12.ROOT / "site", target_is_directory=True)
+            except OSError:
+                pass  # no symlink right on this machine
+            else:
+                with self.assertRaises(ValueError):
+                    gate12.write_operator(link)
+            written = gate12.write_operator(Path(tmp) / "view")
+            self.assertEqual({path.name for path in written}, set(gate12.operator_outputs()))
+
     def test_public_projection_masks_private_identity_and_evidence(self):
         repo = "ExampleOwner/ExamplePrivate"
         model = {"repositories": [{"repository": repo, "rank": 4, "source_sha": "a" * 40,
