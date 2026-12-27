@@ -356,6 +356,29 @@ class EndToEndTests(unittest.TestCase):
             r5.append_pulse(self.box.root, "data/next.json", "P2", census_path=census, objects_path=objects)
         self.assertEqual(ledger.read_bytes(), original)
 
+    def test_append_after_nirvana_admits_the_rotated_cohort_only(self):
+        graduated = {"o/r1": ALL_PASS}
+        self.box.add("P1", snapshot("2026-10-01", five(graduated)))
+        self.box.add("P2", snapshot("2026-10-02", five(graduated)))
+        window = r5.project(self.box.root)["window"]
+        self.assertEqual(window["graduated"], ["o/r1"])
+        self.assertEqual(set(window["next"]), {f"o/r{i}" for i in range(2, 7)})
+        ledger = self.box.root / "data/ROLLING5_PULSES.json"
+        original = ledger.read_bytes()
+
+        old = five(sha=SHA_B)
+        self.box.write("data/next.json", snapshot("2026-10-03", old))
+        census, objects = self.admission_evidence("2026-10-03", old)
+        with self.assertRaisesRegex(ValueError, "next rolling window"):
+            r5.append_pulse(self.box.root, "data/next.json", "P3", census_path=census, objects_path=objects)
+        self.assertEqual(ledger.read_bytes(), original)
+
+        rotated = [row(f"o/r{i}", i, {}, SHA_B) for i in range(2, 7)]
+        self.box.write("data/next.json", snapshot("2026-10-03", rotated))
+        census, objects = self.admission_evidence("2026-10-03", rotated)
+        pulse = r5.append_pulse(self.box.root, "data/next.json", "P3", census_path=census, objects_path=objects)
+        self.assertEqual(pulse["alignment"]["matched_repositories"], 5)
+
     def test_private_marker_is_not_an_exact_head_receipt(self):
         rows = five(sha=SHA_B)
         rows[0]["repo"] = r5.PB.private_repos()[0]

@@ -79,7 +79,7 @@ def validate_admission(snapshot: dict, census: dict, objects: dict,
         raise ValueError("PULSE_ADMISSION: invalid gate snapshot schema")
     gates = rows_of(source)
     if not gates or set(gates) != expected_repos:
-        raise ValueError("PULSE_ADMISSION: gate cohort does not match active rolling window")
+        raise ValueError("PULSE_ADMISSION: gate cohort does not match the next rolling window")
     metrics = source.get("metrics", {})
     states = [state for row in gates.values() for state in row["gates"].values()]
     if (source.get("source", {}).get("release_authority_transfer") is not False
@@ -143,7 +143,9 @@ def append_pulse(root: Path, snapshot_rel: str, pulse_id: str, *,
         "origin": "APPENDED",
     }
     # Duplicate/date/hash validation happens before inspecting external evidence.
-    expected = set(project(root)["window"]["current"])
+    # The incoming pulse belongs to the rotated window: graduates leave, the next ranked repos enter.
+    # Without a graduate, "next" equals "current".
+    expected = set(project(root)["window"]["next"])
     ledger["pulses"].append(pulse)
     verified_pulses(root, ledger)
     if census_path is None or objects_path is None:
