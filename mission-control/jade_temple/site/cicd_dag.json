@@ -1313,7 +1313,7 @@
       "function": "JADE read-only QA: tests, coverage floors, --check parity",
       "id": "OBJ.JADE_QA_WF",
       "kind": "workflow",
-      "oid": "62ce881488849b0aca1fbdd4d5cd0f4f503d48a0",
+      "oid": "bef2cb65738844fbf5a53aa61287ef55a3fadf42",
       "path": ".github/workflows/jade-temple-readonly-qa.yml",
       "symbol": null
     },
@@ -3950,9 +3950,9 @@
             },
             {
               "at": null,
-              "jade_oid": "jade:wf:pipeline-automation-hub:.github/workflows/jade-temple-readonly-qa.yml",
+              "jade_oid": null,
               "object": "OBJ.JADE_QA_WF",
-              "oid": "62ce881488849b0aca1fbdd4d5cd0f4f503d48a0",
+              "oid": "bef2cb65738844fbf5a53aa61287ef55a3fadf42",
               "path": ".github/workflows/jade-temple-readonly-qa.yml",
               "status": "BOUND",
               "symbol": null
@@ -18695,9 +18695,9 @@
           "oids": [
             {
               "at": null,
-              "jade_oid": "jade:wf:pipeline-automation-hub:.github/workflows/jade-temple-readonly-qa.yml",
+              "jade_oid": null,
               "object": "OBJ.JADE_QA_WF",
-              "oid": "62ce881488849b0aca1fbdd4d5cd0f4f503d48a0",
+              "oid": "bef2cb65738844fbf5a53aa61287ef55a3fadf42",
               "path": ".github/workflows/jade-temple-readonly-qa.yml",
               "status": "BOUND",
               "symbol": null
