@@ -49,8 +49,8 @@
     },
     "GBOGEB/gg_MATH": {
       "H11": [
-        {"workflow": ".github/workflows/release-infrastructure-v1.yml",
-         "proves": "the Pages site is built once from this exact SHA and every file hashed; the downloaded bundle must equal that manifest with no extra file, and every published route opens cleanly in Chromium at three screen sizes. The live site is outside this scope: publishing is an owner dispatch with its own readback (gg_MATH#168)"}
+        {"workflow": ".github/workflows/hosted-artifact-qa.yml",
+         "proves": "started only for a commit that was deployed: the release run, commit and build are re-validated, then every live file is compared with its hash and every page is opened in a browser. A commit that was not deployed has no run and stays UNKNOWN (gg_MATH#167)"}
       ],
       "H10": [
         {"workflow": ".github/workflows/coverage-negative-proof.yml",
@@ -72,7 +72,7 @@
     "GBOGEB/DOCX_RTM_Automation": {
       "H11": [
         {"workflow": ".github/workflows/pages.yml",
-         "proves": "the Pages site is built once from this exact SHA and every file hashed; the bundle opens cleanly in Chromium at three screen sizes before it is published, then every live file is fetched and compared with the manifest and the live pages are opened (DOCX_RTM_Automation#121)"}
+         "proves": "the Pages site is built once from this exact SHA and every file hashed; the bundle opens cleanly in a browser at three screen sizes before it is published, then every live file is downloaded and compared with its hash and the live pages are opened (DOCX_RTM_Automation#120)"}
       ],
       "H10": [
         {"workflow": ".github/workflows/domain-coverage.yml",
