@@ -35,8 +35,8 @@
     "data/HEAD_RECENSUS_NPLUS3.json": "2aa7f24f151795b3826d036186b643eeb3c14e62a5d2b308e38047a04e47e133",
     "data/READBACK_NPLUS2.json": "38a651c85be05ff76dd4800463b2bf9ad72f49acecc5c716db6aa03d7544d906",
     "site/eightpoint_template.html": "8c3660196828698206e0eb6fb2dd8f319be4751683ee231469ff6ced04b9fa3a",
-    "tools/eight_point_contract.py": "8a916d9f55db240153c4fd53d5d8eae1d7cca5c4a6b29daba63bce128861c76f"
+    "tools/eight_point_contract.py": "b416dc36b762fa3af2d3d3797c35bfd554d630ad48c5c791bb2c1b2bf01ffb70"
   },
-  "source_semantic_sha256": "8cd1d4fa2bda5978fe620298a9489e5e38af9f14e8ed0a77048473364c700a82",
+  "source_semantic_sha256": "9c39752f7d1bdf6ed01be54a6d361bd65d4803f3ea591168b919fd2b0d0ba58b",
   "static_population": 6
 }
