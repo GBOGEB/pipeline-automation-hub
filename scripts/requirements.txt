@@ -85,7 +85,7 @@ pathspec>=1.1.1
 multiprocessing-logging>=0.4.1
 
 # Progress bars for long operations
-tqdm>=4.70.1
+tqdm>=4.70.2
 
 # Backup and archive utilities
 zipfile-deflate64>=0.2.0
