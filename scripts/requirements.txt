@@ -51,7 +51,7 @@ isort>=9.0.2
 
 # Development and testing
 pylint>=4.2.0
-mypy>=2.4.1
+mypy>=2.5.0
 
 # Documentation generation
 sphinx>=9.2.0
