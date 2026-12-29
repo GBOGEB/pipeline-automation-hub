@@ -3,10 +3,12 @@ import copy
 import hashlib
 import importlib.util
 import json
+import os
 import re
 import shutil
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -100,6 +102,101 @@ class Gate12Tests(unittest.TestCase):
                     gate12.write_operator(link)
             written = gate12.write_operator(Path(tmp) / "view")
             self.assertEqual({path.name for path in written}, set(gate12.operator_outputs()))
+
+    def test_operator_preflight_rejects_all_unsafe_output_paths(self):
+        files = {"first.json": b"synthetic first", "second.csv": b"synthetic second"}
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp)
+            repo = workspace / "repo"
+            root = repo / "mission-control" / "jade_temple"
+            root.mkdir(parents=True)
+            (repo / ".git").mkdir()
+            (root / "AGENTS.md").write_text("nested marker", encoding="utf-8")
+            sentinel = repo / "tracked.txt"
+            sentinel.write_bytes(b"untouched")
+            folder = workspace / "operator"
+            folder.mkdir()
+            first, second = folder / "first.json", folder / "second.csv"
+            with mock.patch.object(gate12, "operator_outputs", return_value=files):
+                with self.assertRaisesRegex(ValueError, "outside this public repository"):
+                    gate12.write_operator(repo / "other", root)
+                for destination in (sentinel, repo / "missing.txt", workspace / "outside.txt"):
+                    with self.subTest(link=destination.name):
+                        try:
+                            second.symlink_to(destination)
+                        except OSError as exc:
+                            self.skipTest("symlinks unavailable: " + str(exc))
+                        try:
+                            with self.assertRaisesRegex(ValueError, "unsafe operator output"):
+                                gate12.write_operator(folder, root)
+                            self.assertFalse(first.exists())
+                            self.assertTrue(second.is_symlink())
+                            self.assertEqual(sentinel.read_bytes(), b"untouched")
+                            self.assertFalse((repo / "missing.txt").exists())
+                            self.assertFalse((workspace / "outside.txt").exists())
+                        finally:
+                            second.unlink()
+                second.mkdir()
+                with self.assertRaisesRegex(ValueError, "unsafe operator output"):
+                    gate12.write_operator(folder, root)
+                self.assertFalse(first.exists())
+                second.rmdir()
+                try:
+                    os.link(sentinel, second)
+                except OSError as exc:
+                    self.skipTest("hard links unavailable: " + str(exc))
+                with self.assertRaisesRegex(ValueError, "unsafe operator output"):
+                    gate12.write_operator(folder, root)
+                self.assertFalse(first.exists())
+                self.assertEqual(sentinel.read_bytes(), b"untouched")
+
+    def test_operator_replaces_output_without_following_late_link(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp)
+            repo = workspace / "repo"
+            repo.mkdir()
+            (repo / ".git").mkdir()
+            sentinel = repo / "tracked.txt"
+            sentinel.write_bytes(b"untouched")
+            folder = workspace / "operator"
+            folder.mkdir()
+            target = folder / "output.json"
+            target.write_bytes(b"old")
+            files = {"output.json": b"synthetic"}
+            replace = os.replace
+
+            def late_link(source, destination):
+                destination.unlink()
+                destination.symlink_to(sentinel)
+                replace(source, destination)
+
+            with mock.patch.object(gate12, "operator_outputs", return_value=files):
+                # Verify regular replacement first, then simulate a link introduced
+                # after preflight but immediately before the atomic replacement.
+                self.assertEqual(gate12.write_operator(folder, repo), [target])
+                self.assertEqual(target.read_bytes(), files["output.json"])
+                probe = folder / "probe"
+                try:
+                    probe.symlink_to(sentinel)
+                except OSError as exc:
+                    self.skipTest("symlinks unavailable: " + str(exc))
+                probe.unlink()
+                with mock.patch.object(gate12.os, "replace", side_effect=late_link):
+                    gate12.write_operator(folder, repo)
+                self.assertFalse(target.is_symlink())
+                self.assertEqual(target.read_bytes(), files["output.json"])
+                self.assertEqual(sentinel.read_bytes(), b"untouched")
+                self.assertEqual(list(folder.iterdir()), [target])
+
+    def test_operator_requires_repository_boundary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp)
+            root = workspace / "source"
+            root.mkdir()
+            with mock.patch.object(gate12, "operator_outputs") as outputs:
+                with self.assertRaisesRegex(ValueError, "cannot establish"):
+                    gate12.write_operator(workspace / "operator", root)
+                outputs.assert_not_called()
 
     def test_public_projection_masks_private_identity_and_evidence(self):
         repo = "ExampleOwner/ExamplePrivate"

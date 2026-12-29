@@ -8,7 +8,10 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
 import re
+import stat
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -340,16 +343,41 @@ def operator_outputs(root: Path = ROOT) -> dict[str, bytes]:
 
 
 def write_operator(folder: Path, root: Path = ROOT) -> list[Path]:
-    """Write the operator view outside this public repository, and nowhere else."""
+    """Write only to a trusted, operator-controlled folder outside the checkout."""
     folder = folder.resolve()
-    here = next(p for p in root.resolve().parents if (p / ".git").exists() or (p / "AGENTS.md").exists())
+    source = root.resolve()
+    here = next((p for p in (source, *source.parents) if (p / ".git").exists()), None)
+    need(here is not None, "cannot establish the public repository boundary")
     need(folder != here and here not in folder.parents, "the operator view must be written outside this public repository")
     files = operator_outputs(root)
-    folder.mkdir(parents=True, exist_ok=True)
-    for name, raw in files.items():
-        (folder / name).write_bytes(raw)
-    return [folder / name for name in files]
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    targets = [folder / name for name in files]
 
+    # Validate the entire destination set before writing any identified data.
+    # lstat also detects dangling links; reject special files and hard links.
+    for target in targets:
+        try:
+            info = target.lstat()
+        except FileNotFoundError:
+            continue
+        reparse = getattr(info, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)
+        need(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and not reparse,
+             "unsafe operator output destination: " + target.name)
+
+    # Never open an existing output pathname for writing. A same-directory
+    # temporary file plus atomic replacement also avoids following a target
+    # symlink introduced between preflight and replacement. The parent folder
+    # itself must remain under the operator's control throughout the export.
+    for target, raw in zip(targets, files.values()):
+        fd, name = tempfile.mkstemp(prefix=".gate12-", dir=folder)
+        temporary = Path(name)
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(raw)
+            os.replace(temporary, target)
+        finally:
+            temporary.unlink(missing_ok=True)
+    return targets
 
 def outputs(root: Path = ROOT) -> dict[str, bytes]:
     view = project(root)

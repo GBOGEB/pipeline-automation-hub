@@ -572,14 +572,17 @@ class RootNextControlSafetyTests(unittest.TestCase):
         doc = json.loads((HERE / "root_next_pilot_hub.json").read_text(encoding="utf-8"))
         self.assertEqual(doc["source_scope"], "HUB_README_PILOT_ONLY")
         self.assertEqual(len(doc["items"]), 2)
-        # On the candidate branch the Hub root README is unchanged from the
-        # pilot source. Native Git blob equality, not a self-declared hash alone.
+        # Verify the historical pilot against its pinned commit, not today's
+        # evolving README. Do not silently refresh evidence or closure credit.
         import subprocess
+        source = doc["source_commit"] + ":README.md"
         blob = subprocess.check_output(
-            ["git", "hash-object", str(portfolio.REPO / "README.md")],
+            ["git", "-C", str(portfolio.REPO), "rev-parse", source],
             text=True).strip()
         self.assertEqual(blob, doc["source_blob_sha"])
-        readme = (portfolio.REPO / "README.md").read_text(encoding="utf-8").splitlines()
+        readme = subprocess.check_output(
+            ["git", "-C", str(portfolio.REPO), "show", source],
+            text=True, encoding="utf-8").splitlines()
         self.assertIn("two-phase pipeline", readme[116])
         self.assertIn("Excel schedule/data table engine", readme[169])
         for item in doc["items"]:
@@ -876,13 +879,18 @@ class CanonicalIntegrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "data").mkdir()
-            snapshot = {"source": {"observed_date": "2026-11-04"}, "rows": [], "metrics": {"unknown": 1}}
+            gates = [{"id": f"H{i:02d}", "status": "UNKNOWN"} for i in range(1, 13)]
+            snapshot = {"schema": "jade.temple.focus5.readonly/1.0", "source": {"observed_date": "2026-11-04"},
+                        "rows": [{"rank": 1, "repo": "GBOGEB/synthetic", "source_sha": BASE_SHA, "gates": gates}],
+                        "metrics": {"passed": 0, "failed": 0, "unknown": 12, "required_gate_count_per_repo": 12,
+                                    "required_gate_total": 12}}
             data = json.dumps(snapshot).encode()
             (root / "data/pulse.json").write_bytes(data)
-            (root / "data/ROLLING5_PULSES.json").write_text(json.dumps({"pulses": [{
+            ledger = {"schema": "jade.temple.rolling5.pulses/1.0", "pulses": [{
                 "id": "P1", "observed_date": "2026-11-04", "snapshot": "data/pulse.json",
                 "snapshot_sha256": hashlib.sha256(data).hexdigest(),
-            }]}), encoding="utf-8", newline="\n")
+            }]}
+            (root / "data/ROLLING5_PULSES.json").write_text(json.dumps(ledger), encoding="utf-8", newline="\n")
             self.assertEqual("P1", portfolio.history_view(root, AT)[0]["id"])
             (root / "data/pulse.json").write_bytes(data + b"\n")
             with self.assertRaisesRegex(ValueError, "snapshot drift"):
