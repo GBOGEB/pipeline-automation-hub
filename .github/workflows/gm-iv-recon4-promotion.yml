@@ -78,40 +78,25 @@ jobs:
           git merge-base --is-ancestor "$predecessor" HEAD
           echo "PASS_RECON4_GOVERNOR_ANCESTRY=$predecessor"
 
-      - name: Reverify accepted Governor run and artifact identity
+      - name: Bind the latest valid Governor evidence
+        # #529 G05: this step asserted one fixed Governor run and artifact. GitHub
+        # purged both under artifact retention, so it could never pass again. While a
+        # RECON_4 promotion is pending it now resolves the latest successful Governor
+        # run on master, and fails closed if there is none. In ACTIVE_8 the promotion
+        # is history: the retained RECON_4 evidence is checked by validate_gm_fleet.py
+        # below, and this step is skipped like the other RECON_4-only steps.
+        if: env.GM_IV_STAGE == 'STAGED_ACTIVE_RECON_4_OF_8'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          curl -fsSL \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs/34812456207" \
-            > /tmp/recon4-governor-run.json
-          curl -fsSL \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/10335023900" \
-            > /tmp/recon4-governor-artifact.json
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          run=json.loads(Path('/tmp/recon4-governor-run.json').read_text())
-          artifact=json.loads(Path('/tmp/recon4-governor-artifact.json').read_text())
-          expected_sha='42b966ff18ce1f1471f5894c50753ea9903461ad'
-          expected_digest='sha256:d32bda080035c1237346e6d4965032092a47e99241f4536bddcc0a77ca83cad0'
-          assert run['id']==34812456207
-          assert run['head_sha']==expected_sha
-          assert run['event']=='push'
-          assert run['status']=='completed'
-          assert run['conclusion']=='success'
-          assert artifact['id']==10335023900
-          assert artifact['digest']==expected_digest
-          assert artifact['expired'] is False
-          assert artifact['workflow_run']['id']==34812456207
-          assert artifact['workflow_run']['head_sha']==expected_sha
-          print('PASS_LIVE_RECON4_GOVERNOR_EVIDENCE_IDENTITY')
-          PY
+          python3 mission-control/grand-missions/evidence_binding.py resolve \
+            --producer gm-iv-recon4-governor.yml \
+            --artifact-prefix gm-iv-recon4-governor- \
+            --source-sha "$SOURCE_SHA" \
+            --run-out /tmp/recon4-governor-run.json \
+            --artifact-out /tmp/recon4-governor-artifact.json \
+            --binding-out /tmp/recon4-governor-binding.json
 
       - name: Compile promotion controls
         shell: bash
