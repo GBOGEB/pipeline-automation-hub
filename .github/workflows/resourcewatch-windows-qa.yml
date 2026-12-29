@@ -1,0 +1,53 @@
+name: ResourceWatch Windows native safety QA
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'tools/workstation/ResourceWatch/**'
+      - 'tools/workstation/test_resourcewatch.py'
+      - '.github/workflows/resourcewatch-windows-qa.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  native-safety:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    env:
+      RESOURCEWATCH_REQUIRE_NATIVE: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Checkout exact head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Assert head identity
+        shell: pwsh
+        env:
+          EXACT_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if ((git rev-parse HEAD).Trim() -ne $env:EXACT_HEAD) { throw 'HEAD_MISMATCH' }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install pinned test dependency
+        run: python -m pip install pytest==8.4.2
+      - name: Native Windows sandbox-only tests (no task installation)
+        shell: pwsh
+        run: |
+          python -m pytest -q -p no:cacheprovider tools/workstation/test_resourcewatch.py --junitxml="$env:RUNNER_TEMP/resourcewatch-junit.xml"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          [xml]$junit = Get-Content "$env:RUNNER_TEMP/resourcewatch-junit.xml"
+          $suite = $junit.testsuites.testsuite
+          if ([int]$suite.tests -lt 10 -or [int]$suite.skipped -ne 0 -or [int]$suite.failures -ne 0 -or [int]$suite.errors -ne 0) { throw 'RESOURCEWATCH_INCOMPLETE_NATIVE_TEST_POPULATION' }
+      - name: Preserve native test receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resourcewatch-native-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/resourcewatch-junit.xml
+          if-no-files-found: warn

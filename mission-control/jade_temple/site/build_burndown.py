@@ -7,28 +7,34 @@ ROOT=Path(__file__).resolve().parents[1];SITE=ROOT/'site';DATA=ROOT/'data'
 _pb=importlib.util.spec_from_file_location('jade_private_boundary',ROOT/'tools/private_boundary.py');PB=importlib.util.module_from_spec(_pb);_pb.loader.exec_module(PB)
 SOURCES=("data/READBACK_NPLUS2.json","data/EVIDENCE_EVENTS_NPLUS2.json","data/STOP_MODEL_NPLUS2.json","data/REPO_READINESS_NPLUS1.json")
 
+def _require(condition, message):
+    """Preserve evidence validation even under python -O."""
+    if not condition:
+        raise AssertionError(message)
+
+
 def load(rel): return json.loads((ROOT/rel).read_text(encoding='utf-8'))
 def sha(b:bytes)->str:return hashlib.sha256(b).hexdigest()
 def compact(d): return json.dumps(d,sort_keys=True,separators=(',',':'),ensure_ascii=True).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
 def builds():
     r,e,m=(load(x) for x in SOURCES[:3]);prior=load(SOURCES[3])
-    assert r['schema']=='jade.temple.fleet_readback.v2' and e['schema']=='jade.temple.evidence_events.v2' and m['schema']=='jade.temple.stopping_model.v2'
-    assert r['merge_admission']==e['merge_admission']==m['merge_admission']=='HOLD'
-    assert r['authority_transfer'] is e['authority_transfer'] is m['authority_transfer'] is False
-    assert r['security_waiver'] is m['security_waiver'] is False
-    assert len(r['rows'])==len(prior['rows'])==21 and len({x['repo'] for x in r['rows']})==21
-    assert [x['repo'] for x in r['rows']]==[x['repo'] for x in prior['rows']]
-    assert sum(x['head_changed'] for x in r['rows'])==3
-    assert sum(x['priority']=='P0' for x in r['rows'])==5 and sum(x['priority']=='P1' for x in r['rows'])==9
-    assert all(bool(re.fullmatch('[0-9a-f]{40}',x['current_head'])) or x['current_head']==PB.MARK for x in r['rows'])
-    assert all(x['owner_final_action_closed'] is False and x['owner_J5_point_release'] is None for x in r['rows'])
-    check=e['summary']['main_exact_head_check_runs'];assert check=={'success':23,'skipped':3,'failure':1,'total':27}
-    assert e['summary']['owner_root_closures_credited']==0 and m['current_owner_actions']['closed_qualified']==0
-    assert m['current_main_sha']==next(x['current_head'] for x in r['rows'] if x['repo']=='GBOGEB/pipeline-automation-hub')
+    _require((r['schema']=='jade.temple.fleet_readback.v2' and e['schema']=='jade.temple.evidence_events.v2' and m['schema']=='jade.temple.stopping_model.v2'), 'build_burndown: invariant at source line 15')
+    _require((r['merge_admission']==e['merge_admission']==m['merge_admission']=='HOLD'), 'build_burndown: invariant at source line 16')
+    _require((r['authority_transfer'] is e['authority_transfer'] is m['authority_transfer'] is False), 'build_burndown: invariant at source line 17')
+    _require((r['security_waiver'] is m['security_waiver'] is False), 'build_burndown: invariant at source line 18')
+    _require((len(r['rows'])==len(prior['rows'])==21 and len({x['repo'] for x in r['rows']})==21), 'build_burndown: invariant at source line 19')
+    _require(([x['repo'] for x in r['rows']]==[x['repo'] for x in prior['rows']]), 'build_burndown: invariant at source line 20')
+    _require((sum(x['head_changed'] for x in r['rows'])==3), 'build_burndown: invariant at source line 21')
+    _require((sum(x['priority']=='P0' for x in r['rows'])==5 and sum(x['priority']=='P1' for x in r['rows'])==9), 'build_burndown: invariant at source line 22')
+    _require((all(bool(re.fullmatch('[0-9a-f]{40}',x['current_head'])) or x['current_head']==PB.MARK for x in r['rows'])), 'build_burndown: invariant at source line 23')
+    _require((all(x['owner_final_action_closed'] is False and x['owner_J5_point_release'] is None for x in r['rows'])), 'build_burndown: invariant at source line 24')
+    check=e['summary']['main_exact_head_check_runs'];_require((check=={'success':23,'skipped':3,'failure':1,'total':27}), 'build_burndown: invariant at source line 25')
+    _require((e['summary']['owner_root_closures_credited']==0 and m['current_owner_actions']['closed_qualified']==0), 'build_burndown: invariant at source line 26')
+    _require((m['current_main_sha']==next(x['current_head'] for x in r['rows'] if x['repo']=='GBOGEB/pipeline-automation-hub')), 'build_burndown: invariant at source line 27')
     spec=importlib.util.spec_from_file_location('jade_stop',ROOT/'tools/stop_rules.py')
     mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
     controller=mod.from_snapshot(m)
-    assert controller['action']=='REPAIR_FIRST_RED' and controller['merge_admission']=='HOLD'
+    _require((controller['action']=='REPAIR_FIRST_RED' and controller['merge_admission']=='HOLD'), 'build_burndown: invariant at source line 31')
     z={'schema':'jade.temple.burndown_projection.v2','cohort':'N11_MISSION_SELECTED_TOP21','source_observed_date':'2026-10-19',
       'source_main_head':m['current_main_sha'],'authority_transfer':False,'security_waiver':False,'merge_admission':'HOLD',
       'evidence_level':'FROZEN_NONATOMIC_REPO_READBACK_PLUS_NATIVE_LINKS',

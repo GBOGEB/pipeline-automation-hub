@@ -9,6 +9,12 @@ import os
 import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+def _require(condition, message):
+    """Preserve evidence validation even under python -O."""
+    if not condition:
+        raise AssertionError(message)
+
+
 ROOT=Path(__file__).resolve().parents[1]
 SITE=ROOT/'site'
 OUT=ROOT/'qa/nplus3'
@@ -43,7 +49,7 @@ try:
       from playwright.sync_api import Error as PlaywrightError
       raise PlaywrightError('net::ERR_BLOCKED_BY_ADMINISTRATOR; offline rendering mode')
      response=page.goto(base+'eightpoint.html',wait_until='load',timeout=9000)
-     assert response.status==200,(name,response.status)
+     _require((response.status==200), (name,response.status))
      real_csp=True
     except Exception as exc:
      # Local sandbox administrators may block 127.0.0.1 and file: navigation.
@@ -52,7 +58,7 @@ try:
      from playwright.sync_api import Error as PlaywrightError
      if not isinstance(exc,PlaywrightError) or 'BLOCKED_BY_ADMINISTRATOR' not in str(exc):raise
      html=(SITE/'eightpoint.html').read_text(encoding='utf-8')
-     assert "script-src 'self'; style-src 'self'" in html
+     _require(("script-src 'self'; style-src 'self'" in html), 'run_eight_browser_qa: invariant at source line 55')
      html=html.replace("script-src 'self'; style-src 'self'","script-src 'unsafe-inline'; style-src 'unsafe-inline'")
      html=html.replace('<link rel="stylesheet" href="eightpoint.css">',
            '<style>'+(SITE/'eightpoint.css').read_text(encoding='utf-8')+'</style>')
@@ -63,32 +69,32 @@ try:
      page.set_content(html,wait_until='load')
      real_csp=False
      report['evidence_level']='LOCAL_RENDERED_SOURCE_BYTES_CSP_ADJUSTED'
-    assert page.title()=='JADE_CASTE | N+3 eight-point MIP'
-    assert page.locator('.axis').count()==8,('AXES',name,page.locator('.axis').count())
-    assert page.locator('#repo-body tr[data-repo]').count()==21
-    assert page.locator('.event').count()==6
-    assert page.locator('.gate').count()==9
-    assert page.locator('.wave').count()==5
-    assert page.locator('#decision').inner_text()=='OWNER_BLOCKED'
-    assert page.locator('#k-repos').inner_text()=='21/21'
-    assert page.locator('#k-drift').inner_text()=='4/21'
-    assert page.locator('#k-open').inner_text()=='21 OPEN'
-    assert not page.evaluate('document.documentElement.scrollWidth>document.documentElement.clientWidth || document.body.scrollWidth>document.body.clientWidth'),(name,'overflow')
+    _require((page.title()=='JADE_CASTE | N+3 eight-point MIP'), 'run_eight_browser_qa: invariant at source line 66')
+    _require((page.locator('.axis').count()==8), ('AXES',name,page.locator('.axis').count()))
+    _require((page.locator('#repo-body tr[data-repo]').count()==21), 'run_eight_browser_qa: invariant at source line 68')
+    _require((page.locator('.event').count()==6), 'run_eight_browser_qa: invariant at source line 69')
+    _require((page.locator('.gate').count()==9), 'run_eight_browser_qa: invariant at source line 70')
+    _require((page.locator('.wave').count()==5), 'run_eight_browser_qa: invariant at source line 71')
+    _require((page.locator('#decision').inner_text()=='OWNER_BLOCKED'), 'run_eight_browser_qa: invariant at source line 72')
+    _require((page.locator('#k-repos').inner_text()=='21/21'), 'run_eight_browser_qa: invariant at source line 73')
+    _require((page.locator('#k-drift').inner_text()=='4/21'), 'run_eight_browser_qa: invariant at source line 74')
+    _require((page.locator('#k-open').inner_text()=='21 OPEN'), 'run_eight_browser_qa: invariant at source line 75')
+    _require((not page.evaluate('document.documentElement.scrollWidth>document.documentElement.clientWidth || document.body.scrollWidth>document.body.clientWidth')), (name,'overflow'))
     page.screenshot(path=str(OUT/(name+'.png')),full_page=True)
-    page.locator('#axis-filter').fill('J02');assert page.locator('.axis').count()==1
-    page.locator('.axis').first.click();assert 'Cohort population' in page.locator('#axis-detail').inner_text()
-    page.locator('#axis-filter').fill('');assert page.locator('.axis').count()==8
-    page.locator('#repo-search').fill('CODEX');assert page.locator('#repo-body tr[data-repo]').count()==1
-    page.locator('#reset').click();assert page.locator('#repo-body tr[data-repo]').count()==21
-    page.locator('#p-filter').select_option('P0');assert page.locator('#repo-body tr[data-repo]').count()==5
+    page.locator('#axis-filter').fill('J02');_require((page.locator('.axis').count()==1), 'run_eight_browser_qa: invariant at source line 78')
+    page.locator('.axis').first.click();_require(('Cohort population' in page.locator('#axis-detail').inner_text()), 'run_eight_browser_qa: invariant at source line 79')
+    page.locator('#axis-filter').fill('');_require((page.locator('.axis').count()==8), 'run_eight_browser_qa: invariant at source line 80')
+    page.locator('#repo-search').fill('CODEX');_require((page.locator('#repo-body tr[data-repo]').count()==1), 'run_eight_browser_qa: invariant at source line 81')
+    page.locator('#reset').click();_require((page.locator('#repo-body tr[data-repo]').count()==21), 'run_eight_browser_qa: invariant at source line 82')
+    page.locator('#p-filter').select_option('P0');_require((page.locator('#repo-body tr[data-repo]').count()==5), 'run_eight_browser_qa: invariant at source line 83')
     page.locator('#p-filter').select_option('ALL')
-    page.locator('#d-filter').select_option('CHANGED');assert page.locator('#repo-body tr[data-repo]').count()==4
-    page.locator('#d-filter').select_option('STABLE');assert page.locator('#repo-body tr[data-repo]').count()==17
-    page.locator('#reset').click();assert page.locator('#repo-body tr[data-repo]').count()==21
+    page.locator('#d-filter').select_option('CHANGED');_require((page.locator('#repo-body tr[data-repo]').count()==4), 'run_eight_browser_qa: invariant at source line 85')
+    page.locator('#d-filter').select_option('STABLE');_require((page.locator('#repo-body tr[data-repo]').count()==17), 'run_eight_browser_qa: invariant at source line 86')
+    page.locator('#reset').click();_require((page.locator('#repo-body tr[data-repo]').count()==21), 'run_eight_browser_qa: invariant at source line 87')
     page.locator('#repo-body tr[data-repo]').first.locator('td').last.click()
-    assert 'GBOGEB/ABACUS' in page.locator('#repo-detail').inner_text()
-    assert not errors,(name,errors)
-    assert not external,(name,external)
+    _require(('GBOGEB/ABACUS' in page.locator('#repo-detail').inner_text()), 'run_eight_browser_qa: invariant at source line 89')
+    _require((not errors), (name,errors))
+    _require((not external), (name,external))
     report['viewports'][name]={'width':width,'height':height,'status':'PASS','no_console_errors':True,
      'external_requests':0,'horizontal_overflow':False,'sections':8,'repos':21,
      'P0':5,'head_changed':4,'reset':True,'click_details':'PASS',
