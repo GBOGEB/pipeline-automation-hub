@@ -111,7 +111,7 @@ class Gate12Tests(unittest.TestCase):
             root = repo / "mission-control" / "jade_temple"
             root.mkdir(parents=True)
             (repo / ".git").mkdir()
-            (root / "AGENTS.md").write_text("nested marker", encoding="utf-8")
+            (root / "AGENTS.md").write_text("nested marker", encoding="utf-8", newline="\n")
             sentinel = repo / "tracked.txt"
             sentinel.write_bytes(b"untouched")
             folder = workspace / "operator"
