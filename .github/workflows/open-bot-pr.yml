@@ -23,6 +23,15 @@ on:
         description: PR description
         required: true
         type: string
+      agent:
+        description: Agent that wrote the change
+        required: true
+        type: choice
+        options: [claude, codex, copilot, gemini]
+      task:
+        description: "Issue or PR this work belongs to, such as #529 or OWNER/REPO#529"
+        required: true
+        type: string
   pull_request:
     paths:
       - '.github/workflows/open-bot-pr.yml'
@@ -74,4 +83,6 @@ jobs:
           PR_HEAD_SHA: ${{ inputs.expected_head_sha }}
           PR_TITLE: ${{ inputs.title }}
           PR_BODY: ${{ inputs.body }}
+          PR_AGENT: ${{ inputs.agent }}
+          PR_TASK: ${{ inputs.task }}
         run: python scripts/open_bot_pr.py

@@ -10,12 +10,13 @@ tool = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tool)
 WORKFLOW = (ROOT / ".github" / "workflows" / "open-bot-pr.yml").read_text(encoding="utf-8")
 
-R, SHA, OTHER = "O/R", "a" * 40, "b" * 40
+R, SHA, OTHER = "GBOGEB/pipeline-automation-hub", "a" * 40, "b" * 40
 
 
 class Fake:
-    def __init__(self, head=SHA, existing=(), ahead=2, opened=SHA):
-        self.head, self.existing, self.ahead, self.opened, self.calls = head, list(existing), ahead, opened, []
+    def __init__(self, head=SHA, existing=(), ahead=2, opened=SHA, same=()):
+        self.head, self.existing, self.ahead, self.opened, self.same, self.calls = (
+            head, list(existing), ahead, opened, list(same), [])
 
     def __call__(self, method, path, payload=None):
         self.calls.append((method, path, payload))
@@ -25,6 +26,8 @@ class Fake:
             return {"default_branch": "master"}
         if "/branches/" in path:
             return {"commit": {"sha": self.head}}
+        if "/commits/" in path:
+            return self.same
         if "/pulls?" in path:
             return self.existing
         if "/compare/" in path:
@@ -36,8 +39,8 @@ class Fake:
         return [c for c in self.calls if c[0] != "GET"]
 
 
-def run(fake, branch="feat/x", sha=SHA, title="feat: x", body="why"):
-    return tool.open_pr(R, branch, sha, title, body, "someone", fake)
+def run(fake, branch="feat/x", sha=SHA, title="feat: x", body="why", agent="claude", task="#529", repo=R):
+    return tool.open_pr(repo, branch, sha, title, body, agent, task, "someone", "https://run/1", fake)
 
 
 class OpenBotPr(unittest.TestCase):
@@ -55,7 +58,8 @@ class OpenBotPr(unittest.TestCase):
         self.assertEqual((method, path), ("POST", f"/repos/{R}/pulls"))
         self.assertEqual((payload["head"], payload["base"], payload["draft"]), ("feat/x", "master", True))
         self.assertIn(SHA, payload["body"])
-        self.assertIn("`someone`", payload["body"])
+        for part in ("`someone`", "`claude`", "#529", "https://run/1"):
+            self.assertIn(part, payload["body"])
 
     def test_branch_name_is_encoded_in_the_url(self):
         fake = Fake()
@@ -66,7 +70,19 @@ class OpenBotPr(unittest.TestCase):
         self.refused("not the expected", Fake(head=OTHER))
         self.refused("already open", Fake(existing=[{"number": 5}]))
         self.refused("no commit", Fake(ahead=0))
-        self.refused("default branch", branch="master")
+        self.refused("another branch", Fake(same=[{"number": 6, "state": "open", "head": {"sha": SHA}}]))
+        # a closed PR for the same commit does not block a new one
+        run(Fake(same=[{"number": 6, "state": "closed", "head": {"sha": SHA}}]))
+
+    def test_only_allowlisted_repositories_and_branches(self):
+        for repo in ("GBOGEB/ABACUS", "other/pipeline-automation-hub"):
+            fake = Fake()
+            self.refused("allowlist", fake, repo=repo)
+            self.assertEqual(fake.calls, [])
+        for branch in ("master", "release/1.0", "gh-pages", "feature", "xfeat/a"):
+            fake = Fake()
+            self.refused("must start with", fake, branch=branch)
+            self.assertEqual(fake.calls, [])
 
     def test_bad_inputs_are_refused_before_any_request(self):
         for kw, expect in (
@@ -74,6 +90,7 @@ class OpenBotPr(unittest.TestCase):
             ({"branch": "x$(id)"}, "branch"), ({"branch": "x\n"}, "branch"), ({"sha": "abc123"}, "40-character"),
             ({"sha": SHA + "\n"}, "40-character"), ({"title": " "}, "title"), ({"title": "a\nb"}, "title"),
             ({"title": "x" * 201}, "title"), ({"body": ""}, "body"), ({"body": "please @codex review"}, "rationed"),
+            ({"agent": "someone-else"}, "agent"), ({"task": "misc"}, "task"), ({"task": "#1 @team"}, "task"),
         ):
             fake = Fake()
             self.refused(expect, fake, **kw)
