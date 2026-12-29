@@ -84,7 +84,8 @@ The census and the gate snapshot were read at different commits in 4 of 5 focus 
   repo's `head_sha`. They must be equal for the same pulse; if they differ, retake the older one rather
   than publishing a mixed pulse.
 - Add the pulse to the rolling-5 ledger only after both snapshots agree:
-  `python mission-control/jade_temple/tools/rolling5.py --append-pulse data/FOCUS5_<X>.json --pulse-id P<NNNN>`
+  `python mission-control/jade_temple/tools/rolling5.py --append-pulse data/FOCUS5_<X>.json --pulse-id P<NNNN> --census <local-census> --objects <local-objects>`
+  For a projected private head, include `--raw-snapshot <controlled-local-snapshot>`. Masked equality is not evidence; private raw source files must remain outside the public worktree. The guard checks the active cohort, canonical census/object contract, capture date, exact heads and safe projection before writing. This is source alignment, not an independent owner acceptance.
 
 ### L7. Pinned OIDs: regenerate the JADE DAG when you touch its inputs
 
