@@ -120,8 +120,9 @@ def analysis(sha=HEAD, error="", rules=50, key=CQ + ":analyze", tool="CodeQL", c
             "tool": {"name": tool}, "category": category}
 
 
-def alert(level=None, severity="warning"):
-    return {"rule": {"security_severity_level": level, "severity": severity}}
+def alert(level=None, severity="warning", sha=HEAD, ref="refs/heads/main"):
+    return {"rule": {"security_severity_level": level, "severity": severity},
+            "most_recent_instance": {"commit_sha": sha, "ref": ref}}
 
 
 def refuse(text):
@@ -129,18 +130,24 @@ def refuse(text):
 
 
 class H07(unittest.TestCase):
-    def run_gate(self, history=None, tags=(SEC,), obj=None, analyses=None, alerts=()):
+    def run_gate(self, history=None, tags=(SEC,), obj=None, analyses=None, alerts=(),
+                 branch_heads=(HEAD, HEAD)):
         obj = obj or tobj(message=ACCEPT)
         inner = fake(tag_objs={SEC: obj})
         analyses = [analysis()] if analyses is None else analyses
 
+        heads = iter(branch_heads)
+
         def lookup(path):
+            if path == f"repos/{R}/branches/main":
+                return {"commit": {"sha": next(heads)}}
             for part, data in (("/code-scanning/analyses", analyses), ("/code-scanning/alerts", alerts)):
                 if part in path:
                     self.assertIn("ref=refs/heads/main", path)
                     if isinstance(data, Exception):
                         raise data
-                    return list(data)
+                    page = int(path.rsplit("page=", 1)[1])
+                    return list(data[(page - 1) * 100:page * 100])
             return inner(path)
         return ge.evaluate_h07(R, "main", HEAD, [tag(t) for t in tags],
                                {CQ: [scan_run()]} if history is None else history, lookup)
@@ -198,6 +205,27 @@ class H07(unittest.TestCase):
         self.refused("no CodeQL analysis", analyses=[analysis(key=".github/workflows/upload.yml:x")])
         self.refused("reports an error", analyses=[analysis(), analysis(error="extraction failed", category="js")])
         self.refused("executed no rules", analyses=[analysis(rules=0)])
+
+    def test_later_analysis_pages_are_not_ignored(self):
+        first_page = [analysis(category="python")] * 100
+        self.refused("reports an error",
+                     analyses=first_page + [analysis(category="js", error="failed")])
+        self.assertEqual(self.run_gate(analyses=first_page + [analysis(category="js")])[0], "PASS")
+        self.assertEqual(self.run_gate(analyses=[analysis(sha=OTHER)] * 100 + [analysis()])[0], "PASS")
+
+    def test_partial_pagination_does_not_pass(self):
+        self.refused("pagination incomplete", analyses=[analysis()] * 1000)
+        self.refused("pagination incomplete", alerts=[alert("low")] * 1000)
+
+    def test_branch_movement_refuses_even_an_empty_alert_list(self):
+        self.refused("before code scanning read", branch_heads=(OTHER, OTHER))
+        self.refused("after code scanning read", branch_heads=(HEAD, OTHER))
+
+    def test_alert_instance_must_match_the_sampled_commit_and_ref(self):
+        self.refused("not bound to the sampled SHA", alerts=[alert("low", sha=OTHER)])
+        self.refused("not bound to the sampled SHA", alerts=[alert("low", ref="refs/heads/other")])
+        self.refused("not bound to the sampled SHA",
+                     alerts=[{"rule": {"security_severity_level": "low"}}])
 
     def test_blocking_alerts_stay_unknown(self):
         for bad in (alert("critical"), alert("high"), alert(None, "error")):

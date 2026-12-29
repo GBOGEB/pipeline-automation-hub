@@ -34,7 +34,7 @@ These are repository-candidate hyperlinks; none prove that the Pages URL is live
 | H04 | clean dependency-pinned deterministic build, parsers and formatting/lint on YAML/JSON/TOML | build/DevOps |
 | H05 | terminal exact-head B0 native tests, counted denominator, first red, no skipped critical tests | test owner |
 | H06 | independent integration and runtime smoke, negative paths, bounded restart and recovery | runtime/integration |
-| H07 | CodeQL language execution (not neutral check alone), supply chain and security disposition; the pulse passes it only with a clean CodeQL result plus an owner-signed `jade-security/<name>` tag on the same SHA (`JADE-H07` and `Scan: <run id>` in the message; rule in `tools/gate_evidence.py`) | security owner |
+| H07 | CodeQL language execution (not neutral check alone), supply chain and security disposition; the pulse passes it only with a clean CodeQL result (all analysis pages read; sampled branch SHA rechecked before/after alert pagination; returned alert instances bound to that SHA and ref) plus an owner-signed `jade-security/<name>` tag on the same SHA (`JADE-H07` and `Scan: <run id>` in the message; rule in `tools/gate_evidence.py`) | security owner |
 | H08 | effective checked ruleset + rejected unmerged RED canary, prohibit force-push/delete | repository owner |
 | H09 | head-matched independent human review or formally qualified and narrow MACH II solo-owner waiver | reviewer/owner |
 | H10 | scoped statement/branch/mutation/negative-path evidence, zero critical untested assets | quality owner |

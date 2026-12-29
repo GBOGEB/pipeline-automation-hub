@@ -143,8 +143,13 @@ def _scan_problem(repo: str, branch: str, sha: str, path: str, lookup: Lookup) -
     """Why the CodeQL result for ``sha`` is not clean, or None when it is."""
     ref = f"refs/heads/{branch}"
     try:
-        # Newest first; the analyses of the head commit are on the first page.
-        analyses = lookup(f"repos/{repo}/code-scanning/analyses?ref={ref}&per_page=100&page=1")
+        # Alert lists are ref-scoped, not commit-pinned. Refuse a mixed-head observation.
+        branch_path = f"repos/{repo}/branches/{branch}"
+        if (lookup(branch_path).get("commit") or {}).get("sha") != sha:
+            return "branch head differs from sampled SHA before code scanning read"
+        # Newest first, but later pages can contain other categories for this SHA.
+        # The bounded pager refuses a partial read rather than certifying an incomplete scan.
+        analyses = _pages(lookup, f"repos/{repo}/code-scanning/analyses?ref={ref}")
         mine = [a for a in analyses if a.get("commit_sha") == sha
                 and (a.get("tool") or {}).get("name") == "CodeQL"
                 and str(a.get("analysis_key") or "").split(":", 1)[0] == path]
@@ -159,12 +164,21 @@ def _scan_problem(repo: str, branch: str, sha: str, path: str, lookup: Lookup) -
             if not a.get("rules_count"):
                 return f"CodeQL analysis {category or path} executed no rules"
         alerts = _pages(lookup, f"repos/{repo}/code-scanning/alerts?state=open&ref={ref}")
+        if (lookup(branch_path).get("commit") or {}).get("sha") != sha:
+            return "branch head differs from sampled SHA after code scanning read"
+    except ValueError as exc:
+        return f"code scanning pagination incomplete ({exc})"
     except subprocess.CalledProcessError as exc:
         return f"code scanning results unreadable ({_unreadable(exc)})"
     blocking = [a for a in alerts if (a.get("rule") or {}).get("security_severity_level") in BLOCKING_LEVELS
                 or (a.get("rule") or {}).get("severity") == "error"]
     if blocking:
         return f"{len(blocking)} open critical, high or error-level code scanning alert(s)"
+    # The ref readback encloses pagination. Where an alert instance is returned, also
+    # require its own commit identity; a ref-only or stale instance cannot prove clean.
+    if any((a.get("most_recent_instance") or {}).get("commit_sha") != sha
+           or (a.get("most_recent_instance") or {}).get("ref") != ref for a in alerts):
+        return "open alert instance is not bound to the sampled SHA and ref"
     return None
 
 
