@@ -18,7 +18,7 @@ def pr(number, base, merged=None, state="closed"):
             "updated_at": "2026-12-30", "base": {"ref": base}}
 
 
-def fake(closed, parents=None, content=None, patch="+" + LINE + "\n+}"):
+def fake(closed, parents=None, content=None, patch="+" + LINE + "\n+}", files=None):
     def get(route):
         if route == f"repos/{R}":
             return {"default_branch": "main"}
@@ -27,13 +27,13 @@ def fake(closed, parents=None, content=None, patch="+" + LINE + "\n+}"):
         if "state=all&head=" in route:
             return (parents or {}).get(route.split("head=GBOGEB:")[1].split("&")[0], [])
         if "/files" in route:
-            return [{"filename": "a.json", "patch": patch}]
+            return files or [{"filename": "a.json", "patch": patch, "status": "modified", "sha": "s1"}]
         if "/contents/" in route:
             if content is None:
                 raise S.Missing(route)
             if isinstance(content, Exception):
                 raise content
-            return {"encoding": "base64", "content": base64.b64encode(content.encode()).decode()}
+            return {"sha": "s1", "encoding": "base64", "content": base64.b64encode(content.encode()).decode()}
         raise AssertionError(route)
     return get
 
@@ -78,11 +78,30 @@ def test_open_parent_waits_and_closed_or_absent_parent_is_stranded(capsys):
 def test_unreadable_or_uncomparable_is_unknown_never_fine(capsys):
     code, out = run(capsys, closed=[CHILD], content=OSError("HTTP 502"))
     assert code == 2 and "UNKNOWN" in out
-    assert run(capsys, closed=[CHILD], patch="")[0] == 2
+    removed = [{"filename": "gone.py", "patch": "-old", "status": "removed", "sha": "s1"}]
+    assert run(capsys, closed=[CHILD], files=removed)[0] == 2
 
     def broken(route):
         raise OSError("HTTP 401")
     assert S.main([R, "--since", "2026-12-01"], broken) == 2
+
+
+def test_same_second_merge_proves_no_order_so_the_lines_decide(capsys):
+    parents = {"parent": [pr(1, "main", CHILD["merged_at"])]}
+    assert run(capsys, closed=[CHILD], parents=parents, content="other")[0] == 1
+    code, out = run(capsys, closed=[CHILD], parents=parents, content=LINE)
+    assert code == 0 and "RELANDED" in out
+
+
+def test_a_file_without_a_patch_counts_only_when_its_bytes_arrived(capsys):
+    text = {"filename": "a.json", "patch": "+" + LINE, "status": "modified", "sha": "s1"}
+    for sha, code, state in (("s1", 0, "RELANDED"), ("s2", 2, "UNKNOWN")):
+        deck = {"filename": "deck.pptx", "status": "added", "sha": sha}
+        for files in ([text, deck], [deck]):
+            got, out = run(capsys, closed=[CHILD], files=files, content=LINE)
+            assert got == code and state in out
+    # Missing text still settles it, whatever the binary says.
+    assert run(capsys, closed=[CHILD], files=[text, {**deck, "sha": "s2"}], content="other")[0] == 1
 
 
 def test_direct_older_and_unmerged_prs_are_not_listed(capsys):

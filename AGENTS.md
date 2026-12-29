@@ -123,7 +123,7 @@ issue #946: a session searched only the hub, missed ABACUS and rewrote a restack
   `gh api repos/OWNER/REPO/pulls/N --jq .base.ref`. To find PRs that already went astray:
   `python scripts/stranded_prs.py OWNER/REPO --since YYYY-MM-DD` (read-only; exit 1 means a person must look).
   Do not rely on the repo setting "Automatically delete head branches" instead: ABACUS has it on and the same
-  check still found 20 such PRs there (October to December 2026).
+  check still found 21 such PRs there (October to December 2026).
 
 ### Gate triggers
 

@@ -64,7 +64,8 @@ def carrier(get: Get, repo: str, default: str, pr: dict) -> tuple[str | None, st
             return None, f"parent branches form a loop at {branch}"
         seen.add(branch)
         parents = pages(get, f"repos/{repo}/pulls?state=all&head={owner}:{quote(branch)}")
-        later = sorted((p for p in parents if p["merged_at"] and p["merged_at"] >= merged),
+        # Strictly later: times have one-second precision, so a tie proves no order. The lines decide then.
+        later = sorted((p for p in parents if p["merged_at"] and p["merged_at"] > merged),
                        key=lambda p: p["merged_at"])
         if later:
             via.append(f"#{later[0]['number']}")
@@ -81,10 +82,21 @@ def carrier(get: Get, repo: str, default: str, pr: dict) -> tuple[str | None, st
     return "LANDED", "via " + ", ".join(via)
 
 
-def lines_on_default(get: Get, repo: str, default: str, number: int) -> tuple[int, int]:
-    """(added lines now on the default branch, added lines compared)."""
-    found = total = 0
+def lines_on_default(get: Get, repo: str, default: str, number: int) -> tuple[int, int, int, list[str]]:
+    """(added lines on the default branch, added lines compared, whole files identical, files not comparable)."""
+    found = total = identical = 0
+    unproven: list[str] = []
     for f in pages(get, f"repos/{repo}/pulls/{number}/files"):
+        if not f.get("patch") and f["status"] != "removed":
+            # Binary, renamed or too large for a patch: only the same bytes on the default branch prove it arrived.
+            try:
+                same = get(f"repos/{repo}/contents/{quote(f['filename'])}?ref={quote(default)}").get("sha") == f["sha"]
+            except Missing:
+                same = False
+            identical += same
+            if not same:
+                unproven.append(f["filename"])
+            continue
         added = {row[1:].strip() for row in (f.get("patch") or "").splitlines() if row.startswith("+")}
         added = {row for row in added if len(row) >= MIN_LINE}
         if not added:
@@ -98,7 +110,7 @@ def lines_on_default(get: Get, repo: str, default: str, number: int) -> tuple[in
             raise OSError(f"{f['filename']}: too large to compare")
         text = base64.b64decode(blob["content"]).decode("utf-8", "replace")
         found += len(added & {row.strip() for row in text.splitlines()})
-    return found, total
+    return found, total, identical, unproven
 
 
 def classify(get: Get, repo: str, default: str, pr: dict) -> tuple[str, str]:
@@ -106,12 +118,17 @@ def classify(get: Get, repo: str, default: str, pr: dict) -> tuple[str, str]:
         state, why = carrier(get, repo, default, pr)
         if state:
             return state, why
-        found, total = lines_on_default(get, repo, default, pr["number"])
+        found, total, identical, unproven = lines_on_default(get, repo, default, pr["number"])
     except (OSError, Missing) as exc:
         return "UNKNOWN", str(exc)
-    if not total:
-        return "UNKNOWN", f"{why}; no text lines to compare"
-    return "RELANDED" if found >= SHARE * total else "STRANDED", f"{why}; {found}/{total} added lines on {default}"
+    why += f"; {found}/{total} added lines on {default}"
+    if total and found < SHARE * total:
+        return "STRANDED", why
+    if unproven:
+        return "UNKNOWN", f"{why}; cannot compare {len(unproven)} file(s), first {unproven[0]}"
+    if not total and not identical:
+        return "UNKNOWN", f"{why}; nothing to compare"
+    return "RELANDED", why
 
 
 def survey(get: Get, repo: str, since: str) -> list[tuple[int, str, str, str]]:
