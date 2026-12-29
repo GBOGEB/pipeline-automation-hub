@@ -8,7 +8,10 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
 import re
+import stat
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -230,6 +233,18 @@ def latest_recorded(root: Path = ROOT) -> dict:
     return PB.project(model)
 
 
+def cohort_slots(view: dict) -> list[str]:
+    """Repositories in public slot order: Cohort 01 first. Derived from gate state alone, not canonical rank."""
+    rows, tasks = view.get("repositories", []), view.get("queue", [])
+    summaries = {row["repository"]: tuple(sorted(
+        (task["pillar"], task["status"], task.get("readiness", ""))
+        for task in tasks if task["repository"] == row["repository"]))
+        for row in rows}
+    ordered = sorted(rows, key=lambda row: (
+        not row.get("observed", False), summaries[row["repository"]]))
+    return [row["repository"] for row in ordered]
+
+
 def public_projection(model: dict, private_repos=None) -> dict:
     """Anonymous presentation slots only, with no identity mapping exported.
 
@@ -242,19 +257,9 @@ def public_projection(model: dict, private_repos=None) -> dict:
     projected = PB.Boundary(repos).project(model)
 
     def anonymize(view):
-        rows = view.get("repositories", [])
-        # Derive the ordering from public state alone, not canonical rank.
-        tasks = view.get("queue", [])
-        summaries = {row["repository"]: tuple(sorted(
-            (task["pillar"], task["status"], task.get("readiness", ""))
-            for task in tasks if task["repository"] == row["repository"]))
-            for row in rows}
-        ordered = sorted(rows, key=lambda row: (
-            not row.get("observed", False), summaries[row["repository"]]))
         aliases = {}
         ranks = {}
-        for index, row in enumerate(ordered, 1):
-            repo = row["repository"]
+        for index, repo in enumerate(cohort_slots(view), 1):
             alias = f"Cohort {index:02d}"
             ranks[repo.casefold()] = index
             for name in (repo, repo.split("/", 1)[-1]):
@@ -309,27 +314,81 @@ def public_projection(model: dict, private_repos=None) -> dict:
     return result
 
 
+def queue_csv(queue: list[dict], columns: list[str]) -> bytes:
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n")
+    writer.writerow(columns)
+    writer.writerows([task.get(col) or "" for col in columns] for task in queue)
+    return buf.getvalue().encode("utf-8")
+
+
+def operator_outputs(root: Path = ROOT) -> dict[str, bytes]:
+    """The identified view for the operator: real repository names, evidence and reasons, plus the slot key.
+
+    It reads the same canonical model as the public page, so private run, issue and commit
+    identifiers stay masked here too (tools/private_boundary.py). It is never a committed output.
+    """
+    baseline = project(root)
+    latest = latest_recorded(root)
+    key = [{"view": name, "cohort": f"Cohort {index:02d}", "repository": repo}
+           for name, view in (("baseline", baseline), ("latest_recorded", latest))
+           for index, repo in enumerate(cohort_slots(view), 1)]
+    columns = COLUMNS + ["reason"]
+    return {
+        "gate12_operator.json": canonical(dict(baseline, latest_recorded=latest, cohort_key=key), pretty=True),
+        "gate12_operator_key.csv": queue_csv(key, ["view", "cohort", "repository"]),
+        "gate12_operator_baseline.csv": queue_csv(baseline["queue"], columns),
+        "gate12_operator_latest.csv": queue_csv(latest["queue"], columns),
+    }
+
+
+def write_operator(folder: Path, root: Path = ROOT) -> list[Path]:
+    """Write only to a trusted, operator-controlled folder outside the checkout."""
+    folder = folder.resolve()
+    source = root.resolve()
+    here = next((p for p in (source, *source.parents) if (p / ".git").exists()), None)
+    need(here is not None, "cannot establish the public repository boundary")
+    need(folder != here and here not in folder.parents, "the operator view must be written outside this public repository")
+    files = operator_outputs(root)
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    targets = [folder / name for name in files]
+
+    # Validate the entire destination set before writing any identified data.
+    # lstat also detects dangling links; reject special files and hard links.
+    for target in targets:
+        try:
+            info = target.lstat()
+        except FileNotFoundError:
+            continue
+        reparse = getattr(info, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)
+        need(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and not reparse,
+             "unsafe operator output destination: " + target.name)
+
+    # Never open an existing output pathname for writing. A same-directory
+    # temporary file plus atomic replacement also avoids following a target
+    # symlink introduced between preflight and replacement. The parent folder
+    # itself must remain under the operator's control throughout the export.
+    for target, raw in zip(targets, files.values()):
+        fd, name = tempfile.mkstemp(prefix=".gate12-", dir=folder)
+        temporary = Path(name)
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(raw)
+            os.replace(temporary, target)
+        finally:
+            temporary.unlink(missing_ok=True)
+    return targets
+
 def outputs(root: Path = ROOT) -> dict[str, bytes]:
     view = project(root)
     view["latest_recorded"] = latest_recorded(root)
     view = public_projection(view)
-    buf = io.StringIO()
-    writer = csv.writer(buf, lineterminator="\n")
-    writer.writerow(COLUMNS)
-    for task in view["queue"]:
-        writer.writerow([task.get(col) or "" for col in COLUMNS])
-    latest_buf = io.StringIO()
-    latest_writer = csv.writer(latest_buf, lineterminator="\n")
-    latest_columns = COLUMNS + ["reason"]
-    latest_writer.writerow(latest_columns)
-    for task in view["latest_recorded"]["queue"]:
-        latest_writer.writerow([task.get(col) or "" for col in latest_columns])
     compact = canonical(view).decode("ascii").rstrip("\n")
     return {
         "gate12_data.json": canonical(view, pretty=True),
         "gate12_data.js": ("window.JADE_GATE12=" + compact + ";\n").encode("ascii"),
-        "gate12_bd_queue.csv": buf.getvalue().encode("utf-8"),
-        "gate12_latest_queue.csv": latest_buf.getvalue().encode("utf-8"),
+        "gate12_bd_queue.csv": queue_csv(view["queue"], COLUMNS),
+        "gate12_latest_queue.csv": queue_csv(view["latest_recorded"]["queue"], COLUMNS + ["reason"]),
     }
 
 
@@ -338,7 +397,13 @@ def main() -> None:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--check", action="store_true")
     group.add_argument("--write", action="store_true")
+    group.add_argument("--operator", type=Path, metavar="FOLDER",
+                       help="write the identified operator view to a folder outside this repository")
     args = parser.parse_args()
+    if args.operator:
+        for path in write_operator(args.operator):
+            print("JADE_GATE12_OPERATOR", path.name)
+        return
     for rel, raw in outputs().items():
         target = ROOT / "site" / rel
         if args.check:
