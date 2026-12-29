@@ -20,11 +20,11 @@ exact SHA only, writing a snapshot in the FOCUS5 shape that rolling5.py pins:
        required, PR never merged, merge refused 405); otherwise UNKNOWN.
   H10/H11  only the workflows declared for the gate in the registry (no previous-pulse
        fallback); without a declaration the gate is UNKNOWN.
-  H03 H09 H12  tools/gate_evidence.py: owner-signed scope tag, approval by an eligible
+  H03 H07 H09 H12  tools/gate_evidence.py: owner-signed scope tag, clean CodeQL result
+       with an owner-signed acceptance that names the scan run, approval by an eligible
        human other than the PR author on the final head, signed release tag with a
        published release, assets and a rollback target. Each UNKNOWN names what is missing.
-  H07  independent security acceptance -> UNKNOWN here; security runs are recorded,
-       never promoted.
+       For H07 the observed security runs are recorded too; a green run alone never passes.
 
 UNKNOWN is never PASS, and the snapshot grants no release credit.
 
@@ -303,7 +303,8 @@ def observe_repo(repo: str, prev_row: dict | None, lookup=gh, declared: dict[str
             gate(gid, "UNKNOWN", None, "No workflow evidence for this gate in the previous pulse")
 
     security = sorted(f"{p}={r['conclusion']}" for p, r in latest.items() if SECURITY_RX.search(p + r["name"]))
-    gate("H07", "UNKNOWN", None, "Not independently accepted; observed security runs on this SHA: "
+    status, url, why = GE.evaluate_h07(repo, branch, sha, tags, history, lookup)
+    gate("H07", status, url, why + "; observed security runs on this SHA: "
          + (", ".join(security) if security else "none"))
 
     protected = lookup(f"repos/{repo}/branches/{branch}")["protected"]
