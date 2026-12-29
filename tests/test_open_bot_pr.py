@@ -105,8 +105,10 @@ class Workflow(unittest.TestCase):
     def test_manual_from_the_default_branch_with_least_privilege(self):
         self.assertIn("workflow_dispatch:", WORKFLOW)
         self.assertNotIn("pull_request_target", WORKFLOW)
-        self.assertIn("github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch",
+        self.assertIn("github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)",
                       WORKFLOW)
+        # A tag with the default branch's short name must never unlock the write job.
+        self.assertNotIn("github.ref_name", WORKFLOW)
         self.assertEqual(re.findall(r"^\s*([a-z-]+): write$", WORKFLOW, re.M), ["pull-requests"])
         self.assertNotIn("secrets.", WORKFLOW)
 
