@@ -19,6 +19,12 @@ POINTS=tuple('J%02d'%i for i in range(1,9))
 CAP_TYPES=('NATIVE_POSITIVE','HISTORICAL_FIRST_RED','OWNER_CONFIRMED_CLOSURE')
 PRIORITIES={'P0':5,'P1':9,'P2':7}
 
+def _require(condition, message):
+    """Preserve evidence validation even under python -O."""
+    if not condition:
+        raise AssertionError(message)
+
+
 def refuse(ok,msg):
  if not ok:raise ValueError('JADE_EIGHT_FAIL_CLOSED: '+msg)
 
@@ -105,7 +111,7 @@ def projection():
  open_work=sum(r['owner_work_order_state']=='OPEN_UNQUALIFIED' for r in h['rows'])
  positive=sum(e['type']=='NATIVE_POSITIVE' for e in l['evidence'])
  red=sum(e['type']=='HISTORICAL_FIRST_RED' for e in l['evidence'])
- assert open_work==21
+ _require((open_work==21), 'eight_point_contract: invariant at source line 108')
  stat={'repos':21,'drift':h['head_drift_count'],'flag_protected':sum(r['branch_protected_flag'] for r in h['rows']),
        'action_open':open_work,'action_owner_closed':0,'priority':PRIORITIES,
        'intersection':x['intersection_count'],'n11_only':8,'green_only':8,
