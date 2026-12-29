@@ -572,14 +572,17 @@ class RootNextControlSafetyTests(unittest.TestCase):
         doc = json.loads((HERE / "root_next_pilot_hub.json").read_text(encoding="utf-8"))
         self.assertEqual(doc["source_scope"], "HUB_README_PILOT_ONLY")
         self.assertEqual(len(doc["items"]), 2)
-        # On the candidate branch the Hub root README is unchanged from the
-        # pilot source. Native Git blob equality, not a self-declared hash alone.
+        # Verify the historical pilot against its pinned commit, not today's
+        # evolving README. Do not silently refresh evidence or closure credit.
         import subprocess
+        source = doc["source_commit"] + ":README.md"
         blob = subprocess.check_output(
-            ["git", "hash-object", str(portfolio.REPO / "README.md")],
+            ["git", "-C", str(portfolio.REPO), "rev-parse", source],
             text=True).strip()
         self.assertEqual(blob, doc["source_blob_sha"])
-        readme = (portfolio.REPO / "README.md").read_text(encoding="utf-8").splitlines()
+        readme = subprocess.check_output(
+            ["git", "-C", str(portfolio.REPO), "show", source],
+            text=True, encoding="utf-8").splitlines()
         self.assertIn("two-phase pipeline", readme[116])
         self.assertIn("Excel schedule/data table engine", readme[169])
         for item in doc["items"]:
