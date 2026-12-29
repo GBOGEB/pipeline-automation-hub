@@ -22,7 +22,6 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
-import fcntl
 import re
 import sys
 from pathlib import Path
@@ -102,8 +101,8 @@ def apply_proofs(proof_path, ledger_path, gh):
     # Serializes this host's appliers. Shared deployments must also CAS every
     # ledger checkpoint and recheck their shared fencing lease before side effects.
     ledger_path.parent.mkdir(parents=True, exist_ok=True)
-    with ledger_path.with_suffix(ledger_path.suffix + ".closure-lock").open("a+") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with ledger_path.with_suffix(ledger_path.suffix + ".closure-lock").open("a+") as lock, \
+            operations.LOCK.exclusive(lock.fileno()):
         for entry in entries:
             proof, claim = entry["proof"], entry["claim"]
             key = closure.digest(proof)
