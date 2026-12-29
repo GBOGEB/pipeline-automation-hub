@@ -107,6 +107,7 @@ on:
       - "QPS TRIAGE gg_MATH Bridge"
       - "QPS Triage Web DoV"
       - "Runner Fanout MIP Control"
+      - "Thread Tools Offline QA"
       - "W189RF Exact Federation Sample 4 Return"
       - "W280RF Exact Federation Sample 5 Return"
       - "W283F2 Exact Federation Surface Proof"

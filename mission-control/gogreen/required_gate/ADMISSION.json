@@ -6,13 +6,13 @@
   "proposed_by": "AGENT"
  },
  "counts": {
-  "ENFORCED": 101,
+  "ENFORCED": 102,
   "EXCLUDED": 8,
-  "OBSERVED": 108
+  "OBSERVED": 107
  },
  "coverage": {
   "dispositioned": 217,
-  "enforced_of_pr_scoped": 101,
+  "enforced_of_pr_scoped": 102,
   "pull_request_scoped": 210,
   "with_any_evidence": 175,
   "with_evidence": {
@@ -6777,7 +6777,7 @@
    ]
   },
   {
-   "disposition": "OBSERVED",
+   "disposition": "ENFORCED",
    "evidence": {
     "pr": {
      "class": "STABLE_GREEN",
@@ -6796,9 +6796,8 @@
    "name": "Thread Tools Offline QA",
    "node20_uses": [],
    "path": ".github/workflows/thread-tools-qa.yml",
-   "proposed_disposition": "ENFORCED",
    "reasons": [
-    "OWNER_PROMOTION_PENDING"
+    "EVIDENCE_HEALTHY"
    ],
    "trigger": {
     "branches": null,
@@ -7583,11 +7582,10 @@
   },
   "previous_ledger_sha256": "c3cd1e0eac3beebed77a17303c83513b9b6ffdd91b98251168557f7e51e963e6"
  },
- "ledger_sha256": "0efc1bb9326f7aad8586deadd242dd5f045eba6c9d635a43e8b1324a9c8b7c25",
+ "ledger_sha256": "63157345d552d8ad496d25b98d3efb7f8a11a0188900c04c086d5679df83d934",
  "owner_review_hold": {
   "held_paths": [
-   ".github/workflows/code-maroon-runner.yml",
-   ".github/workflows/thread-tools-qa.yml"
+   ".github/workflows/code-maroon-runner.yml"
   ],
   "merge_authorized": false,
   "new_entries": 15,
