@@ -4,6 +4,12 @@
   "gates": ["H04", "H05", "H06", "H10", "H11"],
   "repos": {
     "GBOGEB/pipeline-automation-hub": {
+      "H11": [
+        {"workflow": ".github/workflows/code-purple-method-atlas.yml",
+         "proves": "after the Pages deploy of this exact SHA, every published JADE file is fetched from the live site twice and its SHA-256 equals the source-bound manifest; three-viewport browser QA of the portal pages"},
+        {"workflow": ".github/workflows/jade-temple-readonly-qa.yml",
+         "proves": "generated JADE outputs match their sources, and three-viewport browser QA of the JADE pages with external requests refused"}
+      ],
       "H10": [
         {"workflow": ".github/workflows/jade-temple-readonly-qa.yml",
          "proves": "the H10 pilot itself: 90% statement and 80% branch floors on nine named jade_temple modules, minimum denominators of 1615 statements and 608 branches, and the contract, adversarial and hash-drift tests (at least 130)"}
@@ -42,6 +48,10 @@
       ]
     },
     "GBOGEB/gg_MATH": {
+      "H11": [
+        {"workflow": ".github/workflows/hosted-artifact-qa.yml",
+         "proves": "started only for a commit that was deployed: the release run, commit and build are re-validated, then every live file is compared with its hash and every page is opened in a browser. A commit that was not deployed has no run and stays UNKNOWN (gg_MATH#167)"}
+      ],
       "H10": [
         {"workflow": ".github/workflows/coverage-negative-proof.yml",
          "proves": "90% statement and 80% branch floors over kernels, mission, release and research with no untested module, and ten declared kernel faults each caught by their tests (gg_MATH#166)"}
@@ -60,6 +70,10 @@
       ]
     },
     "GBOGEB/DOCX_RTM_Automation": {
+      "H11": [
+        {"workflow": ".github/workflows/pages.yml",
+         "proves": "the Pages site is built once from this exact SHA and every file hashed; the bundle opens cleanly in a browser at three screen sizes before it is published, then every live file is downloaded and compared with its hash and the live pages are opened (DOCX_RTM_Automation#120)"}
+      ],
       "H10": [
         {"workflow": ".github/workflows/domain-coverage.yml",
          "proves": "80% floor measured with branches over 22 named document and QPS bridge files, 65% per file, every named file measured, and negative tests; the untested src/core converters are outside this scope (DOCX_RTM_Automation#119)"}
@@ -76,6 +90,12 @@
       ]
     },
     "GBOGEB/yaml-grammar": {
+      "H11": [
+        {"workflow": ".github/workflows/grammar-regen-coverage.yml",
+         "proves": "the committed grammar files match SHA256SUMS and are rebuilt byte for byte from the spec text, and changed or uncovered files are rejected; this repo publishes no site, so there is no browser or hosted part (yaml-grammar#9)"},
+        {"workflow": ".github/workflows/grammar-user-smoke.yml",
+         "proves": "the generated YAML and JSON grammar files are read by an independent parser and are equal, with negative controls"}
+      ],
       "H10": [
         {"workflow": ".github/workflows/grammar-regen-coverage.yml",
          "proves": "statement and branch floors for the three Perl grammar tools, byte-exact rebuild from the spec text, and rejection of a changed production and five kinds of parity difference (yaml-grammar#9)"}
