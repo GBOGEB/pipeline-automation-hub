@@ -50,7 +50,7 @@ isort>=9.0.2
 # python-magic>=0.4.27
 
 # Development and testing
-pylint>=4.2.0
+pylint>=4.2.1
 mypy>=2.5.0
 
 # Documentation generation
