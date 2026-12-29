@@ -74,6 +74,7 @@ on:
       - "Issue burndown ranking (read-only contract tests)"
       - "Issue expedition triway burndown (read-only contract tests)"
       - "JADE H01-H12 DoV preview and browser QA (read-only)"
+      - "JADE Portfolio Readiness QA"
       - "JADE_CASTE N+3 eight-point MIP qualification (read-only)"
       - "JADE_CASTE N+3 point-release sprint readiness QA"
       - "LM-10 W260 BD-260.5 TRIAGE"
