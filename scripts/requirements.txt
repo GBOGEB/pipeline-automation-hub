@@ -50,8 +50,8 @@ isort>=9.0.2
 # python-magic>=0.4.27
 
 # Development and testing
-pylint>=4.2.0
-mypy>=2.4.1
+pylint>=4.2.1
+mypy>=2.5.0
 
 # Documentation generation
 sphinx>=9.2.0
@@ -78,14 +78,14 @@ pyyaml>=6.0.5
 toml>=0.10.2
 
 # Advanced file handling
-chardet>=7.7.0
+chardet>=7.8.0
 pathspec>=1.1.1
 
 # Parallel processing
 multiprocessing-logging>=0.4.1
 
 # Progress bars for long operations
-tqdm>=4.70.1
+tqdm>=4.70.2
 
 # Backup and archive utilities
 zipfile-deflate64>=0.2.0

@@ -325,5 +325,70 @@ class Main(unittest.TestCase):
         self.assertIn("Token health: **HEALTHY**", text)
 
 
+class Expiry(unittest.TestCase):
+    def test_only_a_real_date_is_accepted(self):
+        want = datetime(2026, 11, 22, 9, 30, tzinfo=timezone.utc)
+        self.assertEqual(tc.parse_expiry("2026-11-22 09:30:00 UTC"), want)
+        self.assertEqual(tc.parse_expiry("2026-11-22 10:30:00 +0100"), want)
+        for bad in (None, "", "never", "2026-13-40 09:30:00 UTC", "2026-11-22 09:30:00 UTC " + SECRET_VALUE):
+            self.assertIsNone(tc.parse_expiry(bad), bad)
+
+    def test_levels_turn_at_14_and_3_days(self):
+        self.assertEqual([tc.expiry_level(d) for d in (15, 14, 4, 3, -1, None)],
+                         ["OK", "YELLOW", "YELLOW", "RED", "RED", "UNKNOWN"])
+
+    def run_main(self, header):
+        seen, out = [], io.StringIO()
+
+        def expiry_fetch(url, token):
+            seen.append((url, token))
+            return header
+
+        with tempfile.TemporaryDirectory() as d:
+            reg = pathlib.Path(d) / "r.json"
+            reg.write_text(json.dumps(registry()), encoding="utf-8", newline="\n")
+            env = {"GH_TOKEN": "public", "PROBE_READ": SECRET_VALUE, "GITHUB_ACTIONS": "true"}
+            routes = world([run(1, "2026-10-23T10:30:00Z", "success")])
+            routes[tc.API + "/repos/" + tc.PROBE_REPO] = (200, b"{}", None)
+            with contextlib.redirect_stdout(out):
+                code = tc.main(["--registry", str(reg), "--out", d], env, Fake(routes), NOW, expiry_fetch)
+            text = (pathlib.Path(d) / "token_census.md").read_text(encoding="utf-8")
+            receipt = json.loads((pathlib.Path(d) / "token_census.json").read_text(encoding="utf-8"))
+        self.assertNotIn(SECRET_VALUE, out.getvalue() + text + json.dumps(receipt))
+        return code, receipt["tokens"][0], text, out.getvalue(), seen
+
+    def test_the_date_from_github_replaces_the_estimate(self):
+        code, token, text, log, seen = self.run_main("2026-11-22 12:00:00 UTC")
+        self.assertEqual((token["expires"], token["expires_source"], token["days_left"], token["expiry_level"]),
+                         ("2026-11-22", "GITHUB", 30, "OK"))
+        self.assertEqual(token["expires_estimate"], "2027-04-21")
+        self.assertEqual((code, seen), (0, [(tc.API + "/rate_limit", SECRET_VALUE)]))
+        self.assertIn("2026-11-22 (30)", text)
+        self.assertNotIn("expiry", log)
+
+    def test_yellow_warns_and_red_fails(self):
+        code, _, _, log, _ = self.run_main("2026-11-06 12:00:00 UTC")
+        self.assertEqual(code, 0)
+        self.assertIn("::warning title=token census: expiry::token #1 reader expires on 2026-11-06 (14 days left)", log)
+        code, _, _, log, _ = self.run_main("2026-10-26 12:00:00 UTC")
+        self.assertEqual(code, 1)
+        self.assertIn("::error title=token census: expiry::token #1 reader expires on 2026-10-26 (3 days left)", log)
+
+    def test_a_missing_header_falls_back_to_a_marked_estimate(self):
+        code, token, text, _, _ = self.run_main(None)
+        self.assertEqual((code, token["expires"], token["expires_source"]), (0, "2027-04-21", "ESTIMATE"))
+        self.assertIn("2027-04-21 estimated (179)", text)
+
+    def test_an_estimate_warns_but_never_fails_the_census(self):
+        reg = registry()
+        reg["tokens"][0]["expires_days"] = 2
+        gh = tc.GitHub("public", "", [], Fake(world([run(1, "2026-10-23T10:30:00Z", "success")])))
+        receipt = tc.census(tc.load_registry_from(reg), gh, {"READ": "VALID"}, NOW)
+        self.assertEqual(receipt["token_health"], "HEALTHY")
+        found = [line for line in tc.annotations(receipt) if "expiry" in line]
+        self.assertEqual(len(found), 1)
+        self.assertTrue(found[0].startswith("::warning") and "is estimated to expire on" in found[0])
+
+
 if __name__ == "__main__":
     unittest.main()
