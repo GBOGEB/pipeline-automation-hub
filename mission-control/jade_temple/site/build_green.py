@@ -6,22 +6,28 @@ ROOT=Path(__file__).resolve().parents[1]
 DATA=ROOT/'data'
 SITE=ROOT/'site'
 _pb=importlib.util.spec_from_file_location('jade_private_boundary',ROOT/'tools/private_boundary.py');PB=importlib.util.module_from_spec(_pb);_pb.loader.exec_module(PB)
+def _require(condition, message):
+    """Preserve evidence validation even under python -O."""
+    if not condition:
+        raise AssertionError(message)
+
+
 def read(name):return json.loads((DATA/name).read_text('utf-8'))
 def compact(obj):return json.dumps(obj,sort_keys=True,separators=(',',':'),ensure_ascii=True).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
 def build():
  d,c,m=read('REPO_READINESS_NPLUS1.json'),read('COHORT_CROSSWALK_NPLUS1.json'),read('GLOBAL_METRICS_NPLUS1.json')
- rows=d['rows'];assert d['schema']=='jade.temple.repo_readiness.v1' and c['schema']=='jade.temple.cohort_crosswalk.v1' and m['schema']=='jade.temple.global_kpi.v1'
- assert d['admission']==m['release_admission']=='HOLD' and not d['authority_transfer'] and not m['authority_transfer']
- assert len(rows)==21 and len({r['repo'] for r in rows})==21 and set(r['repo'].split('/')[1] for r in rows)==(set(c['intersection'])|set(c['n11_only']))
- assert (c['n11_count'],c['green_count'],c['intersection_count'],len(c['n11_only']),len(c['green_only']))==(21,21,13,8,8)
- assert sum(r['historical_n11_root_candidates'] for r in rows)==706
- assert sum(not r['observed_recent_branch_runs'] for r in rows)==8
- assert sum(r['site']['successful_dynamic_pages_workflow_observed'] for r in rows)==3
- assert all((re.fullmatch('[0-9a-f]{40}',r['head_readback']) or r['head_readback']==PB.MARK) and r['readiness']['point_release']=='UNQUALIFIED' and not r['authority_transfer'] and r['merge_admission']=='HOLD' for r in rows)
- assert all(r['site']['served_http_url'] is None and r['site']['served_sha'] is None for r in rows)
- assert {r['historical_gogreen']['status'] for r in rows}=={'COHORT_NOT_SAMPLED','HISTORICAL_RED_OBSERVED','POSITIVE_OBSERVED_HISTORICAL','NO_NATIVE_CHECK_EVIDENCE'}
- g=m['kpis'];assert g['n11_green_sample_overlap']['numerator']==13 and g['positive_historical_sample_n11_overlap']['numerator']==9
- assert g['historical_gogreen_sample_prs']=={'sampled_prs':41,'check_ids':509,'failed_check_manifestations':33,'cohort':'OTHER_TOP21_COHORT'}
+ rows=d['rows'];_require((d['schema']=='jade.temple.repo_readiness.v1' and c['schema']=='jade.temple.cohort_crosswalk.v1' and m['schema']=='jade.temple.global_kpi.v1'), 'build_green: invariant at source line 13')
+ _require((d['admission']==m['release_admission']=='HOLD' and not d['authority_transfer'] and not m['authority_transfer']), 'build_green: invariant at source line 14')
+ _require((len(rows)==21 and len({r['repo'] for r in rows})==21 and set(r['repo'].split('/')[1] for r in rows)==(set(c['intersection'])|set(c['n11_only']))), 'build_green: invariant at source line 15')
+ _require(((c['n11_count'],c['green_count'],c['intersection_count'],len(c['n11_only']),len(c['green_only']))==(21,21,13,8,8)), 'build_green: invariant at source line 16')
+ _require((sum(r['historical_n11_root_candidates'] for r in rows)==706), 'build_green: invariant at source line 17')
+ _require((sum(not r['observed_recent_branch_runs'] for r in rows)==8), 'build_green: invariant at source line 18')
+ _require((sum(r['site']['successful_dynamic_pages_workflow_observed'] for r in rows)==3), 'build_green: invariant at source line 19')
+ _require((all((re.fullmatch('[0-9a-f]{40}',r['head_readback']) or r['head_readback']==PB.MARK) and r['readiness']['point_release']=='UNQUALIFIED' and not r['authority_transfer'] and r['merge_admission']=='HOLD' for r in rows)), 'build_green: invariant at source line 20')
+ _require((all(r['site']['served_http_url'] is None and r['site']['served_sha'] is None for r in rows)), 'build_green: invariant at source line 21')
+ _require(({r['historical_gogreen']['status'] for r in rows}=={'COHORT_NOT_SAMPLED','HISTORICAL_RED_OBSERVED','POSITIVE_OBSERVED_HISTORICAL','NO_NATIVE_CHECK_EVIDENCE'}), 'build_green: invariant at source line 22')
+ g=m['kpis'];_require((g['n11_green_sample_overlap']['numerator']==13 and g['positive_historical_sample_n11_overlap']['numerator']==9), 'build_green: invariant at source line 23')
+ _require((g['historical_gogreen_sample_prs']=={'sampled_prs':41,'check_ids':509,'failed_check_manifestations':33,'cohort':'OTHER_TOP21_COHORT'}), 'build_green: invariant at source line 24')
  z=PB.project({'schema':'jade.temple.presentation.v1','admission':'HOLD','authority_transfer':False,'source_observed_window':d['observed_window'],'crosswalk':c,'metrics':m,'rows':rows,'evidence_promoted':False,'security_waiver':False});rows=z['rows']
  out={}
  out['green.html']=(SITE/'green_template.html').read_bytes()

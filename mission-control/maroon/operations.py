@@ -12,7 +12,6 @@ import argparse
 import copy
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
-import fcntl
 import hashlib
 import importlib.util
 import json
@@ -41,12 +40,14 @@ def _module(name, path):
 
 RT = _module("maroon_operations_review", HERE / "review_threads.py")
 BROKER = _module("maroon_operations_broker", HERE.parent / "federation-atlas/orchestration/broker.py")
+LOCK = _module("maroon_operations_host_lock", HERE / "host_lock.py")
 LIFECYCLE = _module("maroon_operations_lifecycle", HERE.parent / "jade_temple/devops/lifecycle.py")
 
 _REPOSITORY = HERE.parents[1]
 _CORE_PATHS = (
     "mission-control/maroon/operations.py", "mission-control/maroon/review_threads.py",
-    "mission-control/maroon/closure.py", "mission-control/jade_temple/devops/lifecycle.py",
+    "mission-control/maroon/closure.py", "mission-control/maroon/host_lock.py",
+    "mission-control/jade_temple/devops/lifecycle.py",
     "mission-control/federation-atlas/orchestration/broker.py",
     "mission-control/gogreen/regime_controller.py", "scripts/first_pass_closure_gate.py",
 )
@@ -144,7 +145,7 @@ class LedgerStore:
 
     def _load(self):
         try:
-            fd = os.open(self.path, os.O_RDONLY | os.O_NOFOLLOW)
+            fd = LOCK.open_nofollow(self.path, os.O_RDONLY)
         except FileNotFoundError:
             return _empty()
         with os.fdopen(fd, encoding="utf-8") as stream:
@@ -167,28 +168,23 @@ class LedgerStore:
                 stream.flush()
                 os.fsync(stream.fileno())
             os.replace(tmp, self.path)
-            directory = os.open(self.path.parent, os.O_RDONLY | os.O_DIRECTORY)
-            try:
-                os.fsync(directory)
-            finally:
-                os.close(directory)
+            LOCK.sync_directory(self.path.parent)
         finally:
             if os.path.exists(tmp):
                 os.unlink(tmp)
 
     @contextmanager
     def transaction(self):
-        fd = os.open(self.lock_path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+        fd = LOCK.open_nofollow(self.lock_path, os.O_CREAT | os.O_RDWR, 0o600)
         try:
-            fcntl.flock(fd, fcntl.LOCK_EX)
-            data = self._load()
-            before = _json(data)
-            yield data
-            if _json(data) != before:
-                data["revision"] += 1
-                self._save(data)
+            with LOCK.exclusive(fd):
+                data = self._load()
+                before = _json(data)
+                yield data
+                if _json(data) != before:
+                    data["revision"] += 1
+                    self._save(data)
         finally:
-            fcntl.flock(fd, fcntl.LOCK_UN)
             os.close(fd)
 
     def read(self):
