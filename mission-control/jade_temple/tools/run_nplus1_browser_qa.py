@@ -2,11 +2,17 @@
 import hashlib,json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+def _require(condition, message):
+    """Preserve evidence validation even under python -O."""
+    if not condition:
+        raise AssertionError(message)
+
+
 ROOT=Path(__file__).resolve().parents[1];SITE=ROOT/'site';OUT=ROOT/'qa/nplus1';OUT.mkdir(parents=True,exist_ok=True)
 receipt={'schema':'jade.temple.browser.qa.v1','source':'site/green.html','evidence_level':'LOCAL_REPRODUCIBILITY','no_github_ci_claim':True,'no_hosted_pages_claim':True,'method':'playwright.set_content, exact HTML/CSS/JS asset bytes inlined for admin-blocked HTTP browser; CSP adjusted to permit inline execution; actual URL/CSP deployment untested','viewports':{},'failures':[]}
 css=(SITE/'jade.css').read_text(encoding='utf-8');data=(SITE/'jade_data.js').read_text(encoding='utf-8');app=(SITE/'jade.js').read_text(encoding='utf-8');html=(SITE/'green.html').read_text(encoding='utf-8')
-assert '<link rel="stylesheet" href="jade.css">' in html
-assert '<script src="jade_data.js"></script>' in html and '<script src="jade.js" defer></script>' in html
+_require(('<link rel="stylesheet" href="jade.css">' in html), 'run_nplus1_browser_qa: invariant at source line 8')
+_require(('<script src="jade_data.js"></script>' in html and '<script src="jade.js" defer></script>' in html), 'run_nplus1_browser_qa: invariant at source line 9')
 assembled=html.replace("script-src 'self'; style-src 'self'", "script-src 'unsafe-inline'; style-src 'unsafe-inline'")
 assembled=assembled.replace('<link rel="stylesheet" href="jade.css">','<style>'+css+'</style>')
 assembled=assembled.replace('<script src="jade_data.js"></script>','<script>'+data+'</script>')
@@ -22,34 +28,34 @@ try:
     page.on('request',lambda req:requests.append(req.url))
     page.on('response',lambda resp:http_errors.append(str(resp.status)+' '+resp.url) if resp.status>=400 else None)
     page.set_content(assembled,wait_until='load')
-    assert page.title()=='JADE_CASTE · GoGREEN | Top21 release observatory'
-    assert page.locator('#repo-body tr[data-repo]').count()==21
-    assert page.locator('#metric-positive').inner_text()=='9/13'
-    assert page.locator('#metric-overlap').inner_text()=='13/21'
-    assert page.locator('#n11-only span').count()==8
-    assert page.locator('#green-only span').count()==8
-    assert not page.evaluate('document.documentElement.scrollWidth > document.documentElement.clientWidth || document.body.scrollWidth > document.body.clientWidth'),name+' overflow'
+    _require((page.title()=='JADE_CASTE · GoGREEN | Top21 release observatory'), 'run_nplus1_browser_qa: invariant at source line 25')
+    _require((page.locator('#repo-body tr[data-repo]').count()==21), 'run_nplus1_browser_qa: invariant at source line 26')
+    _require((page.locator('#metric-positive').inner_text()=='9/13'), 'run_nplus1_browser_qa: invariant at source line 27')
+    _require((page.locator('#metric-overlap').inner_text()=='13/21'), 'run_nplus1_browser_qa: invariant at source line 28')
+    _require((page.locator('#n11-only span').count()==8), 'run_nplus1_browser_qa: invariant at source line 29')
+    _require((page.locator('#green-only span').count()==8), 'run_nplus1_browser_qa: invariant at source line 30')
+    _require((not page.evaluate('document.documentElement.scrollWidth > document.documentElement.clientWidth || document.body.scrollWidth > document.body.clientWidth')), name+' overflow')
     page.screenshot(path=str(OUT/(name+'.png')),full_page=True)
     page.locator('#q').fill('CODEX')
-    assert page.locator('#repo-body tr[data-repo]').count()==1
+    _require((page.locator('#repo-body tr[data-repo]').count()==1), 'run_nplus1_browser_qa: invariant at source line 34')
     page.locator('#clear').click()
-    assert page.locator('#repo-body tr[data-repo]').count()==21
+    _require((page.locator('#repo-body tr[data-repo]').count()==21), 'run_nplus1_browser_qa: invariant at source line 36')
     page.locator('#priority').select_option('P0')
-    assert page.locator('#repo-body tr[data-repo]').count()==5
+    _require((page.locator('#repo-body tr[data-repo]').count()==5), 'run_nplus1_browser_qa: invariant at source line 38')
     page.locator('#priority').select_option('ALL')
     page.locator('#signal').select_option('COHORT_NOT_SAMPLED')
-    assert page.locator('#repo-body tr[data-repo]').count()==8
+    _require((page.locator('#repo-body tr[data-repo]').count()==8), 'run_nplus1_browser_qa: invariant at source line 41')
     page.locator('#signal').select_option('ALL')
     page.locator('#repo-body tr[data-repo]').first.locator('td').nth(5).click()
-    assert page.locator('#repo-details h3').inner_text()=='GBOGEB/ABACUS'
-    assert 'OWNER TECHNICAL TODO' in page.locator('#repo-details').inner_text()
+    _require((page.locator('#repo-details h3').inner_text()=='GBOGEB/ABACUS'), 'run_nplus1_browser_qa: invariant at source line 44')
+    _require(('OWNER TECHNICAL TODO' in page.locator('#repo-details').inner_text()), 'run_nplus1_browser_qa: invariant at source line 45')
     page.locator('#clear').click()
-    assert 'GoGREEN / Evidence' in page.locator('.main-nav').inner_text()
-    assert not errors and not http_errors,(errors,http_errors)
-    assert not requests, 'Unexpected external asset requests '+str(requests)
+    _require(('GoGREEN / Evidence' in page.locator('.main-nav').inner_text()), 'run_nplus1_browser_qa: invariant at source line 47')
+    _require((not errors and not http_errors), (errors,http_errors))
+    _require((not requests), 'Unexpected external asset requests '+str(requests))
     page.set_content((SITE/'index.html').read_text(encoding='utf-8'),wait_until='load')
-    assert page.locator('a[href="green.html"]').count()==1
-    assert not page.evaluate('document.documentElement.scrollWidth > document.documentElement.clientWidth'),name+' old overflow'
+    _require((page.locator('a[href="green.html"]').count()==1), 'run_nplus1_browser_qa: invariant at source line 51')
+    _require((not page.evaluate('document.documentElement.scrollWidth > document.documentElement.clientWidth')), name+' old overflow')
     receipt['viewports'][name]={'width':width,'height':height,'errors':len(errors),'external_requests':0,'http_errors':len(http_errors),'horizontal_overflow':False,'search_reset_priority_green_filter_detail':'PASS','screenshot':f'qa/nplus1/{name}.png'}
     page.close()
    browser.close()
