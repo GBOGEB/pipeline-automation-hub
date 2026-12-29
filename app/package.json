@@ -87,7 +87,7 @@
     "jotai": "2.6.0",
     "jsonwebtoken": "9.0.3",
     "lodash": "4.18.1",
-    "lucide-react": "0.446.0",
+    "lucide-react": "1.96.0",
     "mapbox-gl": "3.37.1",
     "next": "15.5.29",
     "next-auth": "4.24.15",
