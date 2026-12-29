@@ -15,7 +15,7 @@ import {
   FileText,
   Play,
   Clock,
-  Github,
+  GitFork,
   User,
   Database,
   ExternalLink,
@@ -253,7 +253,7 @@ export function Dashboard() {
                         }, 1500);
                       }}
                     >
-                      <Github className="h-5 w-5" />
+                      <GitFork className="h-5 w-5" />
                       <span className="text-xs">GitHub</span>
                       <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full border-2 border-white animate-pulse"></div>
                     </Button>
