@@ -158,7 +158,7 @@ class ReleaseManifestTests(unittest.TestCase):
             # Valid-shaped alternate mapping but not the committed witness.
             bad["commit_observations"][0]["b_items"] = ["B01"]
             path = root / "witness.json"
-            path.write_text(json.dumps(bad), encoding="utf-8")
+            path.write_text(json.dumps(bad), encoding="utf-8", newline="\n")
             result = subprocess.run(
                 [sys.executable, "-O", str(HERE / "postmerge_reconcile.py"),
                  "--witness", str(path), "--out", str(root / "out")],
