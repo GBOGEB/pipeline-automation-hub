@@ -738,5 +738,27 @@ class CommittedCensusN10(CommittedCensus):
         self.assertEqual(self.previous["digest_sha256"],
                          "fb1aa7de748a1a94c0581e37907b14233a300116bb22b8442893bf081d3e79f4")
 
+
+class CommittedCensusN12(CommittedCensus):
+    """N11 left 975 files unread and understated three repositories (#887); N12 read all of them."""
+
+    ITER, PREV = "N12", "N11"
+
+    def test_baseline_is_the_n11_pulse(self):
+        b = self.census["sources"]["baseline"]
+        self.assertEqual((b["kind"], b["iteration"], b["digest_sha256"]),
+                         ("census", "N11", self.previous["digest_sha256"]))
+
+    def test_no_repository_has_unread_files(self):
+        self.assertEqual([r["repo"] for r in self.census["repos"] if not r["reachable"]], [])
+        self.assertEqual({r["repo"]: r["blobs_unread"] for r in self.census["repos"] if r["blobs_unread"]}, {})
+        self.assertEqual({r["repo"]: r["tests"]["unread_files"] for r in self.census["repos"]
+                          if r["tests"]["unread_files"]}, {})
+        self.assertEqual(self.census["fleet"]["totals"]["tests_unread_files"], 0)
+
+    def test_the_unread_check_would_have_caught_n11(self):
+        self.assertGreater(sum(r["blobs_unread"] or 0 for r in self.previous["repos"]), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

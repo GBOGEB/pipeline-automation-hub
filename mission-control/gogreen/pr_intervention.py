@@ -217,12 +217,23 @@ def verdict(c):
     return 'pass' if k in PASS else 'fail' if k in FAIL else 'pending'
 
 
+def run_order(c):
+    """Sort key for runs of one check. gh sends no usable time for a run that is still queued (empty or year 1),
+    so an undated open run counts as the newest: an older success must not hide it."""
+    for field in ('startedAt', 'completedAt', 'createdAt'):
+        at = c.get(field) or ''
+        if at and not at.startswith('0001-'):
+            return at
+    is_open = c.get('__typename') != 'StatusContext' and (c.get('status') or '').upper() != 'COMPLETED'
+    return '~' if is_open else ''  # '~' sorts after every ISO timestamp
+
+
 def checks(rollup, gates):
     """Latest check per identity. CI and gate checks are judged apart: a red gate is a missing receipt, not code."""
     latest = {}
     for c in rollup or []:
         key = check_id(c)
-        order = c.get('startedAt') or c.get('completedAt') or c.get('createdAt') or ''
+        order = run_order(c)
         if key not in latest or order >= latest[key][0]:
             latest[key] = (order, c)
     lanes = {lane: {'fail': [], 'pending': [], 'pass': 0} for lane in ('ci', 'gate')}
