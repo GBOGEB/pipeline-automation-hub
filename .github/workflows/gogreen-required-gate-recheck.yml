@@ -17,6 +17,7 @@ on:
     workflows:
       # BEGIN recheck-names
       - "Actions pin ratchet"
+      - "App build"
       - "BD Workflow Frequency Telemetry"
       - "CODE PURPLE CP.CLOSE W10 lossless handover qualification"
       - "CODE PURPLE Disjoint Live Census (read-only)"
