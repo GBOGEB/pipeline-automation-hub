@@ -12,20 +12,10 @@ on:
       - 'mission-control/grand-missions/GM-I-A_FAST_HEAVY_FEDERATION_TOPOLOGY_v0.1.json'
       - 'scripts/zero_test_gate_audit.py'
       - '.github/workflows/code-purple-method-atlas.yml'
+  # master runs on every push (no path filter), as jade-temple-readonly-qa.yml does: this run is the hub's
+  # H11 evidence, and the gate only counts on the exact commit it ran on
   push:
     branches: [master]
-    paths:
-      - 'mission-control/qps-triage-ultra/p-process/site/**'
-      - 'mission-control/federation-atlas/**'
-      - 'mission-control/jade_temple/**'
-      - 'mission-control/html_qa/**'
-      - 'mission-control/v2/handoff/live_lossless/**'
-      - 'mission-control/v2/MC_MISSION_STATUS_CURRENT_v1.json'
-      - 'mission-control/grand-missions/GM_DMAIC_EVOLUTION_T7_T14_T21_v1.json'
-      - 'mission-control/grand-missions/GM_DMAIC_COVERAGE_TELEMETRY_v1.json'
-      - 'mission-control/grand-missions/GM-I-A_FAST_HEAVY_FEDERATION_TOPOLOGY_v0.1.json'
-      - 'scripts/zero_test_gate_audit.py'
-      - '.github/workflows/code-purple-method-atlas.yml'
   workflow_dispatch:
     inputs:
       method:
@@ -768,7 +758,7 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Upload sanitized Pages
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: ./atlas-artifact/pages
       - name: Deploy GitHub Pages

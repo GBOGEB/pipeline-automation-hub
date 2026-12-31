@@ -117,6 +117,21 @@ issue #946: a session searched only the hub, missed ABACUS and rewrote a restack
 - The choice rule (rebase in memory, merge bottom-up, regen-resolve or ABACUS stack tools) is in
   `tools/workstation/README.md`, section "Which restack tool".
 
+- **Merge a stack from the bottom, and retarget each child before you merge it.** A child merged into its
+  parent's branch after the parent has landed shows as merged but never reaches the default branch. #1329 and
+  #1332 lost the approved H11 declarations this way until #1344 (2026-12-29). Check the base branch first:
+  `gh api repos/OWNER/REPO/pulls/N --jq .base.ref`. To find PRs that already went astray:
+  `python scripts/stranded_prs.py OWNER/REPO --since YYYY-MM-DD` (read-only; exit 1 means a person must look).
+  Do not rely on the repo setting "Automatically delete head branches" instead: ABACUS has it on and the same
+  check still found 21 such PRs there (October to December 2026).
+
+### Gate triggers
+
+Start a gate only on events that can change its verdict. A comment-triggered gate in cryoplant-project ran on
+every comment, used up the API quota and ended UNREADABLE (its #2376, fixed in #2410). Filter in the job's `if`
+on the trusted author, and give ignored events their own concurrency group: with `cancel-in-progress`, an ignored
+event otherwise cancels a real evaluation. Zero collected tests stays a failure.
+
 ### Windows shell pitfalls
 
 Each of these cost time on the owner's workstation (2026-11-09/10, GEMINI#40, GEMINI#47, #1162).
@@ -172,6 +187,8 @@ One canonical module per metric. Import these; do not re-implement them. Paths a
 | Actions usage + performance metrics (per workflow / repo / FOCUS5 fleet: billable minutes, job run and queue time, job failure rate, failed-job minutes, class / band / event groupings) | `mission-control/jade_temple/devops/actions_metrics.py` | `aggregate()`, `project()`, `fetch` / `project` subcommands; reuses `bd_queue_wave.utc()` / `percentile()` / `queue_seconds()` and `wddd.iso_week_key()` | `data/ACTIONS_METRICS_FOCUS5.json` (`jade.devops.actions-metrics.v1`), `site/actions_metrics.csv` |
 | Week codes on the ISO 8601 week calendar for every GBOGEB repo (`YYYY-w##DDD` codes and `w##DDD` labels, which are project codes, not ISO 8601 syntax; `YYYY-Www` week key, weeks per ISO year, 13-week quarter convention, workday spans; Mermaid schedule patterns with `axisFormat w%V`) | `mission-control/jade_temple/devops/wddd.py` + `WDDD_WEEK_CODES.md` | `to_w_code()`, `from_w_code()`, `iso_week_key()`, `weeks_in_iso_year()`, `quarter_13w()`, `add_workdays()`; `actions_metrics.iso_week()` delegates to it; other trees and repos load it with `importlib` from a pinned hub commit | `2026-w46MON`, `2026-W46`; `ValueError` on a bare code without an ISO year |
 | Workstation C: free-space and RAM watchdog (disk bands, regenerable-cache clean-ups, per-snapshot pagefile / Recycle Bin / OneDrive bytes, junction-safe per-child deletes) | `tools/workstation/ResourceWatch/ResourceWatch.ps1` + `config.example.json` | `-Mode Check/Status/Review`; `Get-DiskBand`, `Get-CleanupsFor`, `Remove-OlderThan` (dot-source with `-LoadOnly`); register with `Install-ResourceWatch.ps1 -Apply` | `watch.log`, `state.json` (local, next to the installed copy) |
+| Root README landing pages (skeleton R2 structure: part order, card slots, one default-branch snapshot SHA and date, links and anchors; snapshot age via `federation-atlas/source_freshness.py`, never a second age rule) | `mission-control/landing_gate/landing_check.py` | `check(text, exists, default_branch)`, `snapshot()`, `freshness()`, `tree_exists()`; reusable gate `.github/workflows/landing-gate.yml` | Per-page PASS/FAIL and freshness reading |
+| Landing census (TOP21 + `LANDING_COHORT.json`: structure, freshness, commits since snapshot, refresh due; one pulse per repo; private repos through `private_boundary.project()`) | `mission-control/landing_gate/landing_census.py` | `run(repos, observed_on, ttl_days)`, `roster()`; reuses `devops/census.http_get` | `LANDING_CENSUS.json` + reading (artifact of `landing-census.yml`, not committed) |
 
 Note the two EVERRED views: `harvest.py` owns the root register metrics (per root, from Actions
 failures); `cicd_dag.everred_metrics()` owns the per-workflow red-trace ratios (`everred_ratio`,

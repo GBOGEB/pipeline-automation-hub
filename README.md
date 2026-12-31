@@ -134,7 +134,7 @@ python scripts/run_processing.py                # legacy PPTX metadata pipeline
 python scripts/run_processing.py --excel-input ActiveDocs/MASTER.xlsx --excel-output-root .
 ```
 
-The PPTX pipeline reads `app/public/master_input/` and writes `app/public/outputs/`; it rejects non-OpenXML files and marks filename-derived references as `UNVERIFIED_CANDIDATE`. Set `SOURCE_DATE_EPOCH` for reproducible receipts. The Next.js app starts from `app/` with its own package manager.
+The PPTX pipeline reads your own decks from `app/public/master_input/` (Git ignores them) or `--input-dir`, and writes `app/public/outputs/`; it rejects non-OpenXML files and marks filename-derived references as `UNVERIFIED_CANDIDATE`. Set `SOURCE_DATE_EPOCH` for reproducible receipts. The Next.js app starts from `app/` with its own package manager.
 
 On Windows, start `gh` and `git push` commands with `unset GITHUB_TOKEN GH_TOKEN;` ([AGENTS.md](AGENTS.md)).
 
