@@ -7,17 +7,23 @@ _pb=importlib.util.spec_from_file_location('jade_private_boundary',ROOT/'tools/p
 DATA=ROOT/'data'/'TOP21_PORTFOLIO.json'
 TEMPLATE=ROOT/'site'/'template.html'
 OUTPUT=ROOT/'site'/'index.html'
+def _require(condition, message):
+    """Preserve evidence validation even under python -O."""
+    if not condition:
+        raise AssertionError(message)
+
+
 def generate():
     d=json.loads(DATA.read_text('utf-8'))
-    assert d['schema']=='jade_temple.top21.observation.v0'
-    assert d['merge_admission']=='HOLD' and d['authority_transfer'] is False
-    assert len(d['repositories'])==21
-    assert len({x['repo'] for x in d['repositories']})==21
-    assert all((re.fullmatch(r'[0-9a-f]{40}',x['commit_sha_observed']) or x['commit_sha_observed']==PB.MARK) for x in d['repositories'])
-    assert sum(x['n11_historical']['files'] for x in d['repositories'])==26836
-    assert sum(x['n11_historical']['root_files'] for x in d['repositories'])==880
-    assert sum(x['n11_historical']['root_review_candidates'] for x in d['repositories'])==706
-    assert all(x['site']['proof_status']=='UNKNOWN' and x['release']['readiness_level']=='UNASSESSED' for x in d['repositories'])
+    _require((d['schema']=='jade_temple.top21.observation.v0'), 'build_dashboard: invariant at source line 12')
+    _require((d['merge_admission']=='HOLD' and d['authority_transfer'] is False), 'build_dashboard: invariant at source line 13')
+    _require((len(d['repositories'])==21), 'build_dashboard: invariant at source line 14')
+    _require((len({x['repo'] for x in d['repositories']})==21), 'build_dashboard: invariant at source line 15')
+    _require((all((re.fullmatch(r'[0-9a-f]{40}',x['commit_sha_observed']) or x['commit_sha_observed']==PB.MARK) for x in d['repositories'])), 'build_dashboard: invariant at source line 16')
+    _require((sum(x['n11_historical']['files'] for x in d['repositories'])==26836), 'build_dashboard: invariant at source line 17')
+    _require((sum(x['n11_historical']['root_files'] for x in d['repositories'])==880), 'build_dashboard: invariant at source line 18')
+    _require((sum(x['n11_historical']['root_review_candidates'] for x in d['repositories'])==706), 'build_dashboard: invariant at source line 19')
+    _require((all(x['site']['proof_status']=='UNKNOWN' and x['release']['readiness_level']=='UNASSESSED' for x in d['repositories'])), 'build_dashboard: invariant at source line 20')
     inline=json.dumps(d,ensure_ascii=True,separators=(',',':'),sort_keys=True).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
     template=TEMPLATE.read_text('utf-8')
     if template.count('/*__JADE_DATA__*/')!=1:raise ValueError('invalid template sentinel')

@@ -2,8 +2,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 // Mock NextAuth.js handler for demo purposes
-export async function GET(request: NextRequest, { params }: { params: { nextauth: string[] } }) {
-  const [...nextauth] = params.nextauth || [];
+export async function GET(request: NextRequest, { params }: { params: Promise<{ nextauth: string[] }> }) {
+  const { nextauth = [] } = await params;
   
   if (nextauth.includes('session')) {
     return NextResponse.json({
@@ -29,18 +29,18 @@ export async function GET(request: NextRequest, { params }: { params: { nextauth
   }
   
   if (nextauth.includes('signin')) {
-    return NextResponse.redirect('/');
+    return NextResponse.redirect(new URL('/', request.url));
   }
   
   if (nextauth.includes('signout')) {
-    return NextResponse.redirect('/');
+    return NextResponse.redirect(new URL('/', request.url));
   }
   
   return NextResponse.json({ message: 'Auth endpoint' });
 }
 
-export async function POST(request: NextRequest, { params }: { params: { nextauth: string[] } }) {
-  const [...nextauth] = params.nextauth || [];
+export async function POST(request: NextRequest, { params }: { params: Promise<{ nextauth: string[] }> }) {
+  const { nextauth = [] } = await params;
   
   if (nextauth.includes('signin')) {
     const body = await request.json().catch(() => ({}));
