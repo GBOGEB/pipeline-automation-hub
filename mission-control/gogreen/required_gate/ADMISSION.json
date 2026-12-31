@@ -6,13 +6,13 @@
   "proposed_by": "AGENT"
  },
  "counts": {
-  "ENFORCED": 102,
+  "ENFORCED": 103,
   "EXCLUDED": 10,
-  "OBSERVED": 111
+  "OBSERVED": 110
  },
  "coverage": {
   "dispositioned": 223,
-  "enforced_of_pr_scoped": 102,
+  "enforced_of_pr_scoped": 103,
   "pull_request_scoped": 214,
   "with_any_evidence": 181,
   "with_evidence": {
@@ -56,7 +56,7 @@
    ]
   },
   {
-   "disposition": "OBSERVED",
+   "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
@@ -85,9 +85,8 @@
    "name": "App build",
    "node20_uses": [],
    "path": ".github/workflows/app-build.yml",
-   "proposed_disposition": "ENFORCED",
    "reasons": [
-    "OWNER_PROMOTION_PENDING"
+    "EVIDENCE_HEALTHY"
    ],
    "trigger": {
     "branches": null,
@@ -7705,10 +7704,9 @@
   },
   "previous_ledger_sha256": "63157345d552d8ad496d25b98d3efb7f8a11a0188900c04c086d5679df83d934"
  },
- "ledger_sha256": "adc03dde0eb6b5437702300404eaef4ec774c47ca70eb5ba5c61562eb55044ce",
+ "ledger_sha256": "fec8f58dbabd7f0921b54d1b5668ee6e4b91e05620d9f89f85e318464044a1db",
  "owner_review_hold": {
   "held_paths": [
-   ".github/workflows/app-build.yml",
    ".github/workflows/code-maroon-runner.yml",
    ".github/workflows/gm-iv-recon4-promotion.yml"
   ],
