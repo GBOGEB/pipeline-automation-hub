@@ -1,2 +1,2 @@
-coverage==7.17.3
-playwright==1.65.1
+coverage==7.17.5
+playwright==1.65.2

@@ -106,6 +106,145 @@ class H09(unittest.TestCase):
                                                                review("bob", "APPROVED")])[0], "PASS")
 
 
+CQ = ".github/workflows/codeql.yml"
+SEC = "jade-security/r1"
+ACCEPT = "JADE-H07 accepted\nScan: 11\n"
+
+
+def scan_run(rid=11, conclusion="success"):
+    return {"id": rid, "conclusion": conclusion}
+
+
+def analysis(sha=HEAD, error="", rules=50, key=CQ + ":analyze", tool="CodeQL", category="python"):
+    return {"commit_sha": sha, "error": error, "rules_count": rules, "analysis_key": key,
+            "tool": {"name": tool}, "category": category}
+
+
+def alert(level=None, severity="warning", sha=HEAD, ref="refs/heads/main"):
+    return {"rule": {"security_severity_level": level, "severity": severity},
+            "most_recent_instance": {"commit_sha": sha, "ref": ref}}
+
+
+def refuse(text):
+    return subprocess.CalledProcessError(1, ["gh"], stderr=text)
+
+
+class H07(unittest.TestCase):
+    def run_gate(self, history=None, tags=(SEC,), obj=None, analyses=None, alerts=(),
+                 branch_heads=(HEAD, HEAD)):
+        obj = obj or tobj(message=ACCEPT)
+        inner = fake(tag_objs={SEC: obj})
+        analyses = [analysis()] if analyses is None else analyses
+
+        heads = iter(branch_heads)
+
+        def lookup(path):
+            if path == f"repos/{R}/branches/main":
+                return {"commit": {"sha": next(heads)}}
+            for part, data in (("/code-scanning/analyses", analyses), ("/code-scanning/alerts", alerts)):
+                if part in path:
+                    self.assertIn("ref=refs/heads/main", path)
+                    if isinstance(data, Exception):
+                        raise data
+                    page = int(path.rsplit("page=", 1)[1])
+                    return list(data[(page - 1) * 100:page * 100])
+            return inner(path)
+        return ge.evaluate_h07(R, "main", HEAD, [tag(t) for t in tags],
+                               {CQ: [scan_run()]} if history is None else history, lookup)
+
+    def refused(self, expect, **kw):
+        status, url, why = self.run_gate(**kw)
+        self.assertEqual((status, url), ("UNKNOWN", None), why)
+        self.assertIn(expect, why)
+
+    def test_clean_scan_with_owner_signed_acceptance_passes(self):
+        status, url, _ = self.run_gate(alerts=[alert("medium"), alert("low", "note")])
+        self.assertEqual(status, "PASS")
+        self.assertIn(SEC, url)
+
+    def test_scan_alone_never_passes(self):
+        self.refused("acceptance is missing", tags=())
+
+    def test_acceptance_without_a_green_scan_never_passes(self):
+        self.refused("no CodeQL workflow", history={})
+        self.refused("no CodeQL workflow", history={".github/workflows/tests.yml": [scan_run()]})
+        self.refused("no CodeQL workflow", history={CQ: [scan_run(conclusion="failure")]})
+        # a later run that failed or is still running supersedes the accepted one
+        for later in ("failure", "not_completed", "cancelled"):
+            self.refused("no CodeQL workflow", history={CQ: [scan_run(), scan_run(12, later)]})
+
+    def test_a_later_successful_scan_keeps_the_acceptance(self):
+        self.assertEqual(self.run_gate(history={CQ: [scan_run(), scan_run(12)]})[0], "PASS")
+
+    def test_forgeable_or_misplaced_acceptance_stays_unknown(self):
+        for obj, expect in ((tobj(message=ACCEPT, verified=False), "not verified"),
+                            (tobj(message=ACCEPT, sha=OTHER), "does not point"),
+                            (tobj(message=ACCEPT, email=MALLORY), "not an owner"),
+                            (tobj(message=ACCEPT, name="jade-security/other"), "signed as"),
+                            (tobj(message="Scan: 11"), "acceptance is missing")):
+            self.refused(expect, obj=obj)
+
+    def test_lightweight_or_other_commit_tag_stays_unknown(self):
+        inner = fake(tag_objs={SEC: None})
+        status, _, why = ge.evaluate_h07(R, "main", HEAD, [tag(SEC)], {CQ: [scan_run()]}, inner)
+        self.assertEqual(status, "UNKNOWN")
+        self.assertIn("lightweight", why)
+        status, _, why = ge.evaluate_h07(R, "main", HEAD, [tag(SEC, OTHER)], {CQ: [scan_run()]}, inner)
+        self.assertEqual(status, "UNKNOWN")
+        self.assertIn("acceptance is missing", why)
+
+    def test_acceptance_must_name_a_successful_scan_of_this_sha(self):
+        for message in ("JADE-H07", "JADE-H07\nScan: 99", "JADE-H07\nI looked at Scan: 11 today"):
+            self.refused("no 'Scan: <run id>' line", obj=tobj(message=message))
+        self.refused("no 'Scan: <run id>' line", history={CQ: [scan_run(conclusion="failure"), scan_run(12)]})
+
+    def test_green_run_without_a_real_analysis_stays_unknown(self):
+        self.refused("no CodeQL analysis", analyses=[])
+        self.refused("no CodeQL analysis", analyses=[analysis(sha=OTHER)])
+        self.refused("no CodeQL analysis", analyses=[analysis(tool="Other")])
+        self.refused("no CodeQL analysis", analyses=[analysis(key=".github/workflows/upload.yml:x")])
+        self.refused("reports an error", analyses=[analysis(), analysis(error="extraction failed", category="js")])
+        self.refused("executed no rules", analyses=[analysis(rules=0)])
+
+    def test_later_analysis_pages_are_not_ignored(self):
+        first_page = [analysis(category="python")] * 100
+        self.refused("reports an error",
+                     analyses=first_page + [analysis(category="js", error="failed")])
+        self.assertEqual(self.run_gate(analyses=first_page + [analysis(category="js")])[0], "PASS")
+        self.assertEqual(self.run_gate(analyses=[analysis(sha=OTHER)] * 100 + [analysis()])[0], "PASS")
+
+    def test_partial_pagination_does_not_pass(self):
+        self.refused("pagination incomplete", analyses=[analysis()] * 1000)
+        self.refused("pagination incomplete", alerts=[alert("low")] * 1000)
+
+    def test_branch_movement_refuses_even_an_empty_alert_list(self):
+        self.refused("before code scanning read", branch_heads=(OTHER, OTHER))
+        self.refused("after code scanning read", branch_heads=(HEAD, OTHER))
+
+    def test_alert_instance_must_match_the_sampled_commit_and_ref(self):
+        self.refused("not bound to the sampled SHA", alerts=[alert("low", sha=OTHER)])
+        self.refused("not bound to the sampled SHA", alerts=[alert("low", ref="refs/heads/other")])
+        self.refused("not bound to the sampled SHA",
+                     alerts=[{"rule": {"security_severity_level": "low"}}])
+
+    def test_blocking_alerts_stay_unknown(self):
+        for bad in (alert("critical"), alert("high"), alert(None, "error")):
+            self.refused("1 open critical, high or error-level", alerts=[alert("low"), bad])
+
+    def test_withheld_results_are_unknown_but_observation_failures_stop_the_pulse(self):
+        for text in ("gh: Not Found (HTTP 404)", "gh: Code scanning is not enabled (HTTP 403)"):
+            self.refused("unreadable", analyses=refuse(text))
+            self.refused("unreadable", alerts=refuse(text))
+        for text in ("gh: Bad credentials (HTTP 401)", "gh: API rate limit exceeded (HTTP 403)", "HTTP 502"):
+            with self.assertRaises(subprocess.CalledProcessError):
+                self.run_gate(analyses=refuse(text))
+
+    def test_security_tag_is_not_a_release_tag(self):
+        status, _, why = ge.evaluate_h12(R, HEAD, [tag(SEC)], fake(tag_objs={SEC: tobj(message=ACCEPT)}))
+        self.assertEqual(status, "UNKNOWN")
+        self.assertIn("no tag on this SHA", why)
+
+
 class H03(unittest.TestCase):
     def test_signed_scope_tag_with_token_passes(self):
         st, url, _ = ge.evaluate_h03(R, HEAD, [tag("jade-scope/r1")], fake(tag_objs={"jade-scope/r1": tobj(message="JADE-H03 in scope")}))
