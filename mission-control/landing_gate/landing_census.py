@@ -7,7 +7,8 @@ that SHA. Verdicts per repository:
   structure   PASS | STRUCTURE_FAIL | NOT_ADOPTED | NO_README | OUT_OF_SCOPE (fork/archived) | UNKNOWN
   freshness   FRESH | STALE | FUTURE_INVALID | UNKNOWN   (owner: federation-atlas/source_freshness.py)
   drift       commits on the default branch since the snapshot SHA (compare API), or UNKNOWN
-  refresh_due true when the snapshot is not FRESH or drift exceeds --drift-limit commits
+  refresh_due true if either known clock requires refresh, false only if both are known safe,
+              null if the remaining unknown clock prevents a decision
 
 The roster is the canonical TOP21 (mission-control/jade_temple/data/TOP21_PORTFOLIO.json)
 plus the landing adopters in LANDING_COHORT.json. Output passes through the private
@@ -87,7 +88,7 @@ class Client:
 
 def one(repo: str, gh: Client, observed_on, ttl_days: int, drift_limit: int = 100) -> dict:
     row = {"repo": repo, "structure": "UNKNOWN", "freshness": "UNKNOWN", "drift_commits": None,
-           "drift": "UNKNOWN", "refresh_due": None, "errors": [], "error_count": None}
+           "drift": "UNKNOWN", "refresh_due": None, "adopted": None, "errors": [], "error_count": None}
     st, meta = gh.json(f"/repos/{repo}")
     if meta is None:
         row["note"] = f"repo metadata unreadable (HTTP {st})"
@@ -124,6 +125,7 @@ def one(repo: str, gh: Client, observed_on, ttl_days: int, drift_limit: int = 10
     result = LC.check(text, exists, branch)
     row["links_checked"] = links_checked
     row["snapshot"] = result["snapshot"]
+    row["adopted"] = result["adopted"]
     if not result["adopted"]:
         row["structure"] = "NOT_ADOPTED"
         return row
@@ -139,26 +141,39 @@ def one(repo: str, gh: Client, observed_on, ttl_days: int, drift_limit: int = 10
         st, cmp_ = gh.json(f"/repos/{repo}/compare/{snap_sha}...{sha}")
         if cmp_ is None:
             row["drift"] = "SNAPSHOT_UNREACHABLE" if st == 404 else "UNKNOWN"
-        else:
-            row["drift_commits"] = cmp_.get("ahead_by")
-            row["drift"] = {"identical": "CURRENT", "ahead": "BEHIND_HEAD"}.get(cmp_.get("status"), "DIVERGED")
-    due = [row["freshness"] != "FRESH",
-           row["drift"] in ("SNAPSHOT_UNREACHABLE", "DIVERGED"),
-           (row["drift_commits"] or 0) > drift_limit]
-    row["refresh_due"] = any(due) if row["freshness"] != "UNKNOWN" else None
+        elif isinstance(cmp_, dict):
+            status, ahead = cmp_.get("status"), cmp_.get("ahead_by")
+            if status in ("behind", "diverged"):
+                row["drift"] = "DIVERGED"
+                if type(ahead) is int and ahead >= 0:
+                    row["drift_commits"] = ahead
+            elif (status in ("identical", "ahead") and type(ahead) is int
+                  and ((status == "identical" and ahead == 0) or (status == "ahead" and ahead > 0))):
+                row["drift_commits"] = ahead
+                row["drift"] = "CURRENT" if status == "identical" else "BEHIND_HEAD"
+    # Kleene OR: proven refresh wins; false requires both clocks known and safe.
+    age_due = None if row["freshness"] == "UNKNOWN" else row["freshness"] != "FRESH"
+    drift_due = (True if row["drift"] in ("SNAPSHOT_UNREACHABLE", "DIVERGED")
+                 else row["drift_commits"] > drift_limit if row["drift_commits"] is not None
+                 else None)
+    if age_due is True or drift_due is True:
+        row["refresh_due"] = True
+    elif age_due is False and drift_due is False:
+        row["refresh_due"] = False
     return row
 
 
 def summarise(rows) -> dict:
     count = lambda key, val: sum(1 for r in rows if r.get(key) == val)  # noqa: E731
-    adopted = [r for r in rows if r["structure"] in ("PASS", "STRUCTURE_FAIL")]
+    adopted = [r for r in rows if r.get("adopted") is True]
     return {
         "repos": len(rows),
         "structure": {k: count("structure", k) for k in
                       ("PASS", "STRUCTURE_FAIL", "NOT_ADOPTED", "NO_README", "OUT_OF_SCOPE", "UNKNOWN")},
         "freshness_of_adopted": {k: sum(1 for r in adopted if r["freshness"] == k)
                                  for k in ("FRESH", "STALE", "FUTURE_INVALID", "UNKNOWN")},
-        "refresh_due": sum(1 for r in adopted if r.get("refresh_due")),
+        "refresh_due": sum(1 for r in adopted if r.get("refresh_due") is True),
+        "refresh_due_unknown": sum(1 for r in adopted if r.get("refresh_due") is None),
         "max_drift_commits": max((r["drift_commits"] for r in adopted if r.get("drift_commits") is not None),
                                  default=None),
     }
@@ -178,7 +193,7 @@ def reading(doc) -> str:
                      f"{r['error_count'] if r['error_count'] is not None else '—'} | {snap.get('read_on') or '—'} | "
                      f"{r['freshness']} | {drift} | {'yes' if r.get('refresh_due') else ('no' if r.get('refresh_due') is False else '—')} |")
     lines += ["", f"Structure: {json.dumps(s['structure'])}. Freshness of adopted pages: "
-                  f"{json.dumps(s['freshness_of_adopted'])}. Refresh due: {s['refresh_due']}. Largest drift: {s['max_drift_commits']} commits "
+                  f"{json.dumps(s['freshness_of_adopted'])}. Refresh due: {s['refresh_due']}; unknown: {s['refresh_due_unknown']}. Largest drift: {s['max_drift_commits']} commits "
                   f"(limit {doc['drift_limit']})."]
     if doc.get("registry_gaps"):
         lines += ["", f"Private by the API but absent from `gogreen/token_census/REGISTRY.json` (masked here anyway; "

@@ -97,6 +97,24 @@ class CheckTests(unittest.TestCase):
         r = LC.check(GOOD.replace("main@abc1234`, read", "main@{{SHA}}`, read"), exists(), "main")
         self.assertIn("SLOT", [e["rule"] for e in r["errors"]])
 
+    def test_card_rows_outside_section_cannot_fill_missing_slots(self):
+        for slot in ("Owns", "Status snapshot"):
+            row = next(line for line in GOOD.splitlines() if line.startswith(f"| **{slot}**"))
+            text = GOOD.replace(row + "\n", "") + "\n" + row + "\n"
+            result = LC.check(text, exists(), "main")
+            self.assertFalse(result["pass"])
+            self.assertTrue(any(e["rule"] == "SLOT" and slot in e["detail"] for e in result["errors"]))
+            if slot == "Status snapshot":
+                self.assertIsNone(result["snapshot"]["slot_sha"])
+
+    def test_duplicate_required_slot_inside_card_is_red(self):
+        row = "| **Owns** | `src/` |"
+        text = GOOD.replace(row, row + "\n" + row)
+        result = LC.check(text, exists(), "main")
+        self.assertIn("card slot 'Owns' appears more than once", [e["detail"] for e in result["errors"]])
+        self.assertFalse(result["pass"])
+        self.assertTrue(LC.check(GOOD + "\n" + row, exists(), "main")["pass"])
+
     def test_dates_with_and_without_read(self):
         for slot, day in [("read 15 November 2026", "2026-11-15"), ("13 November 2026", "2026-11-13"),
                           ("read 2026-11-02", "2026-11-02"), ("3 Nov 2026", "2026-11-03")]:
@@ -155,9 +173,15 @@ def fake_api(repos):
                 return 200, json.dumps({"encoding": "base64",
                                         "content": base64.b64encode(spec["readme"].encode()).decode()}).encode()
             if path.startswith(base + "/git/trees/"):
-                return 200, json.dumps({"truncated": False,
+                if spec.get("tree_http", 200) != 200:
+                    return spec["tree_http"], b""
+                return 200, json.dumps({"truncated": spec.get("truncated", False),
                                         "tree": [{"path": p, "type": "blob"} for p in spec["files"]]}).encode()
             if path.startswith(base + "/compare/"):
+                if spec.get("compare_http", 200) != 200:
+                    return spec["compare_http"], b""
+                if "compare_override" in spec:
+                    return 200, json.dumps(spec["compare_override"]).encode()
                 if spec.get("ahead") is None:
                     return 404, b""
                 return 200, json.dumps({"status": "ahead" if spec["ahead"] else "identical",
@@ -198,6 +222,48 @@ class CensusTests(unittest.TestCase):
         self.assertNotIn("abc1234", json.dumps(rows["GBOGEB/secret"]))
         self.assertIn("GBOGEB/secret", doc["registry_gaps"])
         self.assertEqual(rows["GBOGEB/secret"]["structure"], "PASS")
+
+    def test_unknown_drift_cannot_be_reported_not_due(self):
+        repos = self.repos()
+        name = "GBOGEB/good"
+        for kwargs in ({"compare_http": 503}, {"compare_http": 403},
+                       {"compare_override": {"status": "ahead"}},
+                       {"compare_override": {"status": "ahead", "ahead_by": -1}}):
+            repos[name].update(kwargs)
+            row = CEN.one(name, CEN.Client(fake_api(repos), None), "2026-11-23", 30)
+            self.assertIsNone(row["refresh_due"])
+            self.assertEqual(row["drift"], "UNKNOWN")
+            for key in kwargs:
+                del repos[name][key]
+        repos[name]["compare_http"] = 503
+        self.assertIs(CEN.one(name, CEN.Client(fake_api(repos), None), "2027-01-30", 30)["refresh_due"], True)
+        repos[name].pop("compare_http")
+        repos[name]["ahead"] = 250
+        self.assertIs(CEN.one(name, CEN.Client(fake_api(repos), None), None, 30)["refresh_due"], True)
+
+    def test_unreadable_tree_still_counts_adopted_freshness_and_drift(self):
+        repos = self.repos()
+        name = "GBOGEB/drifted"
+        for kwargs in ({"truncated": True}, {"tree_http": 503}):
+            repos[name].update(kwargs)
+            doc = CEN.run([name], "2026-11-23", 30, get=fake_api(repos))
+            row = doc["rows"][0]
+            self.assertEqual(row["structure"], "UNKNOWN")
+            self.assertTrue(row["adopted"])
+            self.assertEqual(doc["summary"]["freshness_of_adopted"]["FRESH"], 1)
+            self.assertEqual(doc["summary"]["refresh_due"], 1)
+            self.assertEqual(doc["summary"]["max_drift_commits"], 250)
+            for key in kwargs:
+                del repos[name][key]
+
+    def test_unknown_refresh_is_explicit_in_summary(self):
+        repos = self.repos()
+        name = "GBOGEB/good"
+        repos[name]["compare_http"] = 503
+        doc = CEN.run([name], "2026-11-23", 30, get=fake_api(repos))
+        self.assertEqual(doc["summary"]["refresh_due"], 0)
+        self.assertEqual(doc["summary"]["refresh_due_unknown"], 1)
+        self.assertIn("unknown: 1", CEN.reading(doc))
 
     def test_reading_and_roster(self):
         repos = self.repos()

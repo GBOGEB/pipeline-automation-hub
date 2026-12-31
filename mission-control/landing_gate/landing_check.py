@@ -106,13 +106,30 @@ def h2(text: str) -> list:
     return [line[3:].strip() for line in prose(text).splitlines() if line.startswith("## ")]
 
 
-def card(text: str) -> dict:
-    """Card slot -> value for rows shaped ``| **Slot** | value |``."""
-    rows = {}
+def _card_rows(text: str) -> list:
+    """Only slot rows inside the At a glance section (fenced code excluded)."""
+    rows, inside = [], False
     for line in prose(text).splitlines():
+        heading = _HEADING.match(line)
+        if heading and len(heading.group(1)) <= 2:
+            if inside:
+                break
+            if heading.group(1) == "##" and heading.group(2).startswith("At a glance"):
+                inside = True
+            continue
+        if not inside:
+            continue
         m = re.match(r"^\|\s*\*\*(.+?)\*\*\s*\|\s*(.*?)\s*\|\s*$", line)
-        if m and m.group(1) not in rows:
-            rows[m.group(1)] = m.group(2)
+        if m:
+            rows.append((m.group(1), m.group(2)))
+    return rows
+
+
+def card(text: str) -> dict:
+    """Card slot -> first value; check() refuses duplicate required slots."""
+    rows = {}
+    for slot, value in _card_rows(text):
+        rows.setdefault(slot, value)
     return rows
 
 
@@ -210,7 +227,10 @@ def check(text: str, exists: Callable[[str], bool], default_branch: Optional[str
         errors.append({"rule": "PART_ORDER", "detail": "parts out of order"})
 
     slots = card(text)
+    slot_names = [name for name, _ in _card_rows(text)]
     for slot in SLOTS:
+        if slot_names.count(slot) > 1:
+            errors.append({"rule": "SLOT", "detail": f"card slot '{slot}' appears more than once"})
         value = slots.get(slot, "")
         if not value or value in ("-", "—", "TBD", "TODO"):
             errors.append({"rule": "SLOT", "detail": f"card slot '{slot}' missing or empty"})

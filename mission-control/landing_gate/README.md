@@ -40,6 +40,6 @@ Exit codes of `landing_check.py`: `0` pass, `1` structure failure or no README, 
 - **Shape, not truth.** A PASS proves the page's structure and link integrity. It grants no engineering, release or merge credit (`authority_transfer: false`).
 - **Two clocks.** A snapshot is *refresh due* when it is older than the TTL (30 days) **or** more than `--drift-limit` commits (100) behind the default branch. Fast repositories drift long before they age.
 - **Default branch only.** Only `<default-branch>@<sha>` references count towards the single-snapshot rule; fenced code is ignored.
-- **Unknown is not pass.** No observation date means freshness `UNKNOWN`; an unreadable or truncated tree means links are not checked and structure is `UNKNOWN`.
+- **Unknown is not pass.** No observation date means freshness `UNKNOWN`; an unreadable or truncated tree means links are not checked and structure is `UNKNOWN`, but adopted pages remain in the freshness/drift census. Refresh due is `null` when an unknown clock prevents a decision, `true` if either known clock proves refresh due, and `false` only when both clocks are known safe. Required card slots must appear once inside `At a glance`.
 - **Private stays aggregate.** Every private repository's SHAs are masked, including repositories missing from `gogreen/token_census/REGISTRY.json`; those are listed as `registry_gaps` for the registry owner.
 - **Workflow token only.** The weekly census reads with `github.token`, so private repositories other than the Hub read `UNKNOWN` until the owner grants a read token.
