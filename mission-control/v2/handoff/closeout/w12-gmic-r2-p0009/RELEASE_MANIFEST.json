@@ -1,0 +1,26 @@
+{
+  "authority_transfer": false,
+  "canonical_source": "GBOGEB/pipeline-automation-hub@2c74687ef07211acf9b626a3897bfbfb2b0e47ea",
+  "date": "2026-11-12",
+  "excluded_nonmembers": [
+    "dashboard.html: Drive-side HTML companion, not committed here, not a release member and not verified by this manifest"
+  ],
+  "files_sha256": {
+    "DAG.json": "a66d98aad94131f76dbb5ed4c8642780b5c60a1261d389a222b64bb8b830c705",
+    "DAG.mmd": "1d720c0e3df3c9eabce544bac7830266799c953f0a7fd13ef8b242175719afe5",
+    "DROPIN.md": "05009613436fc3a4cf56ce3cf9b8acbbd96f54ff071b035d5e6fa2b862f7cfb5",
+    "P0009_DEPENDENCIES.mmd": "0a5954f65b985e6bd746b2177215b8ab058e3990aa27d7730b28ba074c6065a4",
+    "POSTMERGE_AUDIT.json": "57b6efc1d6e29ffe9a108bd73f9b41cf3f361a5f0f2ccf344356436078541e78",
+    "POSTMERGE_WITNESS.json": "d4ebb57bfc4d1a6e09020eddd78115faff37cc00aac244fc9e9095d553aafd4c",
+    "README.md": "b98a9741bd1b30d2ea994a6c421130d916d13e445837fb205923648969003801",
+    "build_p0009.py": "c1a64ac59e3e3f98ad3276c829e50b0481d8f26ac60722026b5d21340e8d5f1d",
+    "postmerge_reconcile.py": "6b727cf86ac7921cd5e15e0e9b1bd0f84eb08f8df7725eb17de006780f3fd2f7",
+    "test_p0009.py": "96d811a0d075f0c87685d19b7e85c1f3c9a53f34e18144a7a1d5260491299813",
+    "test_p0009_convergence.py": "4d5b1fbd4061e80fe2def3f43aa12ddf5de168f3aac2d40c7d21d042d32000e9",
+    "test_postmerge_reconcile.py": "f7c0bd55a53ba79342b50e8d3aed334e9fafb45116509f5d98089bd15a71659d"
+  },
+  "formal_credit_delta": 0,
+  "qa_first_red_fix": "P4_EXPLICIT_NEWLINE_ON_WRITE_TEXT",
+  "schema": "gmic.p0009.release-manifest.v1",
+  "scope": "REPO_COMMITTED_MEMBERS_ONLY"
+}
