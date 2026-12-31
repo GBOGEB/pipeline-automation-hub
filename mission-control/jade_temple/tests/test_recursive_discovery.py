@@ -3,6 +3,7 @@
 Run from repository root:
     python -m unittest discover -s mission-control/jade_temple -t mission-control
 """
+import importlib.util
 import json
 from pathlib import Path
 import subprocess
@@ -11,6 +12,8 @@ import unittest
 
 
 class RecursiveDiscoveryTests(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec("yaml"),
+                         "the devops suites import PyYAML; the offline sprint venv has none")
     def test_recursive_discovery_reaches_each_suite_without_duplicate_ids(self):
         repo = Path(__file__).resolve().parents[3]
         script = """

@@ -1,0 +1,79 @@
+# Reusable landing-page gate for GBOGEB root READMEs (skeleton R2, piloted in GEMINI #54).
+# Adopt in a repository with one small workflow:
+#
+#   on: { pull_request: { paths: [README.md] }, workflow_dispatch: {} }
+#   jobs:
+#     landing:
+#       uses: GBOGEB/pipeline-automation-hub/.github/workflows/landing-gate.yml@master
+#
+# Structure failures are red. Snapshot freshness is a warning unless strict_freshness is true.
+# A green gate proves page shape and link integrity only, never engineering truth or admission.
+name: Landing gate (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      hub_ref:
+        description: Hub ref that supplies the checker
+        type: string
+        default: master
+      ttl_days:
+        description: Days before a snapshot is STALE
+        type: number
+        default: 30
+      strict_freshness:
+        description: Fail when the snapshot is not FRESH
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  landing:
+    name: Landing page structure and freshness
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out the calling repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out the Hub checker
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: GBOGEB/pipeline-automation-hub
+          ref: ${{ inputs.hub_ref }}
+          path: .landing-gate-hub
+          persist-credentials: false
+          sparse-checkout: |
+            mission-control/landing_gate
+            mission-control/federation-atlas/source_freshness.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Run the landing gate
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          TTL_DAYS: ${{ inputs.ttl_days }}
+          STRICT: ${{ inputs.strict_freshness }}
+        run: |
+          set -o pipefail
+          flags=(--default-branch "$DEFAULT_BRANCH" --observed-on "$(date -u +%F)" --ttl-days "$TTL_DAYS")
+          [ "$STRICT" = "true" ] && flags+=(--strict-freshness)
+          C=.landing-gate-hub/mission-control/landing_gate/landing_check.py
+          python "$C" . "${flags[@]}" --json > landing.json && rc=0 || rc=$?
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          r = json.load(open("landing.json"))
+          s, f = r["snapshot"], r["freshness"]
+          print(f"### Landing gate: {'PASS' if r['pass'] else 'FAIL'}")
+          print(f"Snapshot `{s['branch']}@{(s['slot_sha'] or '?')[:7]}` dated {s['read_on'] or 'UNKNOWN'}; freshness **{f['state']}**.")
+          for e in r["errors"]:
+              print(f"- {e['rule']}: {e['detail']}")
+          print("\nShape and link integrity only; not engineering truth or merge admission.")
+          PY
+          state=$(python -c "import json;print(json.load(open('landing.json'))['freshness']['state'])")
+          [ "$state" != "FRESH" ] && echo "::warning title=Landing snapshot::README snapshot freshness is $state; refresh the Status snapshot."
+          exit $rc
