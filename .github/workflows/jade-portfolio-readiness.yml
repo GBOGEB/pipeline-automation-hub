@@ -34,10 +34,12 @@ jobs:
     timeout-minutes: 15
     env:
       PORTFOLIO_EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
-      # Frozen 18 Nov candidate-owner-input anchor; do not substitute dynamic HEAD.
+      # Explicit candidate-owner code reanchor for #1243/#1328, not dynamic HEAD.
+      # Preserve the 18 Nov input baseline and verify the two-code-file-only delta.
       # Historical 09 Nov plan tasks remain pinned to 897298dc... and are HOLD
       # in the current projection until separately source-requalified.
-      PORTFOLIO_PLANNING_SHA: 6bd23f96821d44c9ab81ec759340d8aa660f3de8
+      PORTFOLIO_PREVIOUS_PLANNING_SHA: 6bd23f96821d44c9ab81ec759340d8aa660f3de8
+      PORTFOLIO_PLANNING_SHA: 986d7f70cc24ac4904b2071483050ae42a944713
       HUB_MAIN_REPEAT_SHA: aec47c4c0d0ba026e67b266a2db1ea04f1999359
     steps:
       - name: Checkout the exact candidate source
@@ -50,6 +52,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$PORTFOLIO_EXPECTED_SHA"
+          git merge-base --is-ancestor "$PORTFOLIO_PLANNING_SHA" "$PORTFOLIO_EXPECTED_SHA"
           echo "PORTFOLIO_QA_OUT=$RUNNER_TEMP/jade-portfolio-readiness" >> "$GITHUB_ENV"
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -69,6 +72,26 @@ jobs:
           print(f'PORTFOLIO_CONTRACT_TESTS={count}', flush=True)
           result = unittest.TextTestRunner(verbosity=2).run(suite)
           sys.exit(0 if result.wasSuccessful() else 1)
+          PY
+      - name: Verify bounded source-owner reanchor without historical data drift
+        run: |
+          # Squash merges left this commit outside every branch, so fetch it by its exact hash.
+          git fetch --no-tags --quiet origin "$PORTFOLIO_PREVIOUS_PLANNING_SHA"
+          python - <<'PY'
+          import os
+          import sys
+          sys.path.insert(0, "mission-control/jade_temple/portfolio_readiness")
+          import portfolio_readiness as portfolio
+          hashes = portfolio.source_hashes(portfolio.JADE)
+          previous = portfolio.baseline_binding(os.environ["PORTFOLIO_PREVIOUS_PLANNING_SHA"], hashes)
+          current = portfolio.baseline_binding(os.environ["PORTFOLIO_PLANNING_SHA"], hashes)
+          assert previous["status"] == "BASELINE_INPUT_DRIFT", previous["status"]
+          assert set(previous["mismatches"]) == {
+              "mission-control/jade_temple/tools/build_gate12_dov.py",
+              "mission-control/jade_temple/tools/rolling5.py",
+          }, previous["mismatches"]
+          assert current["canonical_inputs_match"] is True, current["mismatches"]
+          print("SOURCE_OWNER_REANCHOR: 2 code inputs changed; recorded inputs unchanged; HOLD")
           PY
       - name: Build source-bound offline review artifacts
         run: |

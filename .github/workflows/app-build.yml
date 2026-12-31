@@ -1,0 +1,68 @@
+name: App build
+
+# Installs, type-checks, builds and starts the Next.js app in /app, so a dependency bump that
+# breaks it turns red. Read-only: no deploy, no secrets, no database (the URL is a placeholder).
+on:
+  pull_request:
+    paths:
+      - 'app/**'
+      - 'mission-control/qps-triage-ultra/web/QPS_UI_TOKENS_v1.2.json'
+      - '.github/workflows/app-build.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'app/**'
+      - 'mission-control/qps-triage-ultra/web/QPS_UI_TOKENS_v1.2.json'
+      - '.github/workflows/app-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Next.js app installs, builds and starts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app
+    env:
+      DATABASE_URL: postgresql://placeholder:placeholder@127.0.0.1:5432/placeholder
+      NEXT_TELEMETRY_DISABLED: '1'
+      YARN_ENABLE_TELEMETRY: '0'
+      # Dependency install scripts stay off; the one that is needed runs as its own step.
+      YARN_ENABLE_SCRIPTS: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - name: Install exactly what yarn.lock says
+        run: |
+          corepack enable
+          yarn install --immutable
+      - name: Generate the Prisma client
+        run: yarn prisma generate
+      - name: Build (includes the type check)
+        run: yarn build
+      - name: Start and load the pages that need no database
+        run: |
+          set -euo pipefail
+          yarn start --port 3100 > "$RUNNER_TEMP/app.log" 2>&1 &
+          for _ in $(seq 1 30); do
+            curl -fsS -o /dev/null http://127.0.0.1:3100/ 2>/dev/null && break
+            sleep 1
+          done
+          for path in / /qps-ui-contract; do
+            curl -fsS -o /dev/null -w "$path %{http_code}\n" "http://127.0.0.1:3100$path" || { cat "$RUNNER_TEMP/app.log"; exit 1; }
+          done
+          if grep -n -i -E 'Incompatible React versions|⨯' "$RUNNER_TEMP/app.log"; then
+            echo "::error::the server logged a runtime error"; exit 1
+          fi

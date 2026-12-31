@@ -44,7 +44,10 @@ jobs:
       - name: Run pipeline via PowerShell wrapper
         shell: pwsh
         run: |
-          ./mission-control/pipeline_runtime/Run-MasterInputPipeline.ps1 -ReportDir "$env:RUNNER_TEMP/master-input-run"
+          # Presentations are not kept in this repository; run on generated samples.
+          python mission-control/pipeline_runtime/sample_inputs.py "$env:RUNNER_TEMP/sample-decks"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./mission-control/pipeline_runtime/Run-MasterInputPipeline.ps1 -InputDir "$env:RUNNER_TEMP/sample-decks" -ReportDir "$env:RUNNER_TEMP/master-input-run"
       - name: Summary
         if: always()
         run: |
