@@ -6,38 +6,35 @@
   "proposed_by": "AGENT"
  },
  "counts": {
-  "ENFORCED": 100,
+  "ENFORCED": 102,
   "EXCLUDED": 8,
-  "OBSERVED": 94
+  "OBSERVED": 107
  },
  "coverage": {
-  "dispositioned": 202,
-  "enforced_of_pr_scoped": 100,
-  "pull_request_scoped": 195,
-  "with_any_evidence": 176,
+  "dispositioned": 217,
+  "enforced_of_pr_scoped": 102,
+  "pull_request_scoped": 210,
+  "with_any_evidence": 175,
   "with_evidence": {
-   "master": 142,
-   "pr": 65
+   "master": 143,
+   "pr": 69
   },
-  "workflow_files": 202
+  "workflow_files": 217
  },
  "entries": [
   {
-   "demotion_candidate": [
-    "NONDETERMINISTIC_PR"
-   ],
    "disposition": "ENFORCED",
    "evidence": {
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 37,
-     "latest_age_days": 0.0,
-     "latest_pr": 1120,
-     "latest_sha": "0b75a1e59b996e52c0eb7ed91e57b84fcc8987fa",
+     "green_streak": 29,
+     "latest_age_days": 2.5,
+     "latest_pr": 1324,
+     "latest_sha": "bd1bdbf5c8da7ce283e8a851b4648f9f8f36f93c",
      "merged_red_prs": 0,
-     "nondeterministic": true,
-     "rerun_rescues": 1,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
      "same_head_disagreements": 0
     }
    },
@@ -46,7 +43,7 @@
    "node20_uses": [],
    "path": ".github/workflows/actions-pin-ratchet.yml",
    "reasons": [
-    "INCUMBENT_RATCHET"
+    "EVIDENCE_HEALTHY"
    ],
    "trigger": {
     "branches": null,
@@ -59,17 +56,56 @@
    ]
   },
   {
-   "disposition": "ENFORCED",
+   "disposition": "OBSERVED",
    "evidence": {
-    "master": {
+    "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 6,
-     "latest_age_days": 2.2,
-     "latest_sha": "75b7278f108dfda20c8ce1cbbb8459f2eb9ec790",
+     "green_streak": 1,
+     "latest_age_days": 47.9,
+     "latest_pr": 1193,
+     "latest_sha": "da6ee01b2c1f8c2a0b0b403da978443c42b0d5a7",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
+    }
+   },
+   "incumbent": false,
+   "name": "B42 CODEX-to-Hub Advisory Shadow (No Dispatch)",
+   "node20_uses": [],
+   "path": ".github/workflows/b42-codex-title-shadow.yml",
+   "reasons": [
+    "NOT_EXERCISED_RECENTLY",
+    "GREEN_STREAK_SHORT"
+   ],
+   "trigger": {
+    "branches": null,
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+   ]
+  },
+  {
+   "demotion_candidate": [
+    "NONDETERMINISTIC_MASTER"
+   ],
+   "disposition": "ENFORCED",
+   "evidence": {
+    "master": {
+     "class": "RED_TO_GREEN",
+     "current": "GREEN",
+     "green_streak": 2,
+     "latest_age_days": 1.7,
+     "latest_sha": "98c1cf171c69b415b86960fba38c028ce20b08b9",
+     "nondeterministic": true,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 1
     }
    },
    "incumbent": true,
@@ -77,7 +113,7 @@
    "node20_uses": [],
    "path": ".github/workflows/bd-workflow-frequency-telemetry.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -97,8 +133,20 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 23.4,
+     "latest_age_days": 78.8,
      "latest_sha": "d4f203afd369559ddbff7e833e74f2a6b7a43f70",
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    },
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 47.9,
+     "latest_pr": 1164,
+     "latest_sha": "68c0a4e9a9438b1d67af726e445562cdd3e10394",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -126,27 +174,13 @@
   },
   {
    "disposition": "OBSERVED",
-   "evidence": {
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 4,
-     "latest_age_days": 2.0,
-     "latest_pr": 1101,
-     "latest_sha": "f50e409754badd9c427fe75f841898eeb64306f3",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    }
-   },
+   "evidence": {},
    "incumbent": false,
    "name": "JADE CI Bundle Shadow (read-only)",
    "node20_uses": [],
    "path": ".github/workflows/ci-bundle-shadow.yml",
-   "proposed_disposition": "ENFORCED",
    "reasons": [
-    "OWNER_PROMOTION_PENDING"
+    "NO_TERMINAL_EVIDENCE"
    ],
    "trigger": {
     "branches": null,
@@ -167,9 +201,9 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 4.6,
-     "latest_pr": 1012,
-     "latest_sha": "3e558837f24e272e8d40fe82cc783b28379d09ec",
+     "latest_age_days": 43.1,
+     "latest_pr": 1274,
+     "latest_sha": "74e934985fbc076490399653962a3153e63f8a1d",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -181,6 +215,7 @@
    "node20_uses": [],
    "path": ".github/workflows/ci-bundle-title-shadow.yml",
    "reasons": [
+    "NOT_EXERCISED_RECENTLY",
     "GREEN_STREAK_SHORT"
    ],
    "trigger": {
@@ -198,9 +233,9 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 4,
-     "latest_age_days": 0.5,
-     "latest_pr": 1112,
-     "latest_sha": "4885daa9305ad4811845a6c92859f7b6d9252a4d",
+     "latest_age_days": 43.1,
+     "latest_pr": 1252,
+     "latest_sha": "9fa20babc473327b3fab33f31b48b3435e7389fe",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -232,23 +267,23 @@
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 41,
-     "latest_age_days": 0.5,
-     "latest_sha": "e596c5297cedaa46fcdb4e7b14a3fb49c2f09a48",
-     "nondeterministic": false,
+     "green_streak": 91,
+     "latest_age_days": 2.5,
+     "latest_sha": "98c1cf171c69b415b86960fba38c028ce20b08b9",
+     "nondeterministic": true,
      "rerun_rescues": 0,
-     "same_head_disagreements": 0
+     "same_head_disagreements": 1
     },
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 35,
-     "latest_age_days": 0.0,
-     "latest_pr": 1120,
-     "latest_sha": "0b75a1e59b996e52c0eb7ed91e57b84fcc8987fa",
+     "green_streak": 38,
+     "latest_age_days": 2.5,
+     "latest_pr": 1324,
+     "latest_sha": "bd1bdbf5c8da7ce283e8a851b4648f9f8f36f93c",
      "merged_red_prs": 0,
-     "nondeterministic": true,
-     "rerun_rescues": 1,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
      "same_head_disagreements": 0
     }
    },
@@ -257,7 +292,7 @@
    "node20_uses": [],
    "path": ".github/workflows/ci-spine-governed-qa.yml",
    "reasons": [
-    "NONDETERMINISTIC_PR"
+    "NONDETERMINISTIC_MASTER"
    ],
    "trigger": {
     "branches": [
@@ -279,10 +314,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 2,
-     "latest_age_days": 2.0,
-     "latest_pr": 1101,
-     "latest_sha": "f50e409754badd9c427fe75f841898eeb64306f3",
+     "green_streak": 5,
+     "latest_age_days": 2.5,
+     "latest_pr": 1331,
+     "latest_sha": "95bcb9e04085da67cb735b164d68d24ad20a66ad",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -295,7 +330,7 @@
    "path": ".github/workflows/code-maroon-runner.yml",
    "proposed_disposition": "ENFORCED",
    "reasons": [
-    "OWNER_PROMOTION_PENDING"
+    "OWNER_DISPOSITION_PENDING"
    ],
    "trigger": {
     "branches": null,
@@ -337,20 +372,8 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    },
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 2,
-     "latest_age_days": 2.8,
-     "latest_pr": 1073,
-     "latest_sha": "a1a71f96ecf7bea5e6cea76c84b281dfe9c8897b",
-     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -360,9 +383,9 @@
    "name": "CODE PURPLE CBQ CH-BD Readonly Pulse",
    "node20_uses": [],
    "path": ".github/workflows/code-purple-cbq-ch-bd-pulse.yml",
-   "proposed_disposition": "ENFORCED",
    "reasons": [
-    "OWNER_DISPOSITION_PENDING"
+    "NOT_EXERCISED_RECENTLY",
+    "GREEN_STREAK_SHORT"
    ],
    "trigger": {
     "branches": null,
@@ -411,8 +434,20 @@
      "class": "EVERRED",
      "current": "RED",
      "green_streak": 0,
-     "latest_age_days": 0.0,
-     "latest_sha": "e596c5297cedaa46fcdb4e7b14a3fb49c2f09a48",
+     "latest_age_days": 0.3,
+     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    },
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 47.6,
+     "latest_pr": 1219,
+     "latest_sha": "a7c3ea319c9b0185d014f39f47017e8c9e3bea6f",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -448,7 +483,7 @@
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 2,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -475,32 +510,28 @@
    ]
   },
   {
-   "demotion_candidate": [
-    "RED_NOW_PR",
-    "NONDETERMINISTIC_PR"
-   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "FLAKY",
      "current": "GREEN",
-     "green_streak": 93,
-     "latest_age_days": 0.5,
-     "latest_sha": "e596c5297cedaa46fcdb4e7b14a3fb49c2f09a48",
+     "green_streak": 19,
+     "latest_age_days": 1.5,
+     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
     },
     "pr": {
-     "class": "GREEN_TO_RED",
-     "current": "RED",
-     "green_streak": 0,
-     "latest_age_days": 0.5,
-     "latest_pr": 1115,
-     "latest_sha": "2b5833f49a5be438ba7926d63b6a0679ab165fcd",
-     "merged_red_prs": 2,
-     "nondeterministic": true,
-     "rerun_rescues": 1,
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 25,
+     "latest_age_days": 0.0,
+     "latest_pr": 1344,
+     "latest_sha": "e6c236a654ec7740b5a6500138fbc8f61c7b2383",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
      "same_head_disagreements": 0
     }
    },
@@ -509,7 +540,7 @@
    "node20_uses": [],
    "path": ".github/workflows/code-purple-method-atlas.yml",
    "reasons": [
-    "INCUMBENT_RATCHET"
+    "EVIDENCE_HEALTHY"
    ],
    "trigger": {
     "branches": null,
@@ -528,13 +559,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 8,
-     "latest_age_days": 4.8,
+     "latest_age_days": 60.3,
      "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -546,7 +580,7 @@
    "node20_uses": [],
    "path": ".github/workflows/code-purple-mycelium-history.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -567,7 +601,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -625,23 +659,23 @@
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 15,
-     "latest_age_days": 0.5,
-     "latest_sha": "e596c5297cedaa46fcdb4e7b14a3fb49c2f09a48",
-     "nondeterministic": false,
+     "green_streak": 66,
+     "latest_age_days": 0.0,
+     "latest_sha": "1339c3f0189ba29fb8c006d3b4f0484f7f446aea",
+     "nondeterministic": true,
      "rerun_rescues": 0,
-     "same_head_disagreements": 0
+     "same_head_disagreements": 1
     },
     "pr": {
-     "class": "FLAKY",
+     "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 17,
+     "green_streak": 63,
      "latest_age_days": 0.0,
-     "latest_pr": 1120,
-     "latest_sha": "0b75a1e59b996e52c0eb7ed91e57b84fcc8987fa",
-     "merged_red_prs": 2,
-     "nondeterministic": true,
-     "rerun_rescues": 1,
+     "latest_pr": 1344,
+     "latest_sha": "e6c236a654ec7740b5a6500138fbc8f61c7b2383",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
      "same_head_disagreements": 0
     }
    },
@@ -650,7 +684,7 @@
    "node20_uses": [],
    "path": ".github/workflows/coverage-waves.yml",
    "reasons": [
-    "NONDETERMINISTIC_PR"
+    "NONDETERMINISTIC_MASTER"
    ],
    "trigger": {
     "branches": [
@@ -667,14 +701,17 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "RED_TO_GREEN",
      "current": "GREEN",
-     "green_streak": 17,
-     "latest_age_days": 2.8,
-     "latest_sha": "cecbd1ffeadacb762e3e2430618df18b5dca642f",
+     "green_streak": 19,
+     "latest_age_days": 47.9,
+     "latest_sha": "2f334b335dafa400906d3fa007f7a93b6b5e516c",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -682,10 +719,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 2,
-     "latest_age_days": 2.8,
-     "latest_pr": 1073,
-     "latest_sha": "a1a71f96ecf7bea5e6cea76c84b281dfe9c8897b",
+     "green_streak": 1,
+     "latest_age_days": 47.9,
+     "latest_pr": 1190,
+     "latest_sha": "e9679fe1e21b8e7f7e476a9fb00df75097938e2a",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -697,7 +734,7 @@
    "node20_uses": [],
    "path": ".github/workflows/cp-close-github-qa.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -712,15 +749,19 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY",
+    "GREEN_STREAK_SHORT"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 2,
-     "latest_age_days": 2.8,
-     "latest_pr": 1073,
-     "latest_sha": "a1a71f96ecf7bea5e6cea76c84b281dfe9c8897b",
+     "green_streak": 1,
+     "latest_age_days": 47.9,
+     "latest_pr": 1190,
+     "latest_sha": "e9679fe1e21b8e7f7e476a9fb00df75097938e2a",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -732,7 +773,7 @@
    "node20_uses": [],
    "path": ".github/workflows/cp-fed-census-w4-qa.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -747,13 +788,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 7,
-     "latest_age_days": 4.8,
+     "latest_age_days": 60.3,
      "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -765,7 +809,7 @@
    "node20_uses": [],
    "path": ".github/workflows/cp-w10-federation-handover.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -780,13 +824,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 61,
-     "latest_age_days": 8.9,
+     "latest_age_days": 64.3,
      "latest_sha": "7063a02fcbfa23e49d7dbf8074b96172eb48baa1",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -798,7 +845,7 @@
    "node20_uses": [],
    "path": ".github/workflows/crew-capability-system.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": [
@@ -814,13 +861,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 43,
-     "latest_age_days": 8.9,
+     "latest_age_days": 64.3,
      "latest_sha": "7063a02fcbfa23e49d7dbf8074b96172eb48baa1",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -832,7 +882,7 @@
    "node20_uses": [],
    "path": ".github/workflows/crew-exposure-instrumentation.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -852,7 +902,7 @@
      "class": "GREEN_TO_RED",
      "current": "RED",
      "green_streak": 0,
-     "latest_age_days": 11.7,
+     "latest_age_days": 67.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -864,7 +914,8 @@
    "node20_uses": [],
    "path": ".github/workflows/crew-exposure-pca-control.yml",
    "reasons": [
-    "RED_NOW_MASTER"
+    "RED_NOW_MASTER",
+    "NOT_EXERCISED_RECENTLY"
    ],
    "trigger": {
     "branches": [
@@ -880,13 +931,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 43,
-     "latest_age_days": 8.9,
+     "latest_age_days": 64.3,
      "latest_sha": "7063a02fcbfa23e49d7dbf8074b96172eb48baa1",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -898,7 +952,7 @@
    "node20_uses": [],
    "path": ".github/workflows/crew-frontier-pca-bt.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": [
@@ -916,6 +970,7 @@
   },
   {
    "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY",
     "GREEN_STREAK_SHORT"
    ],
    "disposition": "ENFORCED",
@@ -924,7 +979,7 @@
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 1.6,
+     "latest_age_days": 57.0,
      "latest_sha": "908a34cf54cdd19c15730bf3931515e6a4642833",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -954,13 +1009,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 11,
-     "latest_age_days": 4.8,
+     "latest_age_days": 60.3,
      "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -972,7 +1030,7 @@
    "node20_uses": [],
    "path": ".github/workflows/crew-repeat-stable-acceptance.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": [
@@ -1041,7 +1099,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1076,9 +1134,9 @@
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 76,
-     "latest_age_days": 0.1,
-     "latest_sha": "e596c5297cedaa46fcdb4e7b14a3fb49c2f09a48",
+     "green_streak": 40,
+     "latest_age_days": 0.5,
+     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -1111,9 +1169,9 @@
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 75,
-     "latest_age_days": 0.1,
-     "latest_sha": "e596c5297cedaa46fcdb4e7b14a3fb49c2f09a48",
+     "green_streak": 40,
+     "latest_age_days": 0.5,
+     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -1144,14 +1202,14 @@
    "disposition": "OBSERVED",
    "evidence": {
     "master": {
-     "class": "FLAKY",
+     "class": "RED_TO_GREEN",
      "current": "GREEN",
-     "green_streak": 11,
-     "latest_age_days": 0.1,
-     "latest_sha": "e596c5297cedaa46fcdb4e7b14a3fb49c2f09a48",
+     "green_streak": 9,
+     "latest_age_days": 0.5,
+     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
      "nondeterministic": true,
      "rerun_rescues": 0,
-     "same_head_disagreements": 3
+     "same_head_disagreements": 2
     }
    },
    "incumbent": false,
@@ -1177,13 +1235,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 4,
-     "latest_age_days": 11.7,
+     "latest_age_days": 67.2,
      "latest_sha": "0d1c0571033d2ea8e7952d4ebc237ca70b219dce",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1195,7 +1256,7 @@
    "node20_uses": [],
    "path": ".github/workflows/crew-temporal-control-acceptance.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": [
@@ -1215,9 +1276,9 @@
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 76,
-     "latest_age_days": 0.1,
-     "latest_sha": "e596c5297cedaa46fcdb4e7b14a3fb49c2f09a48",
+     "green_streak": 40,
+     "latest_age_days": 0.5,
+     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -1246,30 +1307,30 @@
   },
   {
    "demotion_candidate": [
-    "NONDETERMINISTIC_PR"
+    "NONDETERMINISTIC_MASTER"
    ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
-     "class": "STABLE_GREEN",
+     "class": "RED_TO_GREEN",
      "current": "GREEN",
-     "green_streak": 108,
+     "green_streak": 26,
      "latest_age_days": 0.0,
-     "latest_sha": "4945eec0470a1d400fe19fbbf453618d74c23995",
-     "nondeterministic": false,
+     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "nondeterministic": true,
      "rerun_rescues": 0,
-     "same_head_disagreements": 0
+     "same_head_disagreements": 2
     },
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 37,
-     "latest_age_days": 0.0,
-     "latest_pr": 1120,
-     "latest_sha": "0b75a1e59b996e52c0eb7ed91e57b84fcc8987fa",
+     "green_streak": 28,
+     "latest_age_days": 2.5,
+     "latest_pr": 1324,
+     "latest_sha": "bd1bdbf5c8da7ce283e8a851b4648f9f8f36f93c",
      "merged_red_prs": 0,
-     "nondeterministic": true,
-     "rerun_rescues": 1,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
      "same_head_disagreements": 0
     }
    },
@@ -1299,7 +1360,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1327,13 +1388,47 @@
    ]
   },
   {
+   "disposition": "OBSERVED",
+   "evidence": {
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 5.3,
+     "latest_pr": 1314,
+     "latest_sha": "f296fa3dcd507a67c4f7d25ac758cebfa1e42479",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    }
+   },
+   "incumbent": false,
+   "name": "QA Engine Catalogue",
+   "node20_uses": [],
+   "path": ".github/workflows/engine-catalog.yml",
+   "reasons": [
+    "GREEN_STREAK_SHORT"
+   ],
+   "trigger": {
+    "branches": null,
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
+   ]
+  },
+  {
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 11,
-     "latest_age_days": 4.8,
+     "latest_age_days": 60.3,
      "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1343,9 +1438,9 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 4.0,
-     "latest_pr": 1002,
-     "latest_sha": "a5fef725df8ddd77186bc6f3b712484c6405f980",
+     "latest_age_days": 5.3,
+     "latest_pr": 1256,
+     "latest_sha": "4879eeb17304ad6b0009f088cefecaa718f8c82b",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1396,13 +1491,13 @@
    "evidence": {
     "master": {
      "class": "FLAKY",
-     "current": "RED",
-     "green_streak": 0,
+     "current": "GREEN",
+     "green_streak": 1,
      "latest_age_days": 0.0,
-     "latest_sha": "e596c5297cedaa46fcdb4e7b14a3fb49c2f09a48",
+     "latest_sha": "1339c3f0189ba29fb8c006d3b4f0484f7f446aea",
      "nondeterministic": true,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 3
+     "rerun_rescues": 4,
+     "same_head_disagreements": 13
     }
    },
    "incumbent": false,
@@ -1424,21 +1519,18 @@
    ]
   },
   {
-   "demotion_candidate": [
-    "NONDETERMINISTIC_PR"
-   ],
    "disposition": "ENFORCED",
    "evidence": {
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 98,
+     "green_streak": 99,
      "latest_age_days": 0.0,
-     "latest_pr": 1120,
-     "latest_sha": "0b75a1e59b996e52c0eb7ed91e57b84fcc8987fa",
+     "latest_pr": 1344,
+     "latest_sha": "e6c236a654ec7740b5a6500138fbc8f61c7b2383",
      "merged_red_prs": 0,
-     "nondeterministic": true,
-     "rerun_rescues": 2,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
      "same_head_disagreements": 0
     }
    },
@@ -1447,7 +1539,7 @@
    "node20_uses": [],
    "path": ".github/workflows/first-pass-closure-proof.yml",
    "reasons": [
-    "INCUMBENT_RATCHET"
+    "EVIDENCE_HEALTHY"
    ],
    "trigger": {
     "branches": [
@@ -1462,13 +1554,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 11,
-     "latest_age_days": 11.7,
+     "latest_age_days": 67.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1480,7 +1575,7 @@
    "node20_uses": [],
    "path": ".github/workflows/fleet-open-issue-convergence.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": [
@@ -1498,11 +1593,46 @@
   {
    "disposition": "OBSERVED",
    "evidence": {
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 36.4,
+     "latest_pr": 1187,
+     "latest_sha": "e3bc2b84ee02a8fb658eb44c338a45abd8aad50a",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    }
+   },
+   "incumbent": false,
+   "name": "FPC Root DAG Offline QA",
+   "node20_uses": [],
+   "path": ".github/workflows/fpc-root-dag-qa.yml",
+   "reasons": [
+    "NOT_EXERCISED_RECENTLY",
+    "GREEN_STREAK_SHORT"
+   ],
+   "trigger": {
+    "branches": null,
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
+   ]
+  },
+  {
+   "disposition": "OBSERVED",
+   "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1536,7 +1666,7 @@
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 11.8,
+     "latest_age_days": 67.3,
      "latest_sha": "38b2d824ccbe171a194aeb39e30309619e9630dc",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1548,6 +1678,7 @@
    "node20_uses": [],
    "path": ".github/workflows/g3p-ggmath-observed-projection.yml",
    "reasons": [
+    "NOT_EXERCISED_RECENTLY",
     "GREEN_STREAK_SHORT"
    ],
    "trigger": {
@@ -1563,26 +1694,17 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 5,
-     "latest_age_days": 0.5,
+     "latest_age_days": 56.0,
      "latest_sha": "7abe0f0db90c1dd5988c544ba8492a97aab807a8",
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    },
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 0.5,
-     "latest_pr": 1117,
-     "latest_sha": "832ae742154a712f58f6670f4712a7ab5aa581db",
-     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -1593,7 +1715,7 @@
    "node20_uses": [],
    "path": ".github/workflows/g3p-live-ledger-qa.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -1633,13 +1755,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 6,
-     "latest_age_days": 4.8,
+     "latest_age_days": 60.3,
      "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1651,7 +1776,7 @@
    "node20_uses": [],
    "path": ".github/workflows/gm-dab-flake8-propagation.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": [
@@ -1667,13 +1792,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 10,
-     "latest_age_days": 4.8,
+     "latest_age_days": 60.3,
      "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1685,7 +1813,7 @@
    "node20_uses": [],
    "path": ".github/workflows/gm-dmaic-evolution.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": [
@@ -1702,17 +1830,21 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "RED_NOW_MASTER",
+    "NONDETERMINISTIC_MASTER"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 17,
-     "latest_age_days": 0.1,
-     "latest_sha": "e596c5297cedaa46fcdb4e7b14a3fb49c2f09a48",
-     "nondeterministic": false,
+     "class": "GREEN_TO_RED",
+     "current": "RED",
+     "green_streak": 0,
+     "latest_age_days": 0.2,
+     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
+     "nondeterministic": true,
      "rerun_rescues": 0,
-     "same_head_disagreements": 0
+     "same_head_disagreements": 2
     }
    },
    "incumbent": true,
@@ -1720,7 +1852,7 @@
    "node20_uses": [],
    "path": ".github/workflows/gm-evidence-binding.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -1735,14 +1867,29 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NONDETERMINISTIC_MASTER"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 200,
+     "green_streak": 199,
      "latest_age_days": 0.0,
-     "latest_sha": "4945eec0470a1d400fe19fbbf453618d74c23995",
+     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "nondeterministic": true,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 1
+    },
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 47.9,
+     "latest_pr": 1179,
+     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -1753,7 +1900,7 @@
    "node20_uses": [],
    "path": ".github/workflows/gm-fleet-02b.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -1767,14 +1914,29 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NONDETERMINISTIC_MASTER"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 200,
+     "green_streak": 199,
      "latest_age_days": 0.0,
-     "latest_sha": "4945eec0470a1d400fe19fbbf453618d74c23995",
+     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "nondeterministic": true,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 1
+    },
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 47.9,
+     "latest_pr": 1179,
+     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -1785,7 +1947,7 @@
    "node20_uses": [],
    "path": ".github/workflows/gm-fleet-03-capacity-gate.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -1799,14 +1961,29 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NONDETERMINISTIC_MASTER"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 200,
+     "green_streak": 199,
      "latest_age_days": 0.0,
-     "latest_sha": "4945eec0470a1d400fe19fbbf453618d74c23995",
+     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "nondeterministic": true,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 1
+    },
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 47.9,
+     "latest_pr": 1179,
+     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -1817,7 +1994,7 @@
    "node20_uses": [],
    "path": ".github/workflows/gm-fleet-03-f01-pilot.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -1831,14 +2008,29 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NONDETERMINISTIC_MASTER"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
-     "class": "RED_TO_GREEN",
+     "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 110,
+     "green_streak": 199,
      "latest_age_days": 0.0,
-     "latest_sha": "4945eec0470a1d400fe19fbbf453618d74c23995",
+     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "nondeterministic": true,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 1
+    },
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 47.9,
+     "latest_pr": 1179,
+     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -1849,7 +2041,7 @@
    "node20_uses": [],
    "path": ".github/workflows/gm-fleet-03-f03-pilot.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -1863,14 +2055,29 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NONDETERMINISTIC_MASTER"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 200,
+     "green_streak": 199,
      "latest_age_days": 0.0,
-     "latest_sha": "4945eec0470a1d400fe19fbbf453618d74c23995",
+     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "nondeterministic": true,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 1
+    },
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 47.9,
+     "latest_pr": 1179,
+     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -1881,7 +2088,7 @@
    "node20_uses": [],
    "path": ".github/workflows/gm-fleet-03-ring1-recon.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -1895,14 +2102,29 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NONDETERMINISTIC_MASTER"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
+     "class": "RED_TO_GREEN",
+     "current": "GREEN",
+     "green_streak": 128,
+     "latest_age_days": 0.0,
+     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "nondeterministic": true,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 1
+    },
+    "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 200,
-     "latest_age_days": 0.0,
-     "latest_sha": "4945eec0470a1d400fe19fbbf453618d74c23995",
+     "green_streak": 1,
+     "latest_age_days": 47.9,
+     "latest_pr": 1179,
+     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -1913,7 +2135,7 @@
    "node20_uses": [],
    "path": ".github/workflows/gm-fleet-03-ring2-recon.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -1927,13 +2149,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 7,
-     "latest_age_days": 11.7,
+     "latest_age_days": 67.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1945,7 +2170,7 @@
    "node20_uses": [],
    "path": ".github/workflows/gm-fleet-04-ring2-scout-a.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -1959,13 +2184,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 5,
-     "latest_age_days": 11.7,
+     "latest_age_days": 67.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1977,7 +2205,7 @@
    "node20_uses": [],
    "path": ".github/workflows/gm-fleet-04-ring2-scout-b.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -1991,13 +2219,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 5,
-     "latest_age_days": 11.7,
+     "latest_age_days": 67.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2009,7 +2240,7 @@
    "node20_uses": [],
    "path": ".github/workflows/gm-fleet-3pstar-mip-v4.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -2029,7 +2260,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2065,7 +2296,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2101,7 +2332,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2137,7 +2368,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2170,7 +2401,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2205,8 +2436,8 @@
      "class": "EVERRED",
      "current": "RED",
      "green_streak": 0,
-     "latest_age_days": 2.3,
-     "latest_sha": "75b7278f108dfda20c8ce1cbbb8459f2eb9ec790",
+     "latest_age_days": 2.9,
+     "latest_sha": "7d883b29ae96585fa2a417e79439754fa2f59724",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -2237,7 +2468,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2270,7 +2501,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2300,21 +2531,23 @@
   {
    "disposition": "OBSERVED",
    "evidence": {
-    "master": {
+    "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
-     "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
+     "latest_age_days": 47.9,
+     "latest_pr": 1179,
+     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
     }
    },
    "incumbent": false,
-   "name": "GM-I-C Registration Control",
+   "name": "GM-I-C P0005 Pinned Browser Mermaid Render QA",
    "node20_uses": [],
-   "path": ".github/workflows/gm-i-c-registration.yml",
+   "path": ".github/workflows/gm-i-c-p0005-browser-render.yml",
    "reasons": [
     "NOT_EXERCISED_RECENTLY",
     "GREEN_STREAK_SHORT"
@@ -2332,14 +2565,118 @@
    ]
   },
   {
+   "disposition": "OBSERVED",
+   "evidence": {},
+   "incumbent": false,
+   "name": "GM-I-C R2 Disjoint Matrix Negative Canaries",
+   "node20_uses": [],
+   "path": ".github/workflows/gm-i-c-r2-disjoint-matrix.yml",
+   "reasons": [
+    "NO_TERMINAL_EVIDENCE"
+   ],
+   "trigger": {
+    "branches": null,
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
+   ]
+  },
+  {
+   "disposition": "OBSERVED",
+   "evidence": {
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 47.9,
+     "latest_pr": 1179,
+     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    }
+   },
+   "incumbent": false,
+   "name": "GM-I-C P0005 Source DAG Kahn QA",
+   "node20_uses": [],
+   "path": ".github/workflows/gm-i-c-r2-p0005-diagram-qa.yml",
+   "reasons": [
+    "NOT_EXERCISED_RECENTLY",
+    "GREEN_STREAK_SHORT"
+   ],
+   "trigger": {
+    "branches": null,
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
+   ]
+  },
+  {
+   "disposition": "OBSERVED",
+   "evidence": {
+    "master": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 3,
+     "latest_age_days": 47.9,
+     "latest_sha": "b62aecfda7958e786f72a659532619443045d16f",
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    }
+   },
+   "incumbent": false,
+   "name": "GM-I-C Registration Control",
+   "node20_uses": [],
+   "path": ".github/workflows/gm-i-c-registration.yml",
+   "reasons": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
+   "trigger": {
+    "branches": null,
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+   ]
+  },
+  {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "RED_TO_GREEN",
      "current": "GREEN",
-     "green_streak": 84,
-     "latest_age_days": 11.7,
-     "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
+     "green_streak": 87,
+     "latest_age_days": 47.9,
+     "latest_sha": "b62aecfda7958e786f72a659532619443045d16f",
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    },
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 47.9,
+     "latest_pr": 1179,
+     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -2350,7 +2687,7 @@
    "node20_uses": [],
    "path": ".github/workflows/gm-iv-active8-governor-readiness.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -2370,7 +2707,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2397,13 +2734,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "FLAKY",
      "current": "GREEN",
      "green_streak": 7,
-     "latest_age_days": 11.7,
+     "latest_age_days": 67.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2415,7 +2755,7 @@
    "node20_uses": [],
    "path": ".github/workflows/gm-iv-evidence-economics.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -2435,8 +2775,8 @@
      "class": "EVERRED",
      "current": "RED",
      "green_streak": 0,
-     "latest_age_days": 2.3,
-     "latest_sha": "75b7278f108dfda20c8ce1cbbb8459f2eb9ec790",
+     "latest_age_days": 2.9,
+     "latest_sha": "7d883b29ae96585fa2a417e79439754fa2f59724",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -2461,13 +2801,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 6,
-     "latest_age_days": 11.7,
+     "latest_age_days": 67.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2479,7 +2822,7 @@
    "node20_uses": [],
    "path": ".github/workflows/gm-iv-forward-gate-safety.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -2493,14 +2836,29 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "RED_TO_GREEN",
      "current": "GREEN",
-     "green_streak": 98,
-     "latest_age_days": 8.9,
-     "latest_sha": "7063a02fcbfa23e49d7dbf8074b96172eb48baa1",
+     "green_streak": 101,
+     "latest_age_days": 47.9,
+     "latest_sha": "b62aecfda7958e786f72a659532619443045d16f",
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    },
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 47.9,
+     "latest_pr": 1179,
+     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -2511,7 +2869,7 @@
    "node20_uses": [],
    "path": ".github/workflows/gm-iv-pilot2-final-recensus.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": [
@@ -2527,14 +2885,29 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "RED_TO_GREEN",
      "current": "GREEN",
-     "green_streak": 105,
-     "latest_age_days": 11.7,
-     "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
+     "green_streak": 108,
+     "latest_age_days": 47.9,
+     "latest_sha": "b62aecfda7958e786f72a659532619443045d16f",
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    },
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 47.9,
+     "latest_pr": 1179,
+     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -2545,7 +2918,7 @@
    "node20_uses": [],
    "path": ".github/workflows/gm-iv-pilot2-governor.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -2565,7 +2938,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2598,7 +2971,7 @@
      "class": "GREEN_TO_RED",
      "current": "RED",
      "green_streak": 0,
-     "latest_age_days": 11.7,
+     "latest_age_days": 67.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2610,7 +2983,8 @@
    "node20_uses": [],
    "path": ".github/workflows/gm-iv-recon4-governor.yml",
    "reasons": [
-    "RED_NOW_MASTER"
+    "RED_NOW_MASTER",
+    "NOT_EXERCISED_RECENTLY"
    ],
    "trigger": {
     "branches": null,
@@ -2630,7 +3004,7 @@
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 6,
-     "latest_age_days": 11.7,
+     "latest_age_days": 67.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2642,6 +3016,7 @@
    "node20_uses": [],
    "path": ".github/workflows/gm-iv-recon4-promotion.yml",
    "reasons": [
+    "NOT_EXERCISED_RECENTLY",
     "PINNED_EVIDENCE"
    ],
    "trigger": {
@@ -2656,17 +3031,20 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NONDETERMINISTIC_MASTER"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
-     "class": "RED_TO_GREEN",
+     "class": "FLAKY",
      "current": "GREEN",
-     "green_streak": 4,
-     "latest_age_days": 2.1,
-     "latest_sha": "75b7278f108dfda20c8ce1cbbb8459f2eb9ec790",
-     "nondeterministic": false,
+     "green_streak": 2,
+     "latest_age_days": 1.6,
+     "latest_sha": "98c1cf171c69b415b86960fba38c028ce20b08b9",
+     "nondeterministic": true,
      "rerun_rescues": 0,
-     "same_head_disagreements": 0
+     "same_head_disagreements": 1
     }
    },
    "incumbent": true,
@@ -2674,7 +3052,7 @@
    "node20_uses": [],
    "path": ".github/workflows/gm-iv-runtime-capacity-proof-v2.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": [
@@ -2690,13 +3068,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 7,
-     "latest_age_days": 4.8,
+     "latest_age_days": 60.3,
      "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2708,7 +3089,7 @@
    "node20_uses": [],
    "path": ".github/workflows/gm-top7-depth3.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": [
@@ -2731,8 +3112,8 @@
      "class": "FLAKY",
      "current": "RED",
      "green_streak": 0,
-     "latest_age_days": 2.1,
-     "latest_sha": "75b7278f108dfda20c8ce1cbbb8459f2eb9ec790",
+     "latest_age_days": 2.9,
+     "latest_sha": "7d883b29ae96585fa2a417e79439754fa2f59724",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -2759,14 +3140,29 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NONDETERMINISTIC_MASTER"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "RED_TO_GREEN",
      "current": "GREEN",
-     "green_streak": 7,
-     "latest_age_days": 0.1,
-     "latest_sha": "e596c5297cedaa46fcdb4e7b14a3fb49c2f09a48",
+     "green_streak": 14,
+     "latest_age_days": 6.6,
+     "latest_sha": "f6925b7e3c92a83c532abd216c82e06f44b9004f",
+     "nondeterministic": true,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 1
+    },
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 47.9,
+     "latest_pr": 1179,
+     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -2777,7 +3173,7 @@
    "node20_uses": [],
    "path": ".github/workflows/gm-v-governor-readiness.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": [
@@ -2796,22 +3192,22 @@
    "disposition": "OBSERVED",
    "evidence": {
     "master": {
-     "class": "GREEN_TO_RED",
+     "class": "FLAKY",
      "current": "RED",
      "green_streak": 0,
-     "latest_age_days": 0.1,
-     "latest_sha": "e596c5297cedaa46fcdb4e7b14a3fb49c2f09a48",
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
+     "latest_age_days": 0.3,
+     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
+     "nondeterministic": true,
+     "rerun_rescues": 1,
+     "same_head_disagreements": 3
     },
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 6,
-     "latest_age_days": 0.0,
-     "latest_pr": 1120,
-     "latest_sha": "0b75a1e59b996e52c0eb7ed91e57b84fcc8987fa",
+     "green_streak": 2,
+     "latest_age_days": 47.9,
+     "latest_pr": 1163,
+     "latest_sha": "f9e375c6c18665970ee061838b77fe99a0f4e216",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2848,7 +3244,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2878,13 +3274,13 @@
    "disposition": "ENFORCED",
    "evidence": {
     "pr": {
-     "class": "RED_TO_GREEN",
+     "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 12,
-     "latest_age_days": 0.0,
-     "latest_pr": 1120,
-     "latest_sha": "0b75a1e59b996e52c0eb7ed91e57b84fcc8987fa",
-     "merged_red_prs": 1,
+     "green_streak": 5,
+     "latest_age_days": 3.0,
+     "latest_pr": 1323,
+     "latest_sha": "a82d75167642d69510fd265a38b9ae4cee4c2613",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -2913,13 +3309,13 @@
    "disposition": "ENFORCED",
    "evidence": {
     "pr": {
-     "class": "RED_TO_GREEN",
+     "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 12,
-     "latest_age_days": 0.0,
-     "latest_pr": 1120,
-     "latest_sha": "0b75a1e59b996e52c0eb7ed91e57b84fcc8987fa",
-     "merged_red_prs": 1,
+     "green_streak": 5,
+     "latest_age_days": 3.0,
+     "latest_pr": 1323,
+     "latest_sha": "a82d75167642d69510fd265a38b9ae4cee4c2613",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -2955,7 +3351,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2992,7 +3388,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3029,7 +3425,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3056,13 +3452,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 8,
-     "latest_age_days": 4.8,
+     "latest_age_days": 60.3,
      "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3074,7 +3473,7 @@
    "node20_uses": [],
    "path": ".github/workflows/gogreen-g12-incubator.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -3092,13 +3491,13 @@
    "disposition": "ENFORCED",
    "evidence": {
     "pr": {
-     "class": "RED_TO_GREEN",
+     "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 12,
-     "latest_age_days": 0.0,
-     "latest_pr": 1120,
-     "latest_sha": "0b75a1e59b996e52c0eb7ed91e57b84fcc8987fa",
-     "merged_red_prs": 1,
+     "green_streak": 5,
+     "latest_age_days": 3.0,
+     "latest_pr": 1323,
+     "latest_sha": "a82d75167642d69510fd265a38b9ae4cee4c2613",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -3133,7 +3532,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3170,7 +3569,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3207,7 +3606,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3240,7 +3639,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3274,7 +3673,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3303,30 +3702,30 @@
   },
   {
    "demotion_candidate": [
-    "NONDETERMINISTIC_PR"
+    "NONDETERMINISTIC_MASTER"
    ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
-     "class": "FLAKY",
+     "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 55,
+     "green_streak": 126,
      "latest_age_days": 0.0,
-     "latest_sha": "4945eec0470a1d400fe19fbbf453618d74c23995",
-     "nondeterministic": false,
+     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "nondeterministic": true,
      "rerun_rescues": 0,
-     "same_head_disagreements": 0
+     "same_head_disagreements": 1
     },
     "pr": {
-     "class": "FLAKY",
+     "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 67,
+     "green_streak": 99,
      "latest_age_days": 0.0,
-     "latest_pr": 1120,
-     "latest_sha": "0b75a1e59b996e52c0eb7ed91e57b84fcc8987fa",
-     "merged_red_prs": 14,
-     "nondeterministic": true,
-     "rerun_rescues": 2,
+     "latest_pr": 1344,
+     "latest_sha": "e6c236a654ec7740b5a6500138fbc8f61c7b2383",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
      "same_head_disagreements": 0
     }
    },
@@ -3350,7 +3749,6 @@
   },
   {
    "demotion_candidate": [
-    "NOT_EXERCISED_RECENTLY",
     "GREEN_STREAK_SHORT"
    ],
    "disposition": "ENFORCED",
@@ -3359,8 +3757,20 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    },
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 5.0,
+     "latest_pr": 1319,
+     "latest_sha": "f19ef0b2f41314e78fbedceedc588f5afb51de42",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -3389,13 +3799,13 @@
    "disposition": "ENFORCED",
    "evidence": {
     "pr": {
-     "class": "RED_TO_GREEN",
+     "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 12,
-     "latest_age_days": 0.0,
-     "latest_pr": 1120,
-     "latest_sha": "0b75a1e59b996e52c0eb7ed91e57b84fcc8987fa",
-     "merged_red_prs": 1,
+     "green_streak": 5,
+     "latest_age_days": 3.0,
+     "latest_pr": 1323,
+     "latest_sha": "a82d75167642d69510fd265a38b9ae4cee4c2613",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -3424,22 +3834,22 @@
    "disposition": "OBSERVED",
    "evidence": {
     "master": {
-     "class": "FLAKY",
-     "current": "RED",
-     "green_streak": 0,
-     "latest_age_days": 0.1,
-     "latest_sha": "e596c5297cedaa46fcdb4e7b14a3fb49c2f09a48",
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 18,
+     "latest_age_days": 0.0,
+     "latest_sha": "1339c3f0189ba29fb8c006d3b4f0484f7f446aea",
      "nondeterministic": true,
      "rerun_rescues": 0,
-     "same_head_disagreements": 4
+     "same_head_disagreements": 1
     },
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 5,
-     "latest_age_days": 0.5,
-     "latest_pr": 1113,
-     "latest_sha": "a3a4b2014030a8e658dfec8f0ba6b00a61108b5d",
+     "green_streak": 2,
+     "latest_age_days": 47.9,
+     "latest_pr": 1163,
+     "latest_sha": "f9e375c6c18665970ee061838b77fe99a0f4e216",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3466,17 +3876,20 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NONDETERMINISTIC_MASTER"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
-     "class": "STABLE_GREEN",
+     "class": "RED_TO_GREEN",
      "current": "GREEN",
-     "green_streak": 34,
-     "latest_age_days": 0.1,
-     "latest_sha": "e596c5297cedaa46fcdb4e7b14a3fb49c2f09a48",
-     "nondeterministic": false,
+     "green_streak": 8,
+     "latest_age_days": 0.5,
+     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
+     "nondeterministic": true,
      "rerun_rescues": 0,
-     "same_head_disagreements": 0
+     "same_head_disagreements": 2
     }
    },
    "incumbent": true,
@@ -3484,7 +3897,7 @@
    "node20_uses": [],
    "path": ".github/workflows/gogreen-replay-lane.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -3504,12 +3917,12 @@
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 3,
+     "green_streak": 9,
      "latest_age_days": 0.0,
-     "latest_sha": "e596c5297cedaa46fcdb4e7b14a3fb49c2f09a48",
-     "nondeterministic": true,
+     "latest_sha": "1339c3f0189ba29fb8c006d3b4f0484f7f446aea",
+     "nondeterministic": false,
      "rerun_rescues": 0,
-     "same_head_disagreements": 1
+     "same_head_disagreements": 0
     }
    },
    "incumbent": false,
@@ -3533,15 +3946,15 @@
    "disposition": "EXCLUDED",
    "evidence": {
     "pr": {
-     "class": "FLAKY",
-     "current": "RED",
-     "green_streak": 0,
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 99,
      "latest_age_days": 0.0,
-     "latest_pr": 1120,
-     "latest_sha": "0b75a1e59b996e52c0eb7ed91e57b84fcc8987fa",
-     "merged_red_prs": 24,
+     "latest_pr": 1344,
+     "latest_sha": "e6c236a654ec7740b5a6500138fbc8f61c7b2383",
+     "merged_red_prs": 0,
      "nondeterministic": true,
-     "rerun_rescues": 3,
+     "rerun_rescues": 1,
      "same_head_disagreements": 0
     }
    },
@@ -3566,27 +3979,13 @@
   },
   {
    "disposition": "OBSERVED",
-   "evidence": {
-    "pr": {
-     "class": "RED_TO_GREEN",
-     "current": "GREEN",
-     "green_streak": 2,
-     "latest_age_days": 2.0,
-     "latest_pr": 1101,
-     "latest_sha": "f50e409754badd9c427fe75f841898eeb64306f3",
-     "merged_red_prs": 1,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    }
-   },
+   "evidence": {},
    "incumbent": false,
    "name": "GOGREEN Root Recovery Frontier (read-only)",
    "node20_uses": [],
    "path": ".github/workflows/gogreen-root-frontier.yml",
-   "proposed_disposition": "ENFORCED",
    "reasons": [
-    "OWNER_PROMOTION_PENDING"
+    "NO_TERMINAL_EVIDENCE"
    ],
    "trigger": {
     "branches": null,
@@ -3601,27 +4000,13 @@
   },
   {
    "disposition": "OBSERVED",
-   "evidence": {
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 2,
-     "latest_age_days": 2.0,
-     "latest_pr": 1101,
-     "latest_sha": "f50e409754badd9c427fe75f841898eeb64306f3",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    }
-   },
+   "evidence": {},
    "incumbent": false,
    "name": "SIPOC N+2 scale qualification (advisory)",
    "node20_uses": [],
    "path": ".github/workflows/gogreen-sipoc-scale-gate.yml",
-   "proposed_disposition": "ENFORCED",
    "reasons": [
-    "OWNER_PROMOTION_PENDING"
+    "NO_TERMINAL_EVIDENCE"
    ],
    "trigger": {
     "branches": null,
@@ -3660,11 +4045,23 @@
    "disposition": "OBSERVED",
    "evidence": {
     "master": {
-     "class": "EVERRED",
+     "class": "GREEN_TO_RED",
      "current": "RED",
      "green_streak": 0,
-     "latest_age_days": 0.1,
-     "latest_sha": "e596c5297cedaa46fcdb4e7b14a3fb49c2f09a48",
+     "latest_age_days": 0.5,
+     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
+     "nondeterministic": true,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 3
+    },
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 3.0,
+     "latest_pr": 1323,
+     "latest_sha": "a82d75167642d69510fd265a38b9ae4cee4c2613",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -3675,7 +4072,8 @@
    "node20_uses": [],
    "path": ".github/workflows/gogreen-token-census.yml",
    "reasons": [
-    "RED_NOW_MASTER"
+    "RED_NOW_MASTER",
+    "NONDETERMINISTIC_MASTER"
    ],
    "trigger": {
     "branches": null,
@@ -3691,6 +4089,7 @@
   },
   {
    "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY",
     "GREEN_STREAK_SHORT"
    ],
    "disposition": "ENFORCED",
@@ -3699,20 +4098,8 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 11.9,
+     "latest_age_days": 67.4,
      "latest_sha": "18a04fb9901dd32ebead4be65254b4e21e9e029b",
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    },
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 3.5,
-     "latest_pr": 1065,
-     "latest_sha": "d52bc06e4c4658fa50512d078529e9cf12146bc2",
-     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -3744,7 +4131,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3798,7 +4185,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3826,13 +4213,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 26,
-     "latest_age_days": 11.7,
+     "latest_age_days": 67.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3844,7 +4234,7 @@
    "node20_uses": [],
    "path": ".github/workflows/golden-thread.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -3864,7 +4254,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3892,13 +4282,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 12,
-     "latest_age_days": 11.7,
+     "latest_age_days": 67.2,
      "latest_sha": "0d1c0571033d2ea8e7952d4ebc237ca70b219dce",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3910,7 +4303,7 @@
    "node20_uses": [],
    "path": ".github/workflows/historian-register-control.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -3929,7 +4322,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3964,7 +4357,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3999,7 +4392,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4034,7 +4427,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4064,27 +4457,13 @@
   },
   {
    "disposition": "OBSERVED",
-   "evidence": {
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 2,
-     "latest_age_days": 2.0,
-     "latest_pr": 1101,
-     "latest_sha": "f50e409754badd9c427fe75f841898eeb64306f3",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    }
-   },
+   "evidence": {},
    "incumbent": false,
    "name": "HV03 Local Custody Offline QA",
    "node20_uses": [],
    "path": ".github/workflows/hv03-local-custody-qa.yml",
-   "proposed_disposition": "ENFORCED",
    "reasons": [
-    "OWNER_PROMOTION_PENDING"
+    "NO_TERMINAL_EVIDENCE"
    ],
    "trigger": {
     "branches": null,
@@ -4099,6 +4478,7 @@
   },
   {
    "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY",
     "GREEN_STREAK_SHORT"
    ],
    "disposition": "ENFORCED",
@@ -4107,9 +4487,9 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 4.6,
-     "latest_pr": 988,
-     "latest_sha": "a66e5e65b314e010c90791fbd73d07f1b5c0fd2c",
+     "latest_age_days": 47.9,
+     "latest_pr": 1171,
+     "latest_sha": "682494db7e21ede3cd5022862c415528e8f8e368",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4135,15 +4515,18 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 4,
-     "latest_age_days": 4.0,
-     "latest_pr": 981,
-     "latest_sha": "dea26031ea64ec8ffdd69a571b7cf636c640d207",
+     "green_streak": 5,
+     "latest_age_days": 43.1,
+     "latest_pr": 1274,
+     "latest_sha": "74e934985fbc076490399653962a3153e63f8a1d",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4155,7 +4538,7 @@
    "node20_uses": [],
    "path": ".github/workflows/issue-rank.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -4172,23 +4555,22 @@
    "disposition": "OBSERVED",
    "evidence": {
     "master": {
-     "class": "RED_TO_GREEN",
+     "class": "FLAKY",
      "current": "GREEN",
      "green_streak": 6,
-     "latest_age_days": 0.2,
-     "latest_sha": "e596c5297cedaa46fcdb4e7b14a3fb49c2f09a48",
-     "nondeterministic": false,
+     "latest_age_days": 0.3,
+     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
+     "nondeterministic": true,
      "rerun_rescues": 0,
-     "same_head_disagreements": 0
+     "same_head_disagreements": 2
     }
    },
    "incumbent": false,
    "name": "JADE CREW slow-burn disjoint proof lanes",
    "node20_uses": [],
    "path": ".github/workflows/jade-crew-slowburn.yml",
-   "proposed_disposition": "ENFORCED",
    "reasons": [
-    "OWNER_DISPOSITION_PENDING"
+    "NONDETERMINISTIC_MASTER"
    ],
    "trigger": {
     "branches": null,
@@ -4206,22 +4588,22 @@
    "disposition": "OBSERVED",
    "evidence": {
     "master": {
-     "class": "RED_TO_GREEN",
+     "class": "FLAKY",
      "current": "GREEN",
-     "green_streak": 16,
-     "latest_age_days": 0.5,
-     "latest_sha": "e596c5297cedaa46fcdb4e7b14a3fb49c2f09a48",
-     "nondeterministic": false,
+     "green_streak": 4,
+     "latest_age_days": 1.6,
+     "latest_sha": "98c1cf171c69b415b86960fba38c028ce20b08b9",
+     "nondeterministic": true,
      "rerun_rescues": 0,
-     "same_head_disagreements": 0
+     "same_head_disagreements": 1
     },
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 24,
-     "latest_age_days": 0.0,
-     "latest_pr": 1120,
-     "latest_sha": "0b75a1e59b996e52c0eb7ed91e57b84fcc8987fa",
+     "green_streak": 32,
+     "latest_age_days": 2.5,
+     "latest_pr": 1324,
+     "latest_sha": "bd1bdbf5c8da7ce283e8a851b4648f9f8f36f93c",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4232,9 +4614,8 @@
    "name": "JADE N+9 DevOps census (read-only)",
    "node20_uses": [],
    "path": ".github/workflows/jade-devops-census.yml",
-   "proposed_disposition": "ENFORCED",
    "reasons": [
-    "OWNER_DISPOSITION_PENDING"
+    "NONDETERMINISTIC_MASTER"
    ],
    "trigger": {
     "branches": null,
@@ -4260,6 +4641,41 @@
    "path": ".github/workflows/jade-gate12-preview.yml",
    "reasons": [
     "INCUMBENT_RATCHET"
+   ],
+   "trigger": {
+    "branches": null,
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+   ]
+  },
+  {
+   "disposition": "ENFORCED",
+   "evidence": {
+    "pr": {
+     "class": "RED_TO_GREEN",
+     "current": "GREEN",
+     "green_streak": 3,
+     "latest_age_days": 0.0,
+     "latest_pr": 1344,
+     "latest_sha": "e6c236a654ec7740b5a6500138fbc8f61c7b2383",
+     "merged_red_prs": 1,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    }
+   },
+   "incumbent": false,
+   "name": "JADE Portfolio Readiness QA",
+   "node20_uses": [],
+   "path": ".github/workflows/jade-portfolio-readiness.yml",
+   "reasons": [
+    "EVIDENCE_HEALTHY"
    ],
    "trigger": {
     "branches": null,
@@ -4321,7 +4737,8 @@
   },
   {
    "demotion_candidate": [
-    "RED_NOW_PR"
+    "NOT_EXERCISED_RECENTLY",
+    "GREEN_STREAK_SHORT"
    ],
    "disposition": "ENFORCED",
    "evidence": {
@@ -4329,20 +4746,20 @@
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 10.6,
+     "latest_age_days": 66.1,
      "latest_sha": "737fdcea1e941366dce9d61aade011f652148eb9",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
     },
     "pr": {
-     "class": "EVERRED",
-     "current": "RED",
-     "green_streak": 0,
-     "latest_age_days": 3.8,
-     "latest_pr": 1060,
-     "latest_sha": "a4ae310d5067fed61a3d8acca8db2d06c4ed4976",
-     "merged_red_prs": 2,
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 43.4,
+     "latest_pr": 1264,
+     "latest_sha": "8fe26473d8734f5321f128841540601b9c534b79",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -4369,30 +4786,30 @@
   },
   {
    "demotion_candidate": [
-    "NONDETERMINISTIC_PR"
+    "NONDETERMINISTIC_MASTER"
    ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "FLAKY",
      "current": "GREEN",
-     "green_streak": 42,
+     "green_streak": 176,
      "latest_age_days": 0.0,
-     "latest_sha": "4945eec0470a1d400fe19fbbf453618d74c23995",
-     "nondeterministic": false,
+     "latest_sha": "1339c3f0189ba29fb8c006d3b4f0484f7f446aea",
+     "nondeterministic": true,
      "rerun_rescues": 0,
-     "same_head_disagreements": 0
+     "same_head_disagreements": 1
     },
     "pr": {
-     "class": "FLAKY",
+     "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 18,
+     "green_streak": 25,
      "latest_age_days": 0.0,
-     "latest_pr": 1120,
-     "latest_sha": "0b75a1e59b996e52c0eb7ed91e57b84fcc8987fa",
-     "merged_red_prs": 6,
-     "nondeterministic": true,
-     "rerun_rescues": 1,
+     "latest_pr": 1344,
+     "latest_sha": "e6c236a654ec7740b5a6500138fbc8f61c7b2383",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
      "same_head_disagreements": 0
     }
    },
@@ -4426,7 +4843,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4452,14 +4869,53 @@
    ]
   },
   {
+   "disposition": "OBSERVED",
+   "evidence": {
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 47.6,
+     "latest_pr": 1219,
+     "latest_sha": "a7c3ea319c9b0185d014f39f47017e8c9e3bea6f",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    }
+   },
+   "incumbent": false,
+   "name": "Live Census Docker image build",
+   "node20_uses": [],
+   "path": ".github/workflows/live-census-docker-build.yml",
+   "reasons": [
+    "NOT_EXERCISED_RECENTLY",
+    "GREEN_STREAK_SHORT"
+   ],
+   "trigger": {
+    "branches": null,
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+    "docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069"
+   ]
+  },
+  {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "FLAKY",
      "current": "GREEN",
-     "green_streak": 23,
-     "latest_age_days": 0.5,
-     "latest_sha": "7abe0f0db90c1dd5988c544ba8492a97aab807a8",
+     "green_streak": 25,
+     "latest_age_days": 47.9,
+     "latest_sha": "2f334b335dafa400906d3fa007f7a93b6b5e516c",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -4467,10 +4923,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 3,
-     "latest_age_days": 0.5,
-     "latest_pr": 1117,
-     "latest_sha": "832ae742154a712f58f6670f4712a7ab5aa581db",
+     "green_streak": 2,
+     "latest_age_days": 47.9,
+     "latest_pr": 1190,
+     "latest_sha": "e9679fe1e21b8e7f7e476a9fb00df75097938e2a",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4482,7 +4938,7 @@
    "node20_uses": [],
    "path": ".github/workflows/live-lossless-qa.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -4497,13 +4953,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 8,
-     "latest_age_days": 11.7,
+     "latest_age_days": 67.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4515,7 +4974,7 @@
    "node20_uses": [],
    "path": ".github/workflows/lm10-w260-bd2605-triage.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": [
@@ -4537,7 +4996,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4566,23 +5025,22 @@
    "disposition": "OBSERVED",
    "evidence": {
     "master": {
-     "class": "STABLE_GREEN",
+     "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 2,
-     "latest_age_days": 2.2,
-     "latest_sha": "75b7278f108dfda20c8ce1cbbb8459f2eb9ec790",
-     "nondeterministic": false,
+     "latest_age_days": 1.6,
+     "latest_sha": "98c1cf171c69b415b86960fba38c028ce20b08b9",
+     "nondeterministic": true,
      "rerun_rescues": 0,
-     "same_head_disagreements": 0
+     "same_head_disagreements": 1
     }
    },
    "incumbent": false,
    "name": "Master_Input Pipeline Runtime (read-only)",
    "node20_uses": [],
    "path": ".github/workflows/master-input-runtime.yml",
-   "proposed_disposition": "ENFORCED",
    "reasons": [
-    "OWNER_DISPOSITION_PENDING"
+    "NONDETERMINISTIC_MASTER"
    ],
    "trigger": {
     "branches": null,
@@ -4598,7 +5056,7 @@
   },
   {
    "demotion_candidate": [
-    "NONDETERMINISTIC_PR"
+    "NOT_EXERCISED_RECENTLY"
    ],
    "disposition": "ENFORCED",
    "evidence": {
@@ -4606,22 +5064,10 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 12,
-     "latest_age_days": 0.5,
+     "latest_age_days": 56.0,
      "latest_sha": "7abe0f0db90c1dd5988c544ba8492a97aab807a8",
      "nondeterministic": false,
      "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    },
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 2,
-     "latest_age_days": 2.5,
-     "latest_pr": 1081,
-     "latest_sha": "4e222ece3348d5e9c21731e9e7d17c98bf9ccf2c",
-     "merged_red_prs": 0,
-     "nondeterministic": true,
-     "rerun_rescues": 1,
      "same_head_disagreements": 0
     }
    },
@@ -4651,7 +5097,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4685,7 +5131,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4719,7 +5165,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4747,13 +5193,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 15,
-     "latest_age_days": 4.8,
+     "latest_age_days": 60.3,
      "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4765,7 +5214,7 @@
    "node20_uses": [],
    "path": ".github/workflows/mc-s2-a3-validator-enforcement.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -4780,13 +5229,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 11,
-     "latest_age_days": 4.8,
+     "latest_age_days": 60.3,
      "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4798,7 +5250,7 @@
    "node20_uses": [],
    "path": ".github/workflows/mc-s2-a4-dashboard-todo.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -4813,26 +5265,13 @@
   },
   {
    "disposition": "OBSERVED",
-   "evidence": {
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 4.8,
-     "latest_pr": 924,
-     "latest_sha": "b7c8672c612251c11368ab3d56ee57a8bd1d55aa",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    }
-   },
+   "evidence": {},
    "incumbent": false,
    "name": "MCEX-W1 00 stage-only factorial branch",
    "node20_uses": [],
    "path": ".github/workflows/mcex-w1-00.yml",
    "reasons": [
-    "GREEN_STREAK_SHORT"
+    "NO_TERMINAL_EVIDENCE"
    ],
    "trigger": {
     "branches": null,
@@ -4848,26 +5287,13 @@
   },
   {
    "disposition": "OBSERVED",
-   "evidence": {
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 4.8,
-     "latest_pr": 924,
-     "latest_sha": "b7c8672c612251c11368ab3d56ee57a8bd1d55aa",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    }
-   },
+   "evidence": {},
    "incumbent": false,
    "name": "MCEX-W1 01 stage-only factorial branch",
    "node20_uses": [],
    "path": ".github/workflows/mcex-w1-01.yml",
    "reasons": [
-    "GREEN_STREAK_SHORT"
+    "NO_TERMINAL_EVIDENCE"
    ],
    "trigger": {
     "branches": null,
@@ -4883,26 +5309,13 @@
   },
   {
    "disposition": "OBSERVED",
-   "evidence": {
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 4.8,
-     "latest_pr": 924,
-     "latest_sha": "b7c8672c612251c11368ab3d56ee57a8bd1d55aa",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    }
-   },
+   "evidence": {},
    "incumbent": false,
    "name": "MCEX-W1 10 stage-only factorial branch",
    "node20_uses": [],
    "path": ".github/workflows/mcex-w1-10.yml",
    "reasons": [
-    "GREEN_STREAK_SHORT"
+    "NO_TERMINAL_EVIDENCE"
    ],
    "trigger": {
     "branches": null,
@@ -4918,26 +5331,13 @@
   },
   {
    "disposition": "OBSERVED",
-   "evidence": {
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 4.8,
-     "latest_pr": 924,
-     "latest_sha": "b7c8672c612251c11368ab3d56ee57a8bd1d55aa",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    }
-   },
+   "evidence": {},
    "incumbent": false,
    "name": "MCEX-W1 11 stage-only factorial branch",
    "node20_uses": [],
    "path": ".github/workflows/mcex-w1-11.yml",
    "reasons": [
-    "GREEN_STREAK_SHORT"
+    "NO_TERMINAL_EVIDENCE"
    ],
    "trigger": {
     "branches": null,
@@ -4952,13 +5352,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "FLAKY",
      "current": "GREEN",
      "green_streak": 11,
-     "latest_age_days": 8.9,
+     "latest_age_days": 64.3,
      "latest_sha": "7063a02fcbfa23e49d7dbf8074b96172eb48baa1",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4970,7 +5373,7 @@
    "node20_uses": [],
    "path": ".github/workflows/measured-crew-allocation.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": [
@@ -4989,24 +5392,132 @@
    "disposition": "OBSERVED",
    "evidence": {
     "pr": {
-     "class": "GREEN_TO_RED",
-     "current": "RED",
-     "green_streak": 0,
-     "latest_age_days": 0.5,
-     "latest_pr": 1114,
-     "latest_sha": "cb3cfe193a5b8bacb4a34e299e5395b6daebbbff",
-     "merged_red_prs": 1,
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 5.4,
+     "latest_pr": 1251,
+     "latest_sha": "8027bf9eb39b420ab2f98f2bc13d1890c2ce7761",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
     }
    },
    "incumbent": false,
-   "name": "MIP H1 Canonical Recheck T1 Pilot",
+   "name": "Method Atlas G9 read-only local scale feasibility",
+   "node20_uses": [],
+   "path": ".github/workflows/method-atlas-g9-scout-feasibility.yml",
+   "reasons": [
+    "GREEN_STREAK_SHORT"
+   ],
+   "trigger": {
+    "branches": [
+     "master"
+    ],
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+   ]
+  },
+  {
+   "disposition": "OBSERVED",
+   "evidence": {
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 47.9,
+     "latest_pr": 1186,
+     "latest_sha": "40078d3f9e3ba91daf1ac0647592545ecdaaf0dd",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    }
+   },
+   "incumbent": false,
+   "name": "Method Atlas read-scout 16/32 scale qualification (no dispatch)",
+   "node20_uses": [],
+   "path": ".github/workflows/method-atlas-read-scout-scale.yml",
+   "reasons": [
+    "NOT_EXERCISED_RECENTLY",
+    "GREEN_STREAK_SHORT"
+   ],
+   "trigger": {
+    "branches": [
+     "master"
+    ],
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+   ]
+  },
+  {
+   "disposition": "OBSERVED",
+   "evidence": {
+    "master": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 39.2,
+     "latest_sha": "aec47c4c0d0ba026e67b266a2db1ea04f1999359",
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    },
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 39.2,
+     "latest_pr": 1248,
+     "latest_sha": "77d0939bb3051c5abe42bc43c2a8d90d965579a0",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    }
+   },
+   "incumbent": false,
+   "name": "MIP closure pilot offline qualification",
+   "node20_uses": [],
+   "path": ".github/workflows/mip-closure-pilot.yml",
+   "reasons": [
+    "NOT_EXERCISED_RECENTLY",
+    "GREEN_STREAK_SHORT"
+   ],
+   "trigger": {
+    "branches": null,
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+   ]
+  },
+  {
+   "disposition": "OBSERVED",
+   "evidence": {},
+   "incumbent": false,
+   "name": "MIP H3 Canonical Post-Filter T2 Pulse",
    "node20_uses": [],
    "path": ".github/workflows/mip-h1-canonical-recheck-t1.yml",
    "reasons": [
-    "RED_NOW_PR"
+    "NO_TERMINAL_EVIDENCE"
    ],
    "trigger": {
     "branches": null,
@@ -5021,20 +5532,7 @@
   },
   {
    "disposition": "EXCLUDED",
-   "evidence": {
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 1.0,
-     "latest_pr": 1108,
-     "latest_sha": "58f1e386ea48f14904bc40632e01addcbe8c5acc",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    }
-   },
+   "evidence": {},
    "incumbent": false,
    "name": "MIP H2 Receipt Selector Shadow Replay",
    "node20_uses": [],
@@ -5055,23 +5553,10 @@
   },
   {
    "demotion_candidate": [
-    "GREEN_STREAK_SHORT"
+    "NO_TERMINAL_EVIDENCE"
    ],
    "disposition": "ENFORCED",
-   "evidence": {
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 4.8,
-     "latest_pr": 924,
-     "latest_sha": "b7c8672c612251c11368ab3d56ee57a8bd1d55aa",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    }
-   },
+   "evidence": {},
    "incumbent": true,
    "name": "Mission Control M3 graph and portal contract",
    "node20_uses": [],
@@ -5095,6 +5580,7 @@
   },
   {
    "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY",
     "GREEN_STREAK_SHORT"
    ],
    "disposition": "ENFORCED",
@@ -5103,20 +5589,8 @@
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 11.6,
+     "latest_age_days": 67.0,
      "latest_sha": "1662606b98348ec84e5661d0fe7a311637f2680d",
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    },
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 0.5,
-     "latest_pr": 1117,
-     "latest_sha": "832ae742154a712f58f6670f4712a7ab5aa581db",
-     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -5148,20 +5622,8 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    },
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 4.8,
-     "latest_pr": 924,
-     "latest_sha": "b7c8672c612251c11368ab3d56ee57a8bd1d55aa",
-     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -5172,6 +5634,7 @@
    "node20_uses": [],
    "path": ".github/workflows/mission-control-n11-census.yml",
    "reasons": [
+    "NOT_EXERCISED_RECENTLY",
     "GREEN_STREAK_SHORT"
    ],
    "trigger": {
@@ -5193,20 +5656,8 @@
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 8.6,
+     "latest_age_days": 64.0,
      "latest_sha": "8e10ff2dc3705c05ec2dd0903ff2141f5dc26d2a",
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    },
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 0.5,
-     "latest_pr": 1117,
-     "latest_sha": "832ae742154a712f58f6670f4712a7ab5aa581db",
-     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -5217,6 +5668,7 @@
    "node20_uses": [],
    "path": ".github/workflows/mission-control-n12-recursive-recovery.yml",
    "reasons": [
+    "NOT_EXERCISED_RECENTLY",
     "GREEN_STREAK_SHORT"
    ],
    "trigger": {
@@ -5232,13 +5684,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 8,
-     "latest_age_days": 4.8,
+     "latest_age_days": 60.3,
      "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5250,7 +5705,7 @@
    "node20_uses": [],
    "path": ".github/workflows/mission-control-n3-evidence.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -5270,9 +5725,9 @@
     "master": {
      "class": "FLAKY",
      "current": "GREEN",
-     "green_streak": 49,
-     "latest_age_days": 2.8,
-     "latest_sha": "cecbd1ffeadacb762e3e2430618df18b5dca642f",
+     "green_streak": 52,
+     "latest_age_days": 5.0,
+     "latest_sha": "2e409b47b0642d22a4dd309e50e506cc45ea7ee7",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -5280,10 +5735,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 3,
-     "latest_age_days": 2.8,
-     "latest_pr": 1073,
-     "latest_sha": "a1a71f96ecf7bea5e6cea76c84b281dfe9c8897b",
+     "green_streak": 2,
+     "latest_age_days": 5.0,
+     "latest_pr": 1319,
+     "latest_sha": "f19ef0b2f41314e78fbedceedc588f5afb51de42",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5309,26 +5764,17 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 10,
-     "latest_age_days": 4.7,
+     "latest_age_days": 60.2,
      "latest_sha": "f8e85045c989cad901f3621a3f2bfe662a34f3da",
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    },
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 4.7,
-     "latest_pr": 1048,
-     "latest_sha": "354eb47b428d714ebcf468d31e7e7153537dfc9d",
-     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -5339,7 +5785,7 @@
    "node20_uses": [],
    "path": ".github/workflows/mission-control-w4-spine.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -5357,22 +5803,22 @@
    "disposition": "OBSERVED",
    "evidence": {
     "master": {
-     "class": "STABLE_GREEN",
+     "class": "RED_TO_GREEN",
      "current": "GREEN",
-     "green_streak": 9,
-     "latest_age_days": 0.2,
-     "latest_sha": "e596c5297cedaa46fcdb4e7b14a3fb49c2f09a48",
-     "nondeterministic": false,
+     "green_streak": 6,
+     "latest_age_days": 0.4,
+     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
+     "nondeterministic": true,
      "rerun_rescues": 0,
-     "same_head_disagreements": 0
+     "same_head_disagreements": 2
     },
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 6,
-     "latest_age_days": 2.0,
-     "latest_pr": 1100,
-     "latest_sha": "d6a1f8b107cb36da7327eeeaaa7fe653bbe1ca51",
+     "green_streak": 1,
+     "latest_age_days": 5.3,
+     "latest_pr": 1314,
+     "latest_sha": "f296fa3dcd507a67c4f7d25ac758cebfa1e42479",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5383,9 +5829,8 @@
    "name": "MissionControl CREW slow-burn ZERO frontier (bounded N+6)",
    "node20_uses": [],
    "path": ".github/workflows/missioncontrol-slowburn-coverage.yml",
-   "proposed_disposition": "ENFORCED",
    "reasons": [
-    "OWNER_DISPOSITION_PENDING"
+    "NONDETERMINISTIC_MASTER"
    ],
    "trigger": {
     "branches": null,
@@ -5450,21 +5895,9 @@
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 14,
-     "latest_age_days": 4.8,
-     "latest_sha": "e360fd74834f059ec5af834e9eb8ff99fd9035ae",
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    },
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 2,
-     "latest_age_days": 4.8,
-     "latest_pr": 1037,
-     "latest_sha": "d66f2d9f54b0df104baf13c43ae42d3af0ec8ce7",
-     "merged_red_prs": 0,
+     "green_streak": 15,
+     "latest_age_days": 2.9,
+     "latest_sha": "7d883b29ae96585fa2a417e79439754fa2f59724",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -5499,7 +5932,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5535,7 +5968,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5545,9 +5978,9 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 4.0,
-     "latest_pr": 1002,
-     "latest_sha": "a5fef725df8ddd77186bc6f3b712484c6405f980",
+     "latest_age_days": 5.3,
+     "latest_pr": 1256,
+     "latest_sha": "4879eeb17304ad6b0009f088cefecaa718f8c82b",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5580,7 +6013,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5609,13 +6042,17 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY",
+    "GREEN_STREAK_SHORT"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 10.8,
+     "latest_age_days": 66.2,
      "latest_sha": "b92f5403cac21f9769108a60d49ba613bd4519e1",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5624,10 +6061,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 8,
-     "latest_age_days": 0.5,
-     "latest_pr": 1111,
-     "latest_sha": "b868b4107372b1c0c3fb7958f71be1bd22118c89",
+     "green_streak": 1,
+     "latest_age_days": 47.3,
+     "latest_pr": 1223,
+     "latest_sha": "d4e2f6c6a9f9a40eaac1ef3b75e8db8d097a6443",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5639,7 +6076,7 @@
    "node20_uses": [],
    "path": ".github/workflows/qps-metric-census-federation.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": [
@@ -5678,13 +6115,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 7,
-     "latest_age_days": 11.7,
+     "latest_age_days": 67.2,
      "latest_sha": "0d1c0571033d2ea8e7952d4ebc237ca70b219dce",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5696,7 +6136,7 @@
    "node20_uses": [],
    "path": ".github/workflows/qps-repo-function-topology.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -5709,14 +6149,29 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 7,
-     "latest_age_days": 4.8,
-     "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
+     "green_streak": 8,
+     "latest_age_days": 43.1,
+     "latest_sha": "f529b6842bf00baac5431cb28a0e4eb2c429bfb5",
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    },
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 43.1,
+     "latest_pr": 1217,
+     "latest_sha": "86b39e4b38a84ac18167305c84794b6c846c394c",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -5727,7 +6182,7 @@
    "node20_uses": [],
    "path": ".github/workflows/qps-triage-ggmath-bridge.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -5743,30 +6198,30 @@
   },
   {
    "demotion_candidate": [
-    "NONDETERMINISTIC_PR"
+    "NONDETERMINISTIC_MASTER"
    ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 200,
+     "green_streak": 199,
      "latest_age_days": 0.0,
-     "latest_sha": "4945eec0470a1d400fe19fbbf453618d74c23995",
-     "nondeterministic": false,
+     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "nondeterministic": true,
      "rerun_rescues": 0,
-     "same_head_disagreements": 0
+     "same_head_disagreements": 1
     },
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 98,
+     "green_streak": 99,
      "latest_age_days": 0.0,
-     "latest_pr": 1120,
-     "latest_sha": "0b75a1e59b996e52c0eb7ed91e57b84fcc8987fa",
+     "latest_pr": 1344,
+     "latest_sha": "e6c236a654ec7740b5a6500138fbc8f61c7b2383",
      "merged_red_prs": 0,
-     "nondeterministic": true,
-     "rerun_rescues": 2,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
      "same_head_disagreements": 0
     }
    },
@@ -5791,13 +6246,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 8,
-     "latest_age_days": 10.5,
+     "latest_age_days": 65.9,
      "latest_sha": "040b5837d000579cc1df1b460f3fb204ba482204",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5809,7 +6267,7 @@
    "node20_uses": [],
    "path": ".github/workflows/qps-triage-w3-analytics.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -5828,9 +6286,9 @@
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 29,
-     "latest_age_days": 2.0,
-     "latest_sha": "093970ef8af2d78fe1f6c9514898f819d569d71c",
+     "green_streak": 51,
+     "latest_age_days": 0.0,
+     "latest_sha": "1fad94f69feba4bdf9bd297f48b196f8a553ec02",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -5838,10 +6296,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 7,
-     "latest_age_days": 2.0,
-     "latest_pr": 1098,
-     "latest_sha": "d4adf0f028c5a2d83a2bc4a2c09336b2fa4e1770",
+     "green_streak": 16,
+     "latest_age_days": 0.0,
+     "latest_pr": 1340,
+     "latest_sha": "71a4c4e161bf11ab7b0d38f919cbd7d92c1cfbd6",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5865,17 +6323,20 @@
     "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
     "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
     "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
-    "ruby/setup-ruby@de492cf36cbab201753d720ce4f4e336cd688c94"
+    "ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199"
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 7,
-     "latest_age_days": 11.7,
+     "latest_age_days": 67.2,
      "latest_sha": "83b62724cd8eb34f3fb3206c758aba2d6444678f",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5887,7 +6348,7 @@
    "node20_uses": [],
    "path": ".github/workflows/recursive-build.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -5907,7 +6368,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5935,13 +6396,26 @@
   },
   {
    "disposition": "OBSERVED",
-   "evidence": {},
+   "evidence": {
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 5.3,
+     "latest_pr": 1314,
+     "latest_sha": "f296fa3dcd507a67c4f7d25ac758cebfa1e42479",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    }
+   },
    "incumbent": false,
    "name": "Registry Census (read-only)",
    "node20_uses": [],
    "path": ".github/workflows/registry-census.yml",
    "reasons": [
-    "NO_TERMINAL_EVIDENCE"
+    "GREEN_STREAK_SHORT"
    ],
    "trigger": {
     "branches": null,
@@ -5955,13 +6429,53 @@
    ]
   },
   {
+   "disposition": "OBSERVED",
+   "evidence": {
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 3.1,
+     "latest_pr": 1241,
+     "latest_sha": "e93a3b5c006e3709b0ca36e52954dd29751f5191",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    }
+   },
+   "incumbent": false,
+   "name": "ResourceWatch Windows native safety QA",
+   "node20_uses": [],
+   "path": ".github/workflows/resourcewatch-windows-qa.yml",
+   "reasons": [
+    "GREEN_STREAK_SHORT"
+   ],
+   "trigger": {
+    "branches": [
+     "master"
+    ],
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+   ]
+  },
+  {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 8,
-     "latest_age_days": 11.7,
+     "latest_age_days": 67.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5973,7 +6487,7 @@
    "node20_uses": [],
    "path": ".github/workflows/runner-fanout-mip-control.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": [
@@ -5994,10 +6508,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 2,
-     "latest_age_days": 2.0,
-     "latest_pr": 1101,
-     "latest_sha": "f50e409754badd9c427fe75f841898eeb64306f3",
+     "green_streak": 1,
+     "latest_age_days": 43.1,
+     "latest_pr": 1233,
+     "latest_sha": "63bbd7d374631a055f3fc2e9e2fcdd7fcdd9bd5b",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -6008,9 +6522,9 @@
    "name": "Taxonomy Admission Audit — evidence only",
    "node20_uses": [],
    "path": ".github/workflows/taxonomy-admission-audit.yml",
-   "proposed_disposition": "ENFORCED",
    "reasons": [
-    "OWNER_PROMOTION_PENDING"
+    "NOT_EXERCISED_RECENTLY",
+    "GREEN_STREAK_SHORT"
    ],
    "trigger": {
     "branches": null,
@@ -6030,20 +6544,8 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 6.0,
+     "latest_age_days": 61.5,
      "latest_sha": "83a4afecdad5ed41677591922c8f239316a8f638",
-     "nondeterministic": true,
-     "rerun_rescues": 1,
-     "same_head_disagreements": 0
-    },
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 4.0,
-     "latest_pr": 1051,
-     "latest_sha": "3989fa225fae7690d5b1a3d4d1d9fc1441ceb781",
-     "merged_red_prs": 0,
      "nondeterministic": true,
      "rerun_rescues": 1,
      "same_head_disagreements": 0
@@ -6055,7 +6557,7 @@
    "path": ".github/workflows/taxonomy-browser-qa.yml",
    "reasons": [
     "NONDETERMINISTIC_MASTER",
-    "NONDETERMINISTIC_PR",
+    "NOT_EXERCISED_RECENTLY",
     "GREEN_STREAK_SHORT"
    ],
    "trigger": {
@@ -6140,10 +6642,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 4.0,
-     "latest_pr": 981,
-     "latest_sha": "dea26031ea64ec8ffdd69a571b7cf636c640d207",
+     "green_streak": 2,
+     "latest_age_days": 43.1,
+     "latest_pr": 1274,
+     "latest_sha": "74e934985fbc076490399653962a3153e63f8a1d",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -6155,7 +6657,7 @@
    "node20_uses": [],
    "path": ".github/workflows/taxonomy-n5-coverage.yml",
    "reasons": [
-    "GREEN_STREAK_SHORT"
+    "NOT_EXERCISED_RECENTLY"
    ],
    "trigger": {
     "branches": null,
@@ -6275,6 +6777,40 @@
    ]
   },
   {
+   "disposition": "ENFORCED",
+   "evidence": {
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 4,
+     "latest_age_days": 2.5,
+     "latest_pr": 1211,
+     "latest_sha": "a6dfa9cfff46a500d011875e77f2c505251ddbab",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    }
+   },
+   "incumbent": false,
+   "name": "Thread Tools Offline QA",
+   "node20_uses": [],
+   "path": ".github/workflows/thread-tools-qa.yml",
+   "reasons": [
+    "EVIDENCE_HEALTHY"
+   ],
+   "trigger": {
+    "branches": null,
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
+   ]
+  },
+  {
    "disposition": "OBSERVED",
    "evidence": {},
    "incumbent": false,
@@ -6302,7 +6838,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -6353,13 +6889,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 6,
-     "latest_age_days": 4.8,
+     "latest_age_days": 60.3,
      "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -6371,7 +6910,7 @@
    "node20_uses": [],
    "path": ".github/workflows/w189rf-federation-sample4-return-exact.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -6386,13 +6925,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 4,
-     "latest_age_days": 11.7,
+     "latest_age_days": 67.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -6404,7 +6946,7 @@
    "node20_uses": [],
    "path": ".github/workflows/w280rf-federation-sample5-return.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -6418,13 +6960,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 4,
-     "latest_age_days": 11.7,
+     "latest_age_days": 67.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -6436,7 +6981,7 @@
    "node20_uses": [],
    "path": ".github/workflows/w283f2-federation-surface-exact.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -6450,13 +6995,16 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NOT_EXERCISED_RECENTLY"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 4,
-     "latest_age_days": 11.7,
+     "latest_age_days": 67.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -6468,7 +7016,7 @@
    "node20_uses": [],
    "path": ".github/workflows/w283rf2-federation-surface-authority-exact.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": null,
@@ -6482,17 +7030,20 @@
    ]
   },
   {
+   "demotion_candidate": [
+    "NONDETERMINISTIC_MASTER"
+   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 200,
+     "green_streak": 199,
      "latest_age_days": 0.0,
-     "latest_sha": "4945eec0470a1d400fe19fbbf453618d74c23995",
-     "nondeterministic": false,
+     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "nondeterministic": true,
      "rerun_rescues": 0,
-     "same_head_disagreements": 0
+     "same_head_disagreements": 1
     }
    },
    "incumbent": true,
@@ -6500,74 +7051,7 @@
    "node20_uses": [],
    "path": ".github/workflows/w3-11-non-origin-math-consumer.yml",
    "reasons": [
-    "EVIDENCE_HEALTHY"
-   ],
-   "trigger": {
-    "branches": [
-     "master"
-    ],
-    "filter": "PATHS",
-    "pull_request": true,
-    "types": null
-   },
-   "uses": [
-    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
-    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
-   ]
-  },
-  {
-   "disposition": "ENFORCED",
-   "evidence": {
-    "master": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 200,
-     "latest_age_days": 0.0,
-     "latest_sha": "4945eec0470a1d400fe19fbbf453618d74c23995",
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    }
-   },
-   "incumbent": true,
-   "name": "W3-13 Measured Fleet Telemetry",
-   "node20_uses": [],
-   "path": ".github/workflows/w3-13-measured-telemetry.yml",
-   "reasons": [
-    "EVIDENCE_HEALTHY"
-   ],
-   "trigger": {
-    "branches": [
-     "master"
-    ],
-    "filter": "PATHS",
-    "pull_request": true,
-    "types": null
-   },
-   "uses": [
-    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
-   ]
-  },
-  {
-   "disposition": "ENFORCED",
-   "evidence": {
-    "master": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 200,
-     "latest_age_days": 0.0,
-     "latest_sha": "4945eec0470a1d400fe19fbbf453618d74c23995",
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    }
-   },
-   "incumbent": true,
-   "name": "W3-14 Measured PCA",
-   "node20_uses": [],
-   "path": ".github/workflows/w3-14-measured-pca.yml",
-   "reasons": [
-    "EVIDENCE_HEALTHY"
+    "INCUMBENT_RATCHET"
    ],
    "trigger": {
     "branches": [
@@ -6584,30 +7068,103 @@
   },
   {
    "demotion_candidate": [
-    "NONDETERMINISTIC_PR"
+    "NONDETERMINISTIC_MASTER"
    ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 200,
+     "green_streak": 199,
      "latest_age_days": 0.0,
-     "latest_sha": "4945eec0470a1d400fe19fbbf453618d74c23995",
-     "nondeterministic": false,
+     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "nondeterministic": true,
      "rerun_rescues": 0,
-     "same_head_disagreements": 0
+     "same_head_disagreements": 1
+    }
+   },
+   "incumbent": true,
+   "name": "W3-13 Measured Fleet Telemetry",
+   "node20_uses": [],
+   "path": ".github/workflows/w3-13-measured-telemetry.yml",
+   "reasons": [
+    "INCUMBENT_RATCHET"
+   ],
+   "trigger": {
+    "branches": [
+     "master"
+    ],
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+   ]
+  },
+  {
+   "demotion_candidate": [
+    "NONDETERMINISTIC_MASTER"
+   ],
+   "disposition": "ENFORCED",
+   "evidence": {
+    "master": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 199,
+     "latest_age_days": 0.0,
+     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "nondeterministic": true,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 1
+    }
+   },
+   "incumbent": true,
+   "name": "W3-14 Measured PCA",
+   "node20_uses": [],
+   "path": ".github/workflows/w3-14-measured-pca.yml",
+   "reasons": [
+    "INCUMBENT_RATCHET"
+   ],
+   "trigger": {
+    "branches": [
+     "master"
+    ],
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+   ]
+  },
+  {
+   "demotion_candidate": [
+    "NONDETERMINISTIC_MASTER"
+   ],
+   "disposition": "ENFORCED",
+   "evidence": {
+    "master": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 199,
+     "latest_age_days": 0.0,
+     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "nondeterministic": true,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 1
     },
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 98,
+     "green_streak": 99,
      "latest_age_days": 0.0,
-     "latest_pr": 1120,
-     "latest_sha": "0b75a1e59b996e52c0eb7ed91e57b84fcc8987fa",
+     "latest_pr": 1344,
+     "latest_sha": "e6c236a654ec7740b5a6500138fbc8f61c7b2383",
      "merged_red_prs": 0,
-     "nondeterministic": true,
-     "rerun_rescues": 2,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
      "same_head_disagreements": 0
     }
    },
@@ -6633,27 +7190,13 @@
   },
   {
    "disposition": "OBSERVED",
-   "evidence": {
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 4,
-     "latest_age_days": 1.0,
-     "latest_pr": 1109,
-     "latest_sha": "54eb5314ac50915aa38e6e7b99d0195c3448506f",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    }
-   },
+   "evidence": {},
    "incumbent": false,
    "name": "W377 Topic Census ACK and Reuse",
    "node20_uses": [],
    "path": ".github/workflows/w377-topic-exchange.yml",
-   "proposed_disposition": "ENFORCED",
    "reasons": [
-    "OWNER_PROMOTION_PENDING"
+    "NO_TERMINAL_EVIDENCE"
    ],
    "trigger": {
     "branches": null,
@@ -6672,10 +7215,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 6,
-     "latest_age_days": 1.0,
-     "latest_pr": 1110,
-     "latest_sha": "607723d448e28ca0187395d4437ed33621f1435d",
+     "green_streak": 1,
+     "latest_age_days": 47.3,
+     "latest_pr": 1223,
+     "latest_sha": "d4e2f6c6a9f9a40eaac1ef3b75e8db8d097a6443",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -6686,9 +7229,9 @@
    "name": "W378 P1 Six-Topic Two-Wave Fan-In",
    "node20_uses": [],
    "path": ".github/workflows/w378-topic-wave-scale.yml",
-   "proposed_disposition": "ENFORCED",
    "reasons": [
-    "OWNER_PROMOTION_PENDING"
+    "NOT_EXERCISED_RECENTLY",
+    "GREEN_STREAK_SHORT"
    ],
    "trigger": {
     "branches": null,
@@ -6704,27 +7247,56 @@
   },
   {
    "disposition": "OBSERVED",
-   "evidence": {
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 5,
-     "latest_age_days": 1.0,
-     "latest_pr": 1109,
-     "latest_sha": "54eb5314ac50915aa38e6e7b99d0195c3448506f",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    }
-   },
+   "evidence": {},
    "incumbent": false,
    "name": "W378 Topic Wave Graph Pilot",
    "node20_uses": [],
    "path": ".github/workflows/w378-topic-wave.yml",
-   "proposed_disposition": "ENFORCED",
    "reasons": [
-    "OWNER_PROMOTION_PENDING"
+    "NO_TERMINAL_EVIDENCE"
+   ],
+   "trigger": {
+    "branches": null,
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+   ]
+  },
+  {
+   "disposition": "OBSERVED",
+   "evidence": {},
+   "incumbent": false,
+   "name": "W379 Lane Lifecycle Evidence Matrix",
+   "node20_uses": [],
+   "path": ".github/workflows/w379-lane-lifecycle.yml",
+   "reasons": [
+    "NO_TERMINAL_EVIDENCE"
+   ],
+   "trigger": {
+    "branches": null,
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
+   ]
+  },
+  {
+   "disposition": "OBSERVED",
+   "evidence": {},
+   "incumbent": false,
+   "name": "W380 Lane Lifecycle SIPOC DAG",
+   "node20_uses": [],
+   "path": ".github/workflows/w380-lane-process-graph.yml",
+   "reasons": [
+    "NO_TERMINAL_EVIDENCE"
    ],
    "trigger": {
     "branches": null,
@@ -6744,10 +7316,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 6,
-     "latest_age_days": 1.0,
-     "latest_pr": 1109,
-     "latest_sha": "54eb5314ac50915aa38e6e7b99d0195c3448506f",
+     "green_streak": 1,
+     "latest_age_days": 47.3,
+     "latest_pr": 1223,
+     "latest_sha": "d4e2f6c6a9f9a40eaac1ef3b75e8db8d097a6443",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -6755,12 +7327,34 @@
     }
    },
    "incumbent": false,
-   "name": "W379 Lane Lifecycle Evidence Matrix",
+   "name": "W380 P2 Bounded Topic Train",
    "node20_uses": [],
-   "path": ".github/workflows/w379-lane-lifecycle.yml",
-   "proposed_disposition": "ENFORCED",
+   "path": ".github/workflows/w380-topic-train.yml",
    "reasons": [
-    "OWNER_PROMOTION_PENDING"
+    "NOT_EXERCISED_RECENTLY",
+    "GREEN_STREAK_SHORT"
+   ],
+   "trigger": {
+    "branches": null,
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+   ]
+  },
+  {
+   "disposition": "OBSERVED",
+   "evidence": {},
+   "incumbent": false,
+   "name": "W381 Adaptive Pulse Tempo (read-only)",
+   "node20_uses": [],
+   "path": ".github/workflows/w381-adaptive-pulse-tempo.yml",
+   "reasons": [
+    "NO_TERMINAL_EVIDENCE"
    ],
    "trigger": {
     "branches": null,
@@ -6776,117 +7370,11 @@
   {
    "disposition": "OBSERVED",
    "evidence": {
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 6,
-     "latest_age_days": 1.0,
-     "latest_pr": 1109,
-     "latest_sha": "54eb5314ac50915aa38e6e7b99d0195c3448506f",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    }
-   },
-   "incumbent": false,
-   "name": "W380 Lane Lifecycle SIPOC DAG",
-   "node20_uses": [],
-   "path": ".github/workflows/w380-lane-process-graph.yml",
-   "proposed_disposition": "ENFORCED",
-   "reasons": [
-    "OWNER_PROMOTION_PENDING"
-   ],
-   "trigger": {
-    "branches": null,
-    "filter": "PATHS",
-    "pull_request": true,
-    "types": null
-   },
-   "uses": [
-    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
-    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
-    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
-   ]
-  },
-  {
-   "disposition": "OBSERVED",
-   "evidence": {
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 4,
-     "latest_age_days": 1.0,
-     "latest_pr": 1110,
-     "latest_sha": "607723d448e28ca0187395d4437ed33621f1435d",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    }
-   },
-   "incumbent": false,
-   "name": "W380 P2 Bounded Topic Train",
-   "node20_uses": [],
-   "path": ".github/workflows/w380-topic-train.yml",
-   "proposed_disposition": "ENFORCED",
-   "reasons": [
-    "OWNER_PROMOTION_PENDING"
-   ],
-   "trigger": {
-    "branches": null,
-    "filter": "PATHS",
-    "pull_request": true,
-    "types": null
-   },
-   "uses": [
-    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
-    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
-    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
-   ]
-  },
-  {
-   "disposition": "OBSERVED",
-   "evidence": {
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 0.5,
-     "latest_pr": 1111,
-     "latest_sha": "b868b4107372b1c0c3fb7958f71be1bd22118c89",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    }
-   },
-   "incumbent": false,
-   "name": "W381 Adaptive Pulse Tempo (read-only)",
-   "node20_uses": [],
-   "path": ".github/workflows/w381-adaptive-pulse-tempo.yml",
-   "reasons": [
-    "GREEN_STREAK_SHORT"
-   ],
-   "trigger": {
-    "branches": null,
-    "filter": "PATHS",
-    "pull_request": true,
-    "types": null
-   },
-   "uses": [
-    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
-    "actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97"
-   ]
-  },
-  {
-   "disposition": "OBSERVED",
-   "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 14.8,
+     "latest_age_days": 70.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -6920,9 +7408,9 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 2,
-     "latest_age_days": 2.0,
-     "latest_pr": 1101,
-     "latest_sha": "f50e409754badd9c427fe75f841898eeb64306f3",
+     "latest_age_days": 42.3,
+     "latest_pr": 1226,
+     "latest_sha": "0e7db2b69367e764ce7a4f3a1851af530e384f78",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -6933,9 +7421,79 @@
    "name": "Workstation Dashboards Offline QA",
    "node20_uses": [],
    "path": ".github/workflows/workstation-dashboards-qa.yml",
-   "proposed_disposition": "ENFORCED",
    "reasons": [
-    "OWNER_PROMOTION_PENDING"
+    "NOT_EXERCISED_RECENTLY"
+   ],
+   "trigger": {
+    "branches": null,
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
+   ]
+  },
+  {
+   "disposition": "OBSERVED",
+   "evidence": {
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 47.9,
+     "latest_pr": 1175,
+     "latest_sha": "10c93e2268e62ab8584f8e915d60c3707116f81d",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    }
+   },
+   "incumbent": false,
+   "name": "Workstation Mermaid Native Render QA",
+   "node20_uses": [],
+   "path": ".github/workflows/workstation-mermaid-qa.yml",
+   "reasons": [
+    "NOT_EXERCISED_RECENTLY",
+    "GREEN_STREAK_SHORT"
+   ],
+   "trigger": {
+    "branches": null,
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+   ]
+  },
+  {
+   "disposition": "OBSERVED",
+   "evidence": {
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 46.4,
+     "latest_pr": 1225,
+     "latest_sha": "f4db7e5c521029b413d0009f5c88b1e48870a967",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    }
+   },
+   "incumbent": false,
+   "name": "Workstation Tools Offline QA",
+   "node20_uses": [],
+   "path": ".github/workflows/workstation-tools-qa.yml",
+   "reasons": [
+    "NOT_EXERCISED_RECENTLY",
+    "GREEN_STREAK_SHORT"
    ],
    "trigger": {
     "branches": null,
@@ -6950,30 +7508,30 @@
   },
   {
    "demotion_candidate": [
-    "NONDETERMINISTIC_PR"
+    "NONDETERMINISTIC_MASTER"
    ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 200,
-     "latest_age_days": 0.0,
-     "latest_sha": "4945eec0470a1d400fe19fbbf453618d74c23995",
-     "nondeterministic": false,
+     "green_streak": 199,
+     "latest_age_days": 2.5,
+     "latest_sha": "98c1cf171c69b415b86960fba38c028ce20b08b9",
+     "nondeterministic": true,
      "rerun_rescues": 0,
-     "same_head_disagreements": 0
+     "same_head_disagreements": 1
     },
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 74,
-     "latest_age_days": 0.0,
-     "latest_pr": 1120,
-     "latest_sha": "0b75a1e59b996e52c0eb7ed91e57b84fcc8987fa",
+     "green_streak": 52,
+     "latest_age_days": 2.5,
+     "latest_pr": 1324,
+     "latest_sha": "bd1bdbf5c8da7ce283e8a851b4648f9f8f36f93c",
      "merged_red_prs": 0,
-     "nondeterministic": true,
-     "rerun_rescues": 2,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
      "same_head_disagreements": 0
     }
    },
@@ -7001,55 +7559,38 @@
  ],
  "generated_from": {
   "master_lane": {
-   "digest_sha256": "efde230937fb64694bdde8ba84402bda98fa1a303ed469dff2a07390ec76e510",
-   "observed_at_utc": "2026-11-04T08:53:55Z",
+   "digest_sha256": "89bd18172f3d684bef00719a80708758df9eac6b75cd4a404823eb2640b6d1d6",
+   "observed_at_utc": "2026-12-29T19:50:19Z",
    "schema": "gogreen.red_trace.v1",
    "window": {
-    "oldest_run_at": "2025-10-29T11:37:24Z",
-    "runs": 6586,
+    "oldest_run_at": "2026-05-14T12:01:34Z",
+    "runs": 7796,
     "truncated": true,
-    "truncated_workflows": 21
+    "truncated_workflows": 28
    }
   },
   "pr_lane": {
-   "digest_sha256": "6276c98f4084ba721baabc2c3f57dba575a410ae0787406457795e152afef11d",
-   "observed_at_utc": "2026-11-04T08:55:37Z",
+   "digest_sha256": "e43f65d6bad25c924d8080f41c5fcd6d19371330eca238d82c4eb9ce28e92ac5",
+   "observed_at_utc": "2026-12-29T19:51:42Z",
    "schema": "gogreen.red_trace.pr_lane.v1",
    "window": {
     "merged_prs": 100,
-    "newest_merged_at": "2026-11-04T08:49:43Z",
-    "oldest_merged_at": "2026-10-30T08:26:16Z",
-    "runs_premerge": 1024
+    "newest_merged_at": "2026-12-29T19:40:53Z",
+    "oldest_merged_at": "2026-11-11T21:43:39Z",
+    "runs_premerge": 900
    }
   },
-  "previous_ledger_sha256": "709de944ad3f9ea69473a7cd6c63d3042d6b64daa2288d8bd936b9f694dd7b2a"
+  "previous_ledger_sha256": "c3cd1e0eac3beebed77a17303c83513b9b6ffdd91b98251168557f7e51e963e6"
  },
- "ledger_sha256": "c3cd1e0eac3beebed77a17303c83513b9b6ffdd91b98251168557f7e51e963e6",
+ "ledger_sha256": "63157345d552d8ad496d25b98d3efb7f8a11a0188900c04c086d5679df83d934",
  "owner_review_hold": {
   "held_paths": [
-   ".github/workflows/ci-bundle-shadow.yml",
-   ".github/workflows/code-maroon-runner.yml",
-   ".github/workflows/code-purple-cbq-ch-bd-pulse.yml",
-   ".github/workflows/gogreen-root-frontier.yml",
-   ".github/workflows/gogreen-sipoc-scale-gate.yml",
-   ".github/workflows/hv03-local-custody-qa.yml",
-   ".github/workflows/jade-crew-slowburn.yml",
-   ".github/workflows/jade-devops-census.yml",
-   ".github/workflows/master-input-runtime.yml",
-   ".github/workflows/missioncontrol-slowburn-coverage.yml",
-   ".github/workflows/taxonomy-admission-audit.yml",
-   ".github/workflows/w377-topic-exchange.yml",
-   ".github/workflows/w378-topic-wave-scale.yml",
-   ".github/workflows/w378-topic-wave.yml",
-   ".github/workflows/w379-lane-lifecycle.yml",
-   ".github/workflows/w380-lane-process-graph.yml",
-   ".github/workflows/w380-topic-train.yml",
-   ".github/workflows/workstation-dashboards-qa.yml"
+   ".github/workflows/code-maroon-runner.yml"
   ],
   "merge_authorized": false,
-  "new_entries": 21,
-  "old_entries": 181,
-  "previous_ledger_sha256": "709de944ad3f9ea69473a7cd6c63d3042d6b64daa2288d8bd936b9f694dd7b2a",
+  "new_entries": 15,
+  "old_entries": 202,
+  "previous_ledger_sha256": "c3cd1e0eac3beebed77a17303c83513b9b6ffdd91b98251168557f7e51e963e6",
   "root_closure_credit": 0,
   "state": "PROPOSED_NOT_ADMITTED"
  },
@@ -7062,34 +7603,29 @@
  "runtime_debt": {
   "node20_refs": [],
   "node20_workflows": 0,
-  "unresolved_refs": [
-   "actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
-   "actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d",
-   "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
-   "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
-   "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
-   "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
-   "actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9",
-   "ruby/setup-ruby@de492cf36cbab201753d720ce4f4e336cd688c94"
-  ]
+  "unresolved_refs": []
  },
  "runtimes": {
+  "actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9": "node24",
   "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683": "node20",
   "actions/checkout@11d5960a326750d5838078e36cf38b85af677262": "node20",
   "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1": "node24",
   "actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09": "node24",
   "actions/checkout@v4": "node20",
   "actions/checkout@v7.0.1": "node24",
+  "actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d": "node24",
   "actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b": "UNRESOLVED",
   "actions/configure-pages@v5": "node20",
-  "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "UNRESOLVED",
+  "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346": "node24",
   "actions/deploy-pages@v4": "node20",
-  "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333": "UNRESOLVED",
+  "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333": "node24",
   "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093": "node20",
   "actions/download-artifact@v4": "node20",
   "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020": "node20",
+  "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1": "node24",
   "actions/setup-node@v4": "node20",
   "actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97": "node24",
+  "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0": "node24",
   "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065": "node20",
   "actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1": "UNRESOLVED",
   "actions/setup-python@v5": "node20",
@@ -7102,9 +7638,12 @@
   "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02": "node20",
   "actions/upload-artifact@v4": "node20",
   "actions/upload-artifact@v7.0.2": "node24",
-  "actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9": "UNRESOLVED",
+  "actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9": "composite",
   "actions/upload-pages-artifact@v3": "composite",
+  "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc": "node24",
+  "docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069": "node24",
   "ruby/setup-ruby@26e5b7d197ebf60545ee9667bcbace0be11ccaec": "UNRESOLVED",
+  "ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199": "node24",
   "ruby/setup-ruby@v1": "node24"
  },
  "schema": "gogreen.required_gate.admission.v1"
