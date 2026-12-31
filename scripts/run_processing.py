@@ -142,6 +142,9 @@ def summarize(output_dir: Path) -> bool:
             sort_keys=True,
         )
     )
+    if not summary.get("total_files"):
+        print("No .pptx files in the input folder: nothing was processed", file=sys.stderr)
+        return False
     return summary.get("failed", 0) == 0
 
 
