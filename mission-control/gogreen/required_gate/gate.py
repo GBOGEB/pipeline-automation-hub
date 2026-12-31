@@ -314,14 +314,15 @@ def classification_gaps(root: Path, changed: list, policy: dict, universe: list)
         return []  # no ledger to compare with
     listed = policy["entries"]
     gaps = []
-    if ADMISSION in changed:
+    truncated = len(changed) >= MAX_PR_FILES  # the list may hide a ledger or workflow edit: check everything
+    if truncated or ADMISSION in changed:
         try:
             listed = policy_from_doc(json.loads((Path(root) / ADMISSION).read_text(encoding="utf-8")), "head")["entries"]
         except (OSError, ValueError, TypeError, AttributeError) as e:
             return [{"workflow": ADMISSION, "reason": f"the ledger in this PR is unreadable or invalid: {str(e)[:160]}"}]
         gaps = [{"workflow": w, "reason": "this PR removes its ledger entry but keeps the file"}
                 for w in universe if w in policy["entries"] and w not in listed]
-    touched = universe if len(changed) >= MAX_PR_FILES else [w for w in universe if w in set(changed)]
+    touched = universe if truncated else [w for w in universe if w in set(changed)]
     return gaps + [{"workflow": w, "reason": f"added or edited here but not in the ledger; run: {ADMIT_NEW}"}
                    for w in touched if w not in listed and w not in policy["entries"]]
 

@@ -323,9 +323,14 @@ class ClassificationGuard(unittest.TestCase):
             with self.subTest(kw=kw):
                 self.assertEqual(self.judge([g.ADMISSION], **kw)[:2], (g.FAIL, [g.ADMISSION]))
 
-    def test_truncated_file_list_judges_every_workflow(self):
+    def test_truncated_file_list_judges_every_workflow_and_the_ledger(self):
         with mock.patch.object(g, "MAX_PR_FILES", 1):
-            self.assertEqual(self.judge(["x"], base=("a",))[0], g.FAIL)
+            self.assertEqual(self.judge(["x"], base=("a",), head=("a",))[:2], (g.FAIL, [self.W + "b.yml"]))
+            self.assertEqual(self.judge(["x"], head=("a", "b"))[:2], (g.PASS, []))
+            # the ledger edit itself can be the part of the list that was cut off
+            self.assertEqual(self.judge(["x"], head=("a",))[:2], (g.FAIL, [self.W + "b.yml"]))
+            for kw in ({"raw": "{"}, {}):
+                self.assertEqual(self.judge(["x"], **kw)[:2], (g.FAIL, [g.ADMISSION]))
 
     def test_bootstrap_policy_has_nothing_to_compare(self):
         self.assertEqual(g.classification_gaps(ROOT, [self.W + "zz.yml"], g.bootstrap_policy(), [self.W + "zz.yml"]), [])
