@@ -8,6 +8,8 @@ pwsh ./mission-control/pipeline_runtime/Run-MasterInputPipeline.ps1 -Open      #
 pwsh ./mission-control/pipeline_runtime/Run-MasterInputPipeline.ps1 -InPlace   # real refresh of app/public/outputs, review with git diff
 pwsh ./mission-control/pipeline_runtime/Run-MasterInputPipeline.ps1 -ExcelInput .\plan.xlsx
 ```
+Presentations are not kept in this repository. Put your own in `app/public/master_input/` or pass `-InputDir`; CI generates samples with `sample_inputs.py`.
+
 (Python-only: `python mission-control/pipeline_runtime/harness.py --report-dir <dir> [--in-place]`.)
 
 | Question | Where in the receipt / report |

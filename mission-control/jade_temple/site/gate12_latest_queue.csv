@@ -1,0 +1,253 @@
+rank,repository,pillar,status,readiness,blocked_by,owner,action,source_sha,evidence,reason
+1,Cohort 01,H01,PASS,COMPLETE,,Repository owner,Refresh HEAD and Git object census; pin source identity.,,,Evidence retained in canonical source
+1,Cohort 01,H02,PASS,COMPLETE,,Repository maintainer,"Deep-census source, docs, config, tests, binaries and orphan/zero-test files; classify disposition.",,,Evidence retained in canonical source
+1,Cohort 01,H03,UNKNOWN,READY,,Engineering/release owner,"Approve source authority, acceptance criteria, completeness and semantic-quality defects.",,,Evidence retained in canonical source
+1,Cohort 01,H04,PASS,COMPLETE,,Build/DevOps owner,"Run independent clean checkout/build, dependency audit, formatters and deterministic replay.",,,Evidence retained in canonical source
+1,Cohort 01,H05,PASS,COMPLETE,,Test owner,"Repair native first-red, add tests for untested code; count statement/branch/asset populations.",,,Evidence retained in canonical source
+1,Cohort 01,H06,PASS,COMPLETE,,Integration/operations owner,"Run cross-module smoke, deployment dry-run, negative paths and recovery tests.",,,Evidence retained in canonical source
+1,Cohort 01,H07,UNKNOWN,READY,,Security owner,"Qualify CodeQL languages, supply chain, dependency and vulnerability scans with first-red lineage.",,,Evidence retained in canonical source
+1,Cohort 01,H08,UNKNOWN,READY,,Repository owner,Activate enforceable branch rules and run failing unmerged canary after policy change.,,,Evidence retained in canonical source
+1,Cohort 01,H09,UNKNOWN,WAIT_DEPENDENCY,H08,Repository owner/reviewer,Capture eligible review or signed waiver receipts; reject stale/other-head reviews.,,,Evidence retained in canonical source
+1,Cohort 01,H10,UNKNOWN,READY,,Code/test quality owner,"Reduce zero-tested critical assets, expand branch and negative-path tests, compare matched denominators.",,,Evidence retained in canonical source
+1,Cohort 01,H11,UNKNOWN,READY,,Pages/content owner,"Build central cockpit, KPI/BD/discovery views; hash-stage with single publisher; verify hosted GET parity.",,,Evidence retained in canonical source
+1,Cohort 01,H12,UNKNOWN,WAIT_DEPENDENCY,H03|H07|H08|H09|H10|H11,Release and runtime owner,"Exercise deploy/rollback/runbook, verify operational logs/alerts, capture owner release decision.",,,Evidence retained in canonical source
+2,Cohort 02,H01,PASS,COMPLETE,,Repository owner,Refresh HEAD and Git object census; pin source identity.,,,Evidence retained in canonical source
+2,Cohort 02,H02,PASS,COMPLETE,,Repository maintainer,"Deep-census source, docs, config, tests, binaries and orphan/zero-test files; classify disposition.",,,Evidence retained in canonical source
+2,Cohort 02,H03,UNKNOWN,READY,,Engineering/release owner,"Approve source authority, acceptance criteria, completeness and semantic-quality defects.",,,Evidence retained in canonical source
+2,Cohort 02,H04,PASS,COMPLETE,,Build/DevOps owner,"Run independent clean checkout/build, dependency audit, formatters and deterministic replay.",,,Evidence retained in canonical source
+2,Cohort 02,H05,PASS,COMPLETE,,Test owner,"Repair native first-red, add tests for untested code; count statement/branch/asset populations.",,,Evidence retained in canonical source
+2,Cohort 02,H06,PASS,COMPLETE,,Integration/operations owner,"Run cross-module smoke, deployment dry-run, negative paths and recovery tests.",,,Evidence retained in canonical source
+2,Cohort 02,H07,UNKNOWN,READY,,Security owner,"Qualify CodeQL languages, supply chain, dependency and vulnerability scans with first-red lineage.",,,Evidence retained in canonical source
+2,Cohort 02,H08,UNKNOWN,READY,,Repository owner,Activate enforceable branch rules and run failing unmerged canary after policy change.,,,Evidence retained in canonical source
+2,Cohort 02,H09,UNKNOWN,WAIT_DEPENDENCY,H08,Repository owner/reviewer,Capture eligible review or signed waiver receipts; reject stale/other-head reviews.,,,Evidence retained in canonical source
+2,Cohort 02,H10,UNKNOWN,READY,,Code/test quality owner,"Reduce zero-tested critical assets, expand branch and negative-path tests, compare matched denominators.",,,Evidence retained in canonical source
+2,Cohort 02,H11,UNKNOWN,READY,,Pages/content owner,"Build central cockpit, KPI/BD/discovery views; hash-stage with single publisher; verify hosted GET parity.",,,Evidence retained in canonical source
+2,Cohort 02,H12,UNKNOWN,WAIT_DEPENDENCY,H03|H07|H08|H09|H10|H11,Release and runtime owner,"Exercise deploy/rollback/runbook, verify operational logs/alerts, capture owner release decision.",,,Evidence retained in canonical source
+3,Cohort 03,H01,PASS,COMPLETE,,Repository owner,Refresh HEAD and Git object census; pin source identity.,,,Evidence retained in canonical source
+3,Cohort 03,H02,PASS,COMPLETE,,Repository maintainer,"Deep-census source, docs, config, tests, binaries and orphan/zero-test files; classify disposition.",,,Evidence retained in canonical source
+3,Cohort 03,H03,UNKNOWN,READY,,Engineering/release owner,"Approve source authority, acceptance criteria, completeness and semantic-quality defects.",,,Evidence retained in canonical source
+3,Cohort 03,H04,PASS,COMPLETE,,Build/DevOps owner,"Run independent clean checkout/build, dependency audit, formatters and deterministic replay.",,,Evidence retained in canonical source
+3,Cohort 03,H05,PASS,COMPLETE,,Test owner,"Repair native first-red, add tests for untested code; count statement/branch/asset populations.",,,Evidence retained in canonical source
+3,Cohort 03,H06,PASS,COMPLETE,,Integration/operations owner,"Run cross-module smoke, deployment dry-run, negative paths and recovery tests.",,,Evidence retained in canonical source
+3,Cohort 03,H07,UNKNOWN,READY,,Security owner,"Qualify CodeQL languages, supply chain, dependency and vulnerability scans with first-red lineage.",,,Evidence retained in canonical source
+3,Cohort 03,H08,UNKNOWN,READY,,Repository owner,Activate enforceable branch rules and run failing unmerged canary after policy change.,,,Evidence retained in canonical source
+3,Cohort 03,H09,UNKNOWN,WAIT_DEPENDENCY,H08,Repository owner/reviewer,Capture eligible review or signed waiver receipts; reject stale/other-head reviews.,,,Evidence retained in canonical source
+3,Cohort 03,H10,UNKNOWN,READY,,Code/test quality owner,"Reduce zero-tested critical assets, expand branch and negative-path tests, compare matched denominators.",,,Evidence retained in canonical source
+3,Cohort 03,H11,UNKNOWN,READY,,Pages/content owner,"Build central cockpit, KPI/BD/discovery views; hash-stage with single publisher; verify hosted GET parity.",,,Evidence retained in canonical source
+3,Cohort 03,H12,UNKNOWN,WAIT_DEPENDENCY,H03|H07|H08|H09|H10|H11,Release and runtime owner,"Exercise deploy/rollback/runbook, verify operational logs/alerts, capture owner release decision.",,,Evidence retained in canonical source
+4,Cohort 04,H01,PASS,COMPLETE,,Repository owner,Refresh HEAD and Git object census; pin source identity.,,,Evidence retained in canonical source
+4,Cohort 04,H02,PASS,COMPLETE,,Repository maintainer,"Deep-census source, docs, config, tests, binaries and orphan/zero-test files; classify disposition.",,,Evidence retained in canonical source
+4,Cohort 04,H03,UNKNOWN,READY,,Engineering/release owner,"Approve source authority, acceptance criteria, completeness and semantic-quality defects.",,,Evidence retained in canonical source
+4,Cohort 04,H04,PASS,COMPLETE,,Build/DevOps owner,"Run independent clean checkout/build, dependency audit, formatters and deterministic replay.",,,Evidence retained in canonical source
+4,Cohort 04,H05,PASS,COMPLETE,,Test owner,"Repair native first-red, add tests for untested code; count statement/branch/asset populations.",,,Evidence retained in canonical source
+4,Cohort 04,H06,PASS,COMPLETE,,Integration/operations owner,"Run cross-module smoke, deployment dry-run, negative paths and recovery tests.",,,Evidence retained in canonical source
+4,Cohort 04,H07,UNKNOWN,READY,,Security owner,"Qualify CodeQL languages, supply chain, dependency and vulnerability scans with first-red lineage.",,,Evidence retained in canonical source
+4,Cohort 04,H08,UNKNOWN,READY,,Repository owner,Activate enforceable branch rules and run failing unmerged canary after policy change.,,,Evidence retained in canonical source
+4,Cohort 04,H09,UNKNOWN,WAIT_DEPENDENCY,H08,Repository owner/reviewer,Capture eligible review or signed waiver receipts; reject stale/other-head reviews.,,,Evidence retained in canonical source
+4,Cohort 04,H10,UNKNOWN,READY,,Code/test quality owner,"Reduce zero-tested critical assets, expand branch and negative-path tests, compare matched denominators.",,,Evidence retained in canonical source
+4,Cohort 04,H11,UNKNOWN,READY,,Pages/content owner,"Build central cockpit, KPI/BD/discovery views; hash-stage with single publisher; verify hosted GET parity.",,,Evidence retained in canonical source
+4,Cohort 04,H12,UNKNOWN,WAIT_DEPENDENCY,H03|H07|H08|H09|H10|H11,Release and runtime owner,"Exercise deploy/rollback/runbook, verify operational logs/alerts, capture owner release decision.",,,Evidence retained in canonical source
+5,Cohort 05,H01,PASS,COMPLETE,,Repository owner,Refresh HEAD and Git object census; pin source identity.,,,Evidence retained in canonical source
+5,Cohort 05,H02,PASS,COMPLETE,,Repository maintainer,"Deep-census source, docs, config, tests, binaries and orphan/zero-test files; classify disposition.",,,Evidence retained in canonical source
+5,Cohort 05,H03,UNKNOWN,READY,,Engineering/release owner,"Approve source authority, acceptance criteria, completeness and semantic-quality defects.",,,Evidence retained in canonical source
+5,Cohort 05,H04,PASS,COMPLETE,,Build/DevOps owner,"Run independent clean checkout/build, dependency audit, formatters and deterministic replay.",,,Evidence retained in canonical source
+5,Cohort 05,H05,PASS,COMPLETE,,Test owner,"Repair native first-red, add tests for untested code; count statement/branch/asset populations.",,,Evidence retained in canonical source
+5,Cohort 05,H06,PASS,COMPLETE,,Integration/operations owner,"Run cross-module smoke, deployment dry-run, negative paths and recovery tests.",,,Evidence retained in canonical source
+5,Cohort 05,H07,UNKNOWN,READY,,Security owner,"Qualify CodeQL languages, supply chain, dependency and vulnerability scans with first-red lineage.",,,Evidence retained in canonical source
+5,Cohort 05,H08,UNKNOWN,READY,,Repository owner,Activate enforceable branch rules and run failing unmerged canary after policy change.,,,Evidence retained in canonical source
+5,Cohort 05,H09,UNKNOWN,WAIT_DEPENDENCY,H08,Repository owner/reviewer,Capture eligible review or signed waiver receipts; reject stale/other-head reviews.,,,Evidence retained in canonical source
+5,Cohort 05,H10,UNKNOWN,READY,,Code/test quality owner,"Reduce zero-tested critical assets, expand branch and negative-path tests, compare matched denominators.",,,Evidence retained in canonical source
+5,Cohort 05,H11,UNKNOWN,READY,,Pages/content owner,"Build central cockpit, KPI/BD/discovery views; hash-stage with single publisher; verify hosted GET parity.",,,Evidence retained in canonical source
+5,Cohort 05,H12,UNKNOWN,WAIT_DEPENDENCY,H03|H07|H08|H09|H10|H11,Release and runtime owner,"Exercise deploy/rollback/runbook, verify operational logs/alerts, capture owner release decision.",,,Evidence retained in canonical source
+6,Cohort 06,H01,UNOBSERVED,READY,,Repository owner,Refresh HEAD and Git object census; pin source identity.,,,
+6,Cohort 06,H02,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository maintainer,"Deep-census source, docs, config, tests, binaries and orphan/zero-test files; classify disposition.",,,
+6,Cohort 06,H03,UNOBSERVED,WAIT_DEPENDENCY,H02,Engineering/release owner,"Approve source authority, acceptance criteria, completeness and semantic-quality defects.",,,
+6,Cohort 06,H04,UNOBSERVED,WAIT_DEPENDENCY,H02,Build/DevOps owner,"Run independent clean checkout/build, dependency audit, formatters and deterministic replay.",,,
+6,Cohort 06,H05,UNOBSERVED,WAIT_DEPENDENCY,H04,Test owner,"Repair native first-red, add tests for untested code; count statement/branch/asset populations.",,,
+6,Cohort 06,H06,UNOBSERVED,WAIT_DEPENDENCY,H04,Integration/operations owner,"Run cross-module smoke, deployment dry-run, negative paths and recovery tests.",,,
+6,Cohort 06,H07,UNOBSERVED,WAIT_DEPENDENCY,H04,Security owner,"Qualify CodeQL languages, supply chain, dependency and vulnerability scans with first-red lineage.",,,
+6,Cohort 06,H08,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository owner,Activate enforceable branch rules and run failing unmerged canary after policy change.,,,
+6,Cohort 06,H09,UNOBSERVED,WAIT_DEPENDENCY,H08,Repository owner/reviewer,Capture eligible review or signed waiver receipts; reject stale/other-head reviews.,,,
+6,Cohort 06,H10,UNOBSERVED,WAIT_DEPENDENCY,H05,Code/test quality owner,"Reduce zero-tested critical assets, expand branch and negative-path tests, compare matched denominators.",,,
+6,Cohort 06,H11,UNOBSERVED,WAIT_DEPENDENCY,H05,Pages/content owner,"Build central cockpit, KPI/BD/discovery views; hash-stage with single publisher; verify hosted GET parity.",,,
+6,Cohort 06,H12,UNOBSERVED,WAIT_DEPENDENCY,H03|H06|H07|H08|H09|H10|H11,Release and runtime owner,"Exercise deploy/rollback/runbook, verify operational logs/alerts, capture owner release decision.",,,
+7,Cohort 07,H01,UNOBSERVED,READY,,Repository owner,Refresh HEAD and Git object census; pin source identity.,,,
+7,Cohort 07,H02,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository maintainer,"Deep-census source, docs, config, tests, binaries and orphan/zero-test files; classify disposition.",,,
+7,Cohort 07,H03,UNOBSERVED,WAIT_DEPENDENCY,H02,Engineering/release owner,"Approve source authority, acceptance criteria, completeness and semantic-quality defects.",,,
+7,Cohort 07,H04,UNOBSERVED,WAIT_DEPENDENCY,H02,Build/DevOps owner,"Run independent clean checkout/build, dependency audit, formatters and deterministic replay.",,,
+7,Cohort 07,H05,UNOBSERVED,WAIT_DEPENDENCY,H04,Test owner,"Repair native first-red, add tests for untested code; count statement/branch/asset populations.",,,
+7,Cohort 07,H06,UNOBSERVED,WAIT_DEPENDENCY,H04,Integration/operations owner,"Run cross-module smoke, deployment dry-run, negative paths and recovery tests.",,,
+7,Cohort 07,H07,UNOBSERVED,WAIT_DEPENDENCY,H04,Security owner,"Qualify CodeQL languages, supply chain, dependency and vulnerability scans with first-red lineage.",,,
+7,Cohort 07,H08,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository owner,Activate enforceable branch rules and run failing unmerged canary after policy change.,,,
+7,Cohort 07,H09,UNOBSERVED,WAIT_DEPENDENCY,H08,Repository owner/reviewer,Capture eligible review or signed waiver receipts; reject stale/other-head reviews.,,,
+7,Cohort 07,H10,UNOBSERVED,WAIT_DEPENDENCY,H05,Code/test quality owner,"Reduce zero-tested critical assets, expand branch and negative-path tests, compare matched denominators.",,,
+7,Cohort 07,H11,UNOBSERVED,WAIT_DEPENDENCY,H05,Pages/content owner,"Build central cockpit, KPI/BD/discovery views; hash-stage with single publisher; verify hosted GET parity.",,,
+7,Cohort 07,H12,UNOBSERVED,WAIT_DEPENDENCY,H03|H06|H07|H08|H09|H10|H11,Release and runtime owner,"Exercise deploy/rollback/runbook, verify operational logs/alerts, capture owner release decision.",,,
+8,Cohort 08,H01,UNOBSERVED,READY,,Repository owner,Refresh HEAD and Git object census; pin source identity.,,,
+8,Cohort 08,H02,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository maintainer,"Deep-census source, docs, config, tests, binaries and orphan/zero-test files; classify disposition.",,,
+8,Cohort 08,H03,UNOBSERVED,WAIT_DEPENDENCY,H02,Engineering/release owner,"Approve source authority, acceptance criteria, completeness and semantic-quality defects.",,,
+8,Cohort 08,H04,UNOBSERVED,WAIT_DEPENDENCY,H02,Build/DevOps owner,"Run independent clean checkout/build, dependency audit, formatters and deterministic replay.",,,
+8,Cohort 08,H05,UNOBSERVED,WAIT_DEPENDENCY,H04,Test owner,"Repair native first-red, add tests for untested code; count statement/branch/asset populations.",,,
+8,Cohort 08,H06,UNOBSERVED,WAIT_DEPENDENCY,H04,Integration/operations owner,"Run cross-module smoke, deployment dry-run, negative paths and recovery tests.",,,
+8,Cohort 08,H07,UNOBSERVED,WAIT_DEPENDENCY,H04,Security owner,"Qualify CodeQL languages, supply chain, dependency and vulnerability scans with first-red lineage.",,,
+8,Cohort 08,H08,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository owner,Activate enforceable branch rules and run failing unmerged canary after policy change.,,,
+8,Cohort 08,H09,UNOBSERVED,WAIT_DEPENDENCY,H08,Repository owner/reviewer,Capture eligible review or signed waiver receipts; reject stale/other-head reviews.,,,
+8,Cohort 08,H10,UNOBSERVED,WAIT_DEPENDENCY,H05,Code/test quality owner,"Reduce zero-tested critical assets, expand branch and negative-path tests, compare matched denominators.",,,
+8,Cohort 08,H11,UNOBSERVED,WAIT_DEPENDENCY,H05,Pages/content owner,"Build central cockpit, KPI/BD/discovery views; hash-stage with single publisher; verify hosted GET parity.",,,
+8,Cohort 08,H12,UNOBSERVED,WAIT_DEPENDENCY,H03|H06|H07|H08|H09|H10|H11,Release and runtime owner,"Exercise deploy/rollback/runbook, verify operational logs/alerts, capture owner release decision.",,,
+9,Cohort 09,H01,UNOBSERVED,READY,,Repository owner,Refresh HEAD and Git object census; pin source identity.,,,
+9,Cohort 09,H02,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository maintainer,"Deep-census source, docs, config, tests, binaries and orphan/zero-test files; classify disposition.",,,
+9,Cohort 09,H03,UNOBSERVED,WAIT_DEPENDENCY,H02,Engineering/release owner,"Approve source authority, acceptance criteria, completeness and semantic-quality defects.",,,
+9,Cohort 09,H04,UNOBSERVED,WAIT_DEPENDENCY,H02,Build/DevOps owner,"Run independent clean checkout/build, dependency audit, formatters and deterministic replay.",,,
+9,Cohort 09,H05,UNOBSERVED,WAIT_DEPENDENCY,H04,Test owner,"Repair native first-red, add tests for untested code; count statement/branch/asset populations.",,,
+9,Cohort 09,H06,UNOBSERVED,WAIT_DEPENDENCY,H04,Integration/operations owner,"Run cross-module smoke, deployment dry-run, negative paths and recovery tests.",,,
+9,Cohort 09,H07,UNOBSERVED,WAIT_DEPENDENCY,H04,Security owner,"Qualify CodeQL languages, supply chain, dependency and vulnerability scans with first-red lineage.",,,
+9,Cohort 09,H08,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository owner,Activate enforceable branch rules and run failing unmerged canary after policy change.,,,
+9,Cohort 09,H09,UNOBSERVED,WAIT_DEPENDENCY,H08,Repository owner/reviewer,Capture eligible review or signed waiver receipts; reject stale/other-head reviews.,,,
+9,Cohort 09,H10,UNOBSERVED,WAIT_DEPENDENCY,H05,Code/test quality owner,"Reduce zero-tested critical assets, expand branch and negative-path tests, compare matched denominators.",,,
+9,Cohort 09,H11,UNOBSERVED,WAIT_DEPENDENCY,H05,Pages/content owner,"Build central cockpit, KPI/BD/discovery views; hash-stage with single publisher; verify hosted GET parity.",,,
+9,Cohort 09,H12,UNOBSERVED,WAIT_DEPENDENCY,H03|H06|H07|H08|H09|H10|H11,Release and runtime owner,"Exercise deploy/rollback/runbook, verify operational logs/alerts, capture owner release decision.",,,
+10,Cohort 10,H01,UNOBSERVED,READY,,Repository owner,Refresh HEAD and Git object census; pin source identity.,,,
+10,Cohort 10,H02,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository maintainer,"Deep-census source, docs, config, tests, binaries and orphan/zero-test files; classify disposition.",,,
+10,Cohort 10,H03,UNOBSERVED,WAIT_DEPENDENCY,H02,Engineering/release owner,"Approve source authority, acceptance criteria, completeness and semantic-quality defects.",,,
+10,Cohort 10,H04,UNOBSERVED,WAIT_DEPENDENCY,H02,Build/DevOps owner,"Run independent clean checkout/build, dependency audit, formatters and deterministic replay.",,,
+10,Cohort 10,H05,UNOBSERVED,WAIT_DEPENDENCY,H04,Test owner,"Repair native first-red, add tests for untested code; count statement/branch/asset populations.",,,
+10,Cohort 10,H06,UNOBSERVED,WAIT_DEPENDENCY,H04,Integration/operations owner,"Run cross-module smoke, deployment dry-run, negative paths and recovery tests.",,,
+10,Cohort 10,H07,UNOBSERVED,WAIT_DEPENDENCY,H04,Security owner,"Qualify CodeQL languages, supply chain, dependency and vulnerability scans with first-red lineage.",,,
+10,Cohort 10,H08,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository owner,Activate enforceable branch rules and run failing unmerged canary after policy change.,,,
+10,Cohort 10,H09,UNOBSERVED,WAIT_DEPENDENCY,H08,Repository owner/reviewer,Capture eligible review or signed waiver receipts; reject stale/other-head reviews.,,,
+10,Cohort 10,H10,UNOBSERVED,WAIT_DEPENDENCY,H05,Code/test quality owner,"Reduce zero-tested critical assets, expand branch and negative-path tests, compare matched denominators.",,,
+10,Cohort 10,H11,UNOBSERVED,WAIT_DEPENDENCY,H05,Pages/content owner,"Build central cockpit, KPI/BD/discovery views; hash-stage with single publisher; verify hosted GET parity.",,,
+10,Cohort 10,H12,UNOBSERVED,WAIT_DEPENDENCY,H03|H06|H07|H08|H09|H10|H11,Release and runtime owner,"Exercise deploy/rollback/runbook, verify operational logs/alerts, capture owner release decision.",,,
+11,Cohort 11,H01,UNOBSERVED,READY,,Repository owner,Refresh HEAD and Git object census; pin source identity.,,,
+11,Cohort 11,H02,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository maintainer,"Deep-census source, docs, config, tests, binaries and orphan/zero-test files; classify disposition.",,,
+11,Cohort 11,H03,UNOBSERVED,WAIT_DEPENDENCY,H02,Engineering/release owner,"Approve source authority, acceptance criteria, completeness and semantic-quality defects.",,,
+11,Cohort 11,H04,UNOBSERVED,WAIT_DEPENDENCY,H02,Build/DevOps owner,"Run independent clean checkout/build, dependency audit, formatters and deterministic replay.",,,
+11,Cohort 11,H05,UNOBSERVED,WAIT_DEPENDENCY,H04,Test owner,"Repair native first-red, add tests for untested code; count statement/branch/asset populations.",,,
+11,Cohort 11,H06,UNOBSERVED,WAIT_DEPENDENCY,H04,Integration/operations owner,"Run cross-module smoke, deployment dry-run, negative paths and recovery tests.",,,
+11,Cohort 11,H07,UNOBSERVED,WAIT_DEPENDENCY,H04,Security owner,"Qualify CodeQL languages, supply chain, dependency and vulnerability scans with first-red lineage.",,,
+11,Cohort 11,H08,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository owner,Activate enforceable branch rules and run failing unmerged canary after policy change.,,,
+11,Cohort 11,H09,UNOBSERVED,WAIT_DEPENDENCY,H08,Repository owner/reviewer,Capture eligible review or signed waiver receipts; reject stale/other-head reviews.,,,
+11,Cohort 11,H10,UNOBSERVED,WAIT_DEPENDENCY,H05,Code/test quality owner,"Reduce zero-tested critical assets, expand branch and negative-path tests, compare matched denominators.",,,
+11,Cohort 11,H11,UNOBSERVED,WAIT_DEPENDENCY,H05,Pages/content owner,"Build central cockpit, KPI/BD/discovery views; hash-stage with single publisher; verify hosted GET parity.",,,
+11,Cohort 11,H12,UNOBSERVED,WAIT_DEPENDENCY,H03|H06|H07|H08|H09|H10|H11,Release and runtime owner,"Exercise deploy/rollback/runbook, verify operational logs/alerts, capture owner release decision.",,,
+12,Cohort 12,H01,UNOBSERVED,READY,,Repository owner,Refresh HEAD and Git object census; pin source identity.,,,
+12,Cohort 12,H02,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository maintainer,"Deep-census source, docs, config, tests, binaries and orphan/zero-test files; classify disposition.",,,
+12,Cohort 12,H03,UNOBSERVED,WAIT_DEPENDENCY,H02,Engineering/release owner,"Approve source authority, acceptance criteria, completeness and semantic-quality defects.",,,
+12,Cohort 12,H04,UNOBSERVED,WAIT_DEPENDENCY,H02,Build/DevOps owner,"Run independent clean checkout/build, dependency audit, formatters and deterministic replay.",,,
+12,Cohort 12,H05,UNOBSERVED,WAIT_DEPENDENCY,H04,Test owner,"Repair native first-red, add tests for untested code; count statement/branch/asset populations.",,,
+12,Cohort 12,H06,UNOBSERVED,WAIT_DEPENDENCY,H04,Integration/operations owner,"Run cross-module smoke, deployment dry-run, negative paths and recovery tests.",,,
+12,Cohort 12,H07,UNOBSERVED,WAIT_DEPENDENCY,H04,Security owner,"Qualify CodeQL languages, supply chain, dependency and vulnerability scans with first-red lineage.",,,
+12,Cohort 12,H08,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository owner,Activate enforceable branch rules and run failing unmerged canary after policy change.,,,
+12,Cohort 12,H09,UNOBSERVED,WAIT_DEPENDENCY,H08,Repository owner/reviewer,Capture eligible review or signed waiver receipts; reject stale/other-head reviews.,,,
+12,Cohort 12,H10,UNOBSERVED,WAIT_DEPENDENCY,H05,Code/test quality owner,"Reduce zero-tested critical assets, expand branch and negative-path tests, compare matched denominators.",,,
+12,Cohort 12,H11,UNOBSERVED,WAIT_DEPENDENCY,H05,Pages/content owner,"Build central cockpit, KPI/BD/discovery views; hash-stage with single publisher; verify hosted GET parity.",,,
+12,Cohort 12,H12,UNOBSERVED,WAIT_DEPENDENCY,H03|H06|H07|H08|H09|H10|H11,Release and runtime owner,"Exercise deploy/rollback/runbook, verify operational logs/alerts, capture owner release decision.",,,
+13,Cohort 13,H01,UNOBSERVED,READY,,Repository owner,Refresh HEAD and Git object census; pin source identity.,,,
+13,Cohort 13,H02,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository maintainer,"Deep-census source, docs, config, tests, binaries and orphan/zero-test files; classify disposition.",,,
+13,Cohort 13,H03,UNOBSERVED,WAIT_DEPENDENCY,H02,Engineering/release owner,"Approve source authority, acceptance criteria, completeness and semantic-quality defects.",,,
+13,Cohort 13,H04,UNOBSERVED,WAIT_DEPENDENCY,H02,Build/DevOps owner,"Run independent clean checkout/build, dependency audit, formatters and deterministic replay.",,,
+13,Cohort 13,H05,UNOBSERVED,WAIT_DEPENDENCY,H04,Test owner,"Repair native first-red, add tests for untested code; count statement/branch/asset populations.",,,
+13,Cohort 13,H06,UNOBSERVED,WAIT_DEPENDENCY,H04,Integration/operations owner,"Run cross-module smoke, deployment dry-run, negative paths and recovery tests.",,,
+13,Cohort 13,H07,UNOBSERVED,WAIT_DEPENDENCY,H04,Security owner,"Qualify CodeQL languages, supply chain, dependency and vulnerability scans with first-red lineage.",,,
+13,Cohort 13,H08,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository owner,Activate enforceable branch rules and run failing unmerged canary after policy change.,,,
+13,Cohort 13,H09,UNOBSERVED,WAIT_DEPENDENCY,H08,Repository owner/reviewer,Capture eligible review or signed waiver receipts; reject stale/other-head reviews.,,,
+13,Cohort 13,H10,UNOBSERVED,WAIT_DEPENDENCY,H05,Code/test quality owner,"Reduce zero-tested critical assets, expand branch and negative-path tests, compare matched denominators.",,,
+13,Cohort 13,H11,UNOBSERVED,WAIT_DEPENDENCY,H05,Pages/content owner,"Build central cockpit, KPI/BD/discovery views; hash-stage with single publisher; verify hosted GET parity.",,,
+13,Cohort 13,H12,UNOBSERVED,WAIT_DEPENDENCY,H03|H06|H07|H08|H09|H10|H11,Release and runtime owner,"Exercise deploy/rollback/runbook, verify operational logs/alerts, capture owner release decision.",,,
+14,Cohort 14,H01,UNOBSERVED,READY,,Repository owner,Refresh HEAD and Git object census; pin source identity.,,,
+14,Cohort 14,H02,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository maintainer,"Deep-census source, docs, config, tests, binaries and orphan/zero-test files; classify disposition.",,,
+14,Cohort 14,H03,UNOBSERVED,WAIT_DEPENDENCY,H02,Engineering/release owner,"Approve source authority, acceptance criteria, completeness and semantic-quality defects.",,,
+14,Cohort 14,H04,UNOBSERVED,WAIT_DEPENDENCY,H02,Build/DevOps owner,"Run independent clean checkout/build, dependency audit, formatters and deterministic replay.",,,
+14,Cohort 14,H05,UNOBSERVED,WAIT_DEPENDENCY,H04,Test owner,"Repair native first-red, add tests for untested code; count statement/branch/asset populations.",,,
+14,Cohort 14,H06,UNOBSERVED,WAIT_DEPENDENCY,H04,Integration/operations owner,"Run cross-module smoke, deployment dry-run, negative paths and recovery tests.",,,
+14,Cohort 14,H07,UNOBSERVED,WAIT_DEPENDENCY,H04,Security owner,"Qualify CodeQL languages, supply chain, dependency and vulnerability scans with first-red lineage.",,,
+14,Cohort 14,H08,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository owner,Activate enforceable branch rules and run failing unmerged canary after policy change.,,,
+14,Cohort 14,H09,UNOBSERVED,WAIT_DEPENDENCY,H08,Repository owner/reviewer,Capture eligible review or signed waiver receipts; reject stale/other-head reviews.,,,
+14,Cohort 14,H10,UNOBSERVED,WAIT_DEPENDENCY,H05,Code/test quality owner,"Reduce zero-tested critical assets, expand branch and negative-path tests, compare matched denominators.",,,
+14,Cohort 14,H11,UNOBSERVED,WAIT_DEPENDENCY,H05,Pages/content owner,"Build central cockpit, KPI/BD/discovery views; hash-stage with single publisher; verify hosted GET parity.",,,
+14,Cohort 14,H12,UNOBSERVED,WAIT_DEPENDENCY,H03|H06|H07|H08|H09|H10|H11,Release and runtime owner,"Exercise deploy/rollback/runbook, verify operational logs/alerts, capture owner release decision.",,,
+15,Cohort 15,H01,UNOBSERVED,READY,,Repository owner,Refresh HEAD and Git object census; pin source identity.,,,
+15,Cohort 15,H02,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository maintainer,"Deep-census source, docs, config, tests, binaries and orphan/zero-test files; classify disposition.",,,
+15,Cohort 15,H03,UNOBSERVED,WAIT_DEPENDENCY,H02,Engineering/release owner,"Approve source authority, acceptance criteria, completeness and semantic-quality defects.",,,
+15,Cohort 15,H04,UNOBSERVED,WAIT_DEPENDENCY,H02,Build/DevOps owner,"Run independent clean checkout/build, dependency audit, formatters and deterministic replay.",,,
+15,Cohort 15,H05,UNOBSERVED,WAIT_DEPENDENCY,H04,Test owner,"Repair native first-red, add tests for untested code; count statement/branch/asset populations.",,,
+15,Cohort 15,H06,UNOBSERVED,WAIT_DEPENDENCY,H04,Integration/operations owner,"Run cross-module smoke, deployment dry-run, negative paths and recovery tests.",,,
+15,Cohort 15,H07,UNOBSERVED,WAIT_DEPENDENCY,H04,Security owner,"Qualify CodeQL languages, supply chain, dependency and vulnerability scans with first-red lineage.",,,
+15,Cohort 15,H08,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository owner,Activate enforceable branch rules and run failing unmerged canary after policy change.,,,
+15,Cohort 15,H09,UNOBSERVED,WAIT_DEPENDENCY,H08,Repository owner/reviewer,Capture eligible review or signed waiver receipts; reject stale/other-head reviews.,,,
+15,Cohort 15,H10,UNOBSERVED,WAIT_DEPENDENCY,H05,Code/test quality owner,"Reduce zero-tested critical assets, expand branch and negative-path tests, compare matched denominators.",,,
+15,Cohort 15,H11,UNOBSERVED,WAIT_DEPENDENCY,H05,Pages/content owner,"Build central cockpit, KPI/BD/discovery views; hash-stage with single publisher; verify hosted GET parity.",,,
+15,Cohort 15,H12,UNOBSERVED,WAIT_DEPENDENCY,H03|H06|H07|H08|H09|H10|H11,Release and runtime owner,"Exercise deploy/rollback/runbook, verify operational logs/alerts, capture owner release decision.",,,
+16,Cohort 16,H01,UNOBSERVED,READY,,Repository owner,Refresh HEAD and Git object census; pin source identity.,,,
+16,Cohort 16,H02,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository maintainer,"Deep-census source, docs, config, tests, binaries and orphan/zero-test files; classify disposition.",,,
+16,Cohort 16,H03,UNOBSERVED,WAIT_DEPENDENCY,H02,Engineering/release owner,"Approve source authority, acceptance criteria, completeness and semantic-quality defects.",,,
+16,Cohort 16,H04,UNOBSERVED,WAIT_DEPENDENCY,H02,Build/DevOps owner,"Run independent clean checkout/build, dependency audit, formatters and deterministic replay.",,,
+16,Cohort 16,H05,UNOBSERVED,WAIT_DEPENDENCY,H04,Test owner,"Repair native first-red, add tests for untested code; count statement/branch/asset populations.",,,
+16,Cohort 16,H06,UNOBSERVED,WAIT_DEPENDENCY,H04,Integration/operations owner,"Run cross-module smoke, deployment dry-run, negative paths and recovery tests.",,,
+16,Cohort 16,H07,UNOBSERVED,WAIT_DEPENDENCY,H04,Security owner,"Qualify CodeQL languages, supply chain, dependency and vulnerability scans with first-red lineage.",,,
+16,Cohort 16,H08,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository owner,Activate enforceable branch rules and run failing unmerged canary after policy change.,,,
+16,Cohort 16,H09,UNOBSERVED,WAIT_DEPENDENCY,H08,Repository owner/reviewer,Capture eligible review or signed waiver receipts; reject stale/other-head reviews.,,,
+16,Cohort 16,H10,UNOBSERVED,WAIT_DEPENDENCY,H05,Code/test quality owner,"Reduce zero-tested critical assets, expand branch and negative-path tests, compare matched denominators.",,,
+16,Cohort 16,H11,UNOBSERVED,WAIT_DEPENDENCY,H05,Pages/content owner,"Build central cockpit, KPI/BD/discovery views; hash-stage with single publisher; verify hosted GET parity.",,,
+16,Cohort 16,H12,UNOBSERVED,WAIT_DEPENDENCY,H03|H06|H07|H08|H09|H10|H11,Release and runtime owner,"Exercise deploy/rollback/runbook, verify operational logs/alerts, capture owner release decision.",,,
+17,Cohort 17,H01,UNOBSERVED,READY,,Repository owner,Refresh HEAD and Git object census; pin source identity.,,,
+17,Cohort 17,H02,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository maintainer,"Deep-census source, docs, config, tests, binaries and orphan/zero-test files; classify disposition.",,,
+17,Cohort 17,H03,UNOBSERVED,WAIT_DEPENDENCY,H02,Engineering/release owner,"Approve source authority, acceptance criteria, completeness and semantic-quality defects.",,,
+17,Cohort 17,H04,UNOBSERVED,WAIT_DEPENDENCY,H02,Build/DevOps owner,"Run independent clean checkout/build, dependency audit, formatters and deterministic replay.",,,
+17,Cohort 17,H05,UNOBSERVED,WAIT_DEPENDENCY,H04,Test owner,"Repair native first-red, add tests for untested code; count statement/branch/asset populations.",,,
+17,Cohort 17,H06,UNOBSERVED,WAIT_DEPENDENCY,H04,Integration/operations owner,"Run cross-module smoke, deployment dry-run, negative paths and recovery tests.",,,
+17,Cohort 17,H07,UNOBSERVED,WAIT_DEPENDENCY,H04,Security owner,"Qualify CodeQL languages, supply chain, dependency and vulnerability scans with first-red lineage.",,,
+17,Cohort 17,H08,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository owner,Activate enforceable branch rules and run failing unmerged canary after policy change.,,,
+17,Cohort 17,H09,UNOBSERVED,WAIT_DEPENDENCY,H08,Repository owner/reviewer,Capture eligible review or signed waiver receipts; reject stale/other-head reviews.,,,
+17,Cohort 17,H10,UNOBSERVED,WAIT_DEPENDENCY,H05,Code/test quality owner,"Reduce zero-tested critical assets, expand branch and negative-path tests, compare matched denominators.",,,
+17,Cohort 17,H11,UNOBSERVED,WAIT_DEPENDENCY,H05,Pages/content owner,"Build central cockpit, KPI/BD/discovery views; hash-stage with single publisher; verify hosted GET parity.",,,
+17,Cohort 17,H12,UNOBSERVED,WAIT_DEPENDENCY,H03|H06|H07|H08|H09|H10|H11,Release and runtime owner,"Exercise deploy/rollback/runbook, verify operational logs/alerts, capture owner release decision.",,,
+18,Cohort 18,H01,UNOBSERVED,READY,,Repository owner,Refresh HEAD and Git object census; pin source identity.,,,
+18,Cohort 18,H02,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository maintainer,"Deep-census source, docs, config, tests, binaries and orphan/zero-test files; classify disposition.",,,
+18,Cohort 18,H03,UNOBSERVED,WAIT_DEPENDENCY,H02,Engineering/release owner,"Approve source authority, acceptance criteria, completeness and semantic-quality defects.",,,
+18,Cohort 18,H04,UNOBSERVED,WAIT_DEPENDENCY,H02,Build/DevOps owner,"Run independent clean checkout/build, dependency audit, formatters and deterministic replay.",,,
+18,Cohort 18,H05,UNOBSERVED,WAIT_DEPENDENCY,H04,Test owner,"Repair native first-red, add tests for untested code; count statement/branch/asset populations.",,,
+18,Cohort 18,H06,UNOBSERVED,WAIT_DEPENDENCY,H04,Integration/operations owner,"Run cross-module smoke, deployment dry-run, negative paths and recovery tests.",,,
+18,Cohort 18,H07,UNOBSERVED,WAIT_DEPENDENCY,H04,Security owner,"Qualify CodeQL languages, supply chain, dependency and vulnerability scans with first-red lineage.",,,
+18,Cohort 18,H08,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository owner,Activate enforceable branch rules and run failing unmerged canary after policy change.,,,
+18,Cohort 18,H09,UNOBSERVED,WAIT_DEPENDENCY,H08,Repository owner/reviewer,Capture eligible review or signed waiver receipts; reject stale/other-head reviews.,,,
+18,Cohort 18,H10,UNOBSERVED,WAIT_DEPENDENCY,H05,Code/test quality owner,"Reduce zero-tested critical assets, expand branch and negative-path tests, compare matched denominators.",,,
+18,Cohort 18,H11,UNOBSERVED,WAIT_DEPENDENCY,H05,Pages/content owner,"Build central cockpit, KPI/BD/discovery views; hash-stage with single publisher; verify hosted GET parity.",,,
+18,Cohort 18,H12,UNOBSERVED,WAIT_DEPENDENCY,H03|H06|H07|H08|H09|H10|H11,Release and runtime owner,"Exercise deploy/rollback/runbook, verify operational logs/alerts, capture owner release decision.",,,
+19,Cohort 19,H01,UNOBSERVED,READY,,Repository owner,Refresh HEAD and Git object census; pin source identity.,,,
+19,Cohort 19,H02,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository maintainer,"Deep-census source, docs, config, tests, binaries and orphan/zero-test files; classify disposition.",,,
+19,Cohort 19,H03,UNOBSERVED,WAIT_DEPENDENCY,H02,Engineering/release owner,"Approve source authority, acceptance criteria, completeness and semantic-quality defects.",,,
+19,Cohort 19,H04,UNOBSERVED,WAIT_DEPENDENCY,H02,Build/DevOps owner,"Run independent clean checkout/build, dependency audit, formatters and deterministic replay.",,,
+19,Cohort 19,H05,UNOBSERVED,WAIT_DEPENDENCY,H04,Test owner,"Repair native first-red, add tests for untested code; count statement/branch/asset populations.",,,
+19,Cohort 19,H06,UNOBSERVED,WAIT_DEPENDENCY,H04,Integration/operations owner,"Run cross-module smoke, deployment dry-run, negative paths and recovery tests.",,,
+19,Cohort 19,H07,UNOBSERVED,WAIT_DEPENDENCY,H04,Security owner,"Qualify CodeQL languages, supply chain, dependency and vulnerability scans with first-red lineage.",,,
+19,Cohort 19,H08,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository owner,Activate enforceable branch rules and run failing unmerged canary after policy change.,,,
+19,Cohort 19,H09,UNOBSERVED,WAIT_DEPENDENCY,H08,Repository owner/reviewer,Capture eligible review or signed waiver receipts; reject stale/other-head reviews.,,,
+19,Cohort 19,H10,UNOBSERVED,WAIT_DEPENDENCY,H05,Code/test quality owner,"Reduce zero-tested critical assets, expand branch and negative-path tests, compare matched denominators.",,,
+19,Cohort 19,H11,UNOBSERVED,WAIT_DEPENDENCY,H05,Pages/content owner,"Build central cockpit, KPI/BD/discovery views; hash-stage with single publisher; verify hosted GET parity.",,,
+19,Cohort 19,H12,UNOBSERVED,WAIT_DEPENDENCY,H03|H06|H07|H08|H09|H10|H11,Release and runtime owner,"Exercise deploy/rollback/runbook, verify operational logs/alerts, capture owner release decision.",,,
+20,Cohort 20,H01,UNOBSERVED,READY,,Repository owner,Refresh HEAD and Git object census; pin source identity.,,,
+20,Cohort 20,H02,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository maintainer,"Deep-census source, docs, config, tests, binaries and orphan/zero-test files; classify disposition.",,,
+20,Cohort 20,H03,UNOBSERVED,WAIT_DEPENDENCY,H02,Engineering/release owner,"Approve source authority, acceptance criteria, completeness and semantic-quality defects.",,,
+20,Cohort 20,H04,UNOBSERVED,WAIT_DEPENDENCY,H02,Build/DevOps owner,"Run independent clean checkout/build, dependency audit, formatters and deterministic replay.",,,
+20,Cohort 20,H05,UNOBSERVED,WAIT_DEPENDENCY,H04,Test owner,"Repair native first-red, add tests for untested code; count statement/branch/asset populations.",,,
+20,Cohort 20,H06,UNOBSERVED,WAIT_DEPENDENCY,H04,Integration/operations owner,"Run cross-module smoke, deployment dry-run, negative paths and recovery tests.",,,
+20,Cohort 20,H07,UNOBSERVED,WAIT_DEPENDENCY,H04,Security owner,"Qualify CodeQL languages, supply chain, dependency and vulnerability scans with first-red lineage.",,,
+20,Cohort 20,H08,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository owner,Activate enforceable branch rules and run failing unmerged canary after policy change.,,,
+20,Cohort 20,H09,UNOBSERVED,WAIT_DEPENDENCY,H08,Repository owner/reviewer,Capture eligible review or signed waiver receipts; reject stale/other-head reviews.,,,
+20,Cohort 20,H10,UNOBSERVED,WAIT_DEPENDENCY,H05,Code/test quality owner,"Reduce zero-tested critical assets, expand branch and negative-path tests, compare matched denominators.",,,
+20,Cohort 20,H11,UNOBSERVED,WAIT_DEPENDENCY,H05,Pages/content owner,"Build central cockpit, KPI/BD/discovery views; hash-stage with single publisher; verify hosted GET parity.",,,
+20,Cohort 20,H12,UNOBSERVED,WAIT_DEPENDENCY,H03|H06|H07|H08|H09|H10|H11,Release and runtime owner,"Exercise deploy/rollback/runbook, verify operational logs/alerts, capture owner release decision.",,,
+21,Cohort 21,H01,UNOBSERVED,READY,,Repository owner,Refresh HEAD and Git object census; pin source identity.,,,
+21,Cohort 21,H02,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository maintainer,"Deep-census source, docs, config, tests, binaries and orphan/zero-test files; classify disposition.",,,
+21,Cohort 21,H03,UNOBSERVED,WAIT_DEPENDENCY,H02,Engineering/release owner,"Approve source authority, acceptance criteria, completeness and semantic-quality defects.",,,
+21,Cohort 21,H04,UNOBSERVED,WAIT_DEPENDENCY,H02,Build/DevOps owner,"Run independent clean checkout/build, dependency audit, formatters and deterministic replay.",,,
+21,Cohort 21,H05,UNOBSERVED,WAIT_DEPENDENCY,H04,Test owner,"Repair native first-red, add tests for untested code; count statement/branch/asset populations.",,,
+21,Cohort 21,H06,UNOBSERVED,WAIT_DEPENDENCY,H04,Integration/operations owner,"Run cross-module smoke, deployment dry-run, negative paths and recovery tests.",,,
+21,Cohort 21,H07,UNOBSERVED,WAIT_DEPENDENCY,H04,Security owner,"Qualify CodeQL languages, supply chain, dependency and vulnerability scans with first-red lineage.",,,
+21,Cohort 21,H08,UNOBSERVED,WAIT_DEPENDENCY,H01,Repository owner,Activate enforceable branch rules and run failing unmerged canary after policy change.,,,
+21,Cohort 21,H09,UNOBSERVED,WAIT_DEPENDENCY,H08,Repository owner/reviewer,Capture eligible review or signed waiver receipts; reject stale/other-head reviews.,,,
+21,Cohort 21,H10,UNOBSERVED,WAIT_DEPENDENCY,H05,Code/test quality owner,"Reduce zero-tested critical assets, expand branch and negative-path tests, compare matched denominators.",,,
+21,Cohort 21,H11,UNOBSERVED,WAIT_DEPENDENCY,H05,Pages/content owner,"Build central cockpit, KPI/BD/discovery views; hash-stage with single publisher; verify hosted GET parity.",,,
+21,Cohort 21,H12,UNOBSERVED,WAIT_DEPENDENCY,H03|H06|H07|H08|H09|H10|H11,Release and runtime owner,"Exercise deploy/rollback/runbook, verify operational logs/alerts, capture owner release decision.",,,
