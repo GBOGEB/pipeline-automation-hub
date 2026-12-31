@@ -63,6 +63,11 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: "chore(deps-npm)"
+    ignore:
+      # v4 needs a setup migration (@tailwindcss/postcss, CSS config); #1338 broke the CSS build.
+      # Remove this entry in the migration PR.
+      - dependency-name: "tailwindcss"
+        update-types: ["version-update:semver-major"]
     groups:
       npm-app-minor-patch:
         update-types: ["minor", "patch"]
