@@ -11,18 +11,20 @@ exact SHA only, writing a snapshot in the FOCUS5 shape that rolling5.py pins:
        data/FOCUS5_GATE_EVIDENCE_REGISTRY.json (else the workflow that evidenced it
        in the previous pulse) are looked up on the new head: every one success ->
        PASS, any failure -> FAIL, otherwise (not run, cancelled, skipped) ->
-       UNKNOWN. A gate with neither stays UNKNOWN.
+       UNKNOWN. Select the latest attempt, including queued/running runs; an
+       unbound attempt or conflicting equal-time observations stay UNKNOWN.
+       A gate with neither stays UNKNOWN.
   H08  FAIL when the default branch is unprotected. With a pull request rule it is
        PASS only when a receipt in data/FOCUS5_H08_CANARY_RECEIPTS.json re-verifies live
        (tools/h08_canary.py: active ruleset without bypass, the canary's red check still
        required, PR never merged, merge refused 405); otherwise UNKNOWN.
   H10/H11  only the workflows declared for the gate in the registry (no previous-pulse
        fallback); without a declaration the gate is UNKNOWN.
-  H03 H09 H12  tools/gate_evidence.py: owner-signed scope tag, approval by an eligible
+  H03 H07 H09 H12  tools/gate_evidence.py: owner-signed scope tag, clean CodeQL result
+       with an owner-signed acceptance that names the scan run, approval by an eligible
        human other than the PR author on the final head, signed release tag with a
        published release, assets and a rollback target. Each UNKNOWN names what is missing.
-  H07  independent security acceptance -> UNKNOWN here; security runs are recorded,
-       never promoted.
+       For H07 the observed security runs are recorded too; a green run alone never passes.
 
 UNKNOWN is never PASS, and the snapshot grants no release credit.
 
@@ -36,6 +38,7 @@ import importlib.util
 import json
 import re
 import subprocess
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,6 +58,10 @@ RUN_GATES = ("H04", "H05", "H06")
 DECLARED_ONLY_GATES = ("H10", "H11")  # registry declaration required; never inferred from a previous pulse
 SECURITY_RX = re.compile(r"codeql|osv|bandit|security|scorecard|dependency.review|secret", re.I)
 RUN_URL = re.compile(r"/actions/runs/(\d+)")
+
+
+# The one ruleset refusal that is a stable answer, not an observation failure.
+RULESET_PLAN_REFUSAL = re.compile(r"(?=.*HTTP 403)(?=.*(?:Upgrade to GitHub Pro|make this repository public))", re.I)
 
 
 def gh(path: str) -> object:
@@ -115,7 +122,7 @@ def mark_unstarted_failures(repo: str, latest: dict[str, dict], paths, lookup=gh
     which classifies as UNKNOWN, never FAIL or PASS.
 
     Because it proves nothing, it also cannot supersede evidence: when ``history``
-    (completed runs of the path on this SHA, oldest first) holds an earlier run that
+    (attempt-ordered runs of the path on this SHA, oldest first) holds an earlier run that
     did start, that run is the latest evidence instead. Each earlier failure is checked
     the same way, so only a run that executed a step can stand."""
     for path in paths:
@@ -179,6 +186,61 @@ def any_job_started(repo: str, run_id, run_attempt, lookup=gh) -> bool:
         page += 1
 
 
+def attempt_started(run: dict) -> datetime | None:
+    """Time of the observed attempt, never the first attempt for a rerun."""
+    attempt = run.get("run_attempt")
+    if type(attempt) is not int or attempt < 1:
+        return None
+    stamp = run.get("run_started_at")
+    if stamp is None and attempt == 1:
+        stamp = run.get("created_at")
+    if not isinstance(stamp, str):
+        return None
+    try:
+        dt = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return dt if dt.tzinfo is not None else None
+
+
+def ordered_attempts(runs: list[dict]) -> dict[str, list[dict]]:
+    """Per-path attempt chronology; unresolved ordering cannot inherit green."""
+    grouped: dict[str, list[dict]] = {}
+    for run in runs:
+        grouped.setdefault(run["path"], []).append(run)
+    history = {}
+    for path, group in grouped.items():
+        by_time: dict[datetime, list[dict]] = {}
+        unbound = []
+        for run in group:
+            stamp = attempt_started(run)
+            if stamp is None:
+                unbound.append(run)
+            else:
+                by_time.setdefault(stamp, []).append(run)
+        if unbound:
+            # An unordered attempt could supersede a completed green.
+            history[path] = [dict(min(unbound, key=lambda r: r["id"]),
+                                  conclusion="attempt_time_unknown")]
+            continue
+        ordered = []
+        for stamp, candidates in sorted(by_time.items()):
+            selected = max(candidates, key=lambda r: r["id"])
+            states = {(r["status"], r.get("conclusion")) for r in candidates}
+            if states == {("completed", "failure")}:
+                # A tied failure may have executed even if another tied run was
+                # refused. Keep all candidates until attempt-specific job checks.
+                ordered.extend(sorted(candidates, key=lambda r: r["id"]))
+                continue
+            if len(states) != 1:
+                selected = dict(selected, conclusion="attempt_order_ambiguous")
+            elif selected["status"] != "completed":
+                selected = dict(selected, conclusion="not_completed")
+            ordered.append(selected)
+        history[path] = ordered
+    return history
+
+
 def classify_run(conclusion: str | None) -> str:
     return {"success": "PASS", "failure": "FAIL"}.get(conclusion or "", "UNKNOWN")
 
@@ -219,12 +281,8 @@ def observe_repo(repo: str, prev_row: dict | None, lookup=gh, declared: dict[str
     gate("H03", *GE.evaluate_h03(repo, sha, tags, lookup))
 
     runs = head_runs(repo, sha, lookup)
-    latest: dict[str, dict] = {}
-    history: dict[str, list[dict]] = {}
-    for run in sorted(runs, key=lambda r: r["created_at"]):
-        if run["status"] == "completed":
-            latest[run["path"]] = run
-            history.setdefault(run["path"], []).append(run)
+    history = ordered_attempts(runs)
+    latest = {path: ordered[-1] for path, ordered in history.items()}
     declared = declared or {}
     wf = evidence_workflows(prev_row, repo, lookup) if set(RUN_GATES) - set(declared) else {}
     evidence_paths = {p for ps in declared.values() for p in ps} | set(wf.values())
@@ -245,12 +303,28 @@ def observe_repo(repo: str, prev_row: dict | None, lookup=gh, declared: dict[str
             gate(gid, "UNKNOWN", None, "No workflow evidence for this gate in the previous pulse")
 
     security = sorted(f"{p}={r['conclusion']}" for p, r in latest.items() if SECURITY_RX.search(p + r["name"]))
-    gate("H07", "UNKNOWN", None, "Not independently accepted; observed security runs on this SHA: "
+    status, url, why = GE.evaluate_h07(repo, branch, sha, tags, history, lookup)
+    gate("H07", status, url, why + "; observed security runs on this SHA: "
          + (", ".join(security) if security else "none"))
 
     protected = lookup(f"repos/{repo}/branches/{branch}")["protected"]
-    rules = sorted({r["type"] for r in lookup(f"repos/{repo}/rules/branches/{branch}")})
-    if not protected and not rules:
+    try:
+        rules = sorted({r["type"] for r in lookup(f"repos/{repo}/rules/branches/{branch}")})
+    except subprocess.CalledProcessError as exc:
+        # Rulesets unreadable because the plan withholds the feature (GitHub answers 403
+        # "Upgrade to GitHub Pro" for a private repo on a free plan). An unseen ruleset may
+        # still protect the branch, so this is never FAIL, and never PASS: UNKNOWN with the
+        # refusal recorded. Any other failure (expired auth, rate limit, 5xx) is an
+        # observation failure, not data: re-raise so the pulse stops instead of publishing.
+        refusal = " ".join(str(exc.stderr or exc.stdout or exc).split())
+        if not RULESET_PLAN_REFUSAL.search(refusal):
+            raise
+        rules = None
+        refusal = refusal[:160]
+    if rules is None:
+        gate("H08", "UNKNOWN", f"{base}/settings/rules",
+             f"Rulesets unreadable ({refusal}); classic protection={protected}")
+    elif not protected and not rules:
         gate("H08", "FAIL", f"{base}/settings/branches", "Default branch unprotected (no protection, no ruleset)")
     elif "pull_request" in rules:
         status, url, why = H8.evaluate(repo, branch, (canaries or []), lookup)
@@ -313,7 +387,8 @@ def build_snapshot(prev: dict, repos: list[str], date: str, lookup=gh,
     snap = {k: v for k, v in prev.items() if k not in ("rows", "metrics", "source")}
     snap["source"] = dict(prev["source"], observed_date=date, readback="ONE_PULSE_GITHUB_API",
                           release_authority_transfer=False)
-    snap["metrics"] = dict(prev["metrics"], required_gate_total=total, passed=passed, failed=failed,
+    snap["metrics"] = dict(prev["metrics"], required_gate_count_per_repo=12,
+                           required_gate_total=total, passed=passed, failed=failed,
                            unknown=total - passed - failed, verified_completion_pct=round(100 * passed / total, 2),
                            globally_admitted_point_release=None)
     snap["rows"] = rows

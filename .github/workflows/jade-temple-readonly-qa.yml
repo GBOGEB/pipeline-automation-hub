@@ -54,7 +54,7 @@ jobs:
       - name: Contract, adversarial and hash-drift tests
         run: |
           set -euo pipefail
-          python -m pip install --disable-pip-version-check -c mission-control/jade_temple/sprint/requirements-optional.txt coverage
+          python -m pip install --disable-pip-version-check -c mission-control/jade_temple/sprint/requirements-optional.txt coverage pyyaml==6.0.3
           python -m unittest discover -s mission-control/jade_temple/tests -p 'test_*.py' -v \
             2>&1 | tee "$RUNNER_TEMP/jade-nplus2-tests.log"
           python - <<'PYTEST'
@@ -93,6 +93,7 @@ jobs:
           python mission-control/jade_temple/tools/eight_point_contract.py
           python mission-control/jade_temple/site/build_eightpoint.py --check
           python mission-control/jade_temple/tools/rolling5.py --check
+          python mission-control/jade_temple/tools/build_gate12_dov.py --check
           # --strict-pulse stays off until the census and gate snapshot are re-taken in one
           # pulse (cicd_dag.json pulse_alignment.one_pulse); then add it to both lines below.
           python mission-control/jade_temple/tools/cicd_dag.py --check

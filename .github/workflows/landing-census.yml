@@ -1,0 +1,43 @@
+# Weekly census of root landing pages across TOP21 + the landing cohort.
+# Read-only: writes a job summary and an artifact; never commits (bots open PRs, never push to master).
+# Uses only the workflow token: private repositories other than the Hub read UNKNOWN until the owner
+# grants a read token (registry: mission-control/gogreen/token_census/REGISTRY.json).
+name: Landing census
+
+on:
+  schedule:
+    - cron: '41 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      drift_limit:
+        description: Commits since snapshot before a refresh is due
+        default: '100'
+
+permissions:
+  contents: read
+
+jobs:
+  census:
+    name: landing-census
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Census
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRIFT_LIMIT: ${{ inputs.drift_limit || '100' }}
+        run: |
+          python mission-control/landing_gate/landing_census.py --today --drift-limit "$DRIFT_LIMIT" \
+            --out out/LANDING_CENSUS.json --reading out/LANDING_CENSUS_READING.md
+          cat out/LANDING_CENSUS_READING.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: landing-census-${{ github.run_id }}
+          path: out/
+          retention-days: 30
