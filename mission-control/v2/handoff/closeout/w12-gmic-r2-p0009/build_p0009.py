@@ -11,6 +11,8 @@ import time
 import zipfile
 from pathlib import Path
 
+from postmerge_reconcile import HIST, project, verify_manifest, write_projection
+
 HERE = Path(__file__).resolve().parent
 # ZIP's DOS timestamp cannot go below 1980-01-01; it is the reproducible default.
 ZIP_EPOCH = (1980, 1, 1, 0, 0, 0)
@@ -35,8 +37,17 @@ def _zip_entry(name: str, date_time: tuple[int, int, int, int, int, int]) -> zip
 
 
 def build(out: Path, src: Path = HERE) -> Path:
+    source_manifest_bytes = (src / "RELEASE_MANIFEST.json").read_bytes()
+    source_manifest = json.loads(source_manifest_bytes)
+    verify_manifest(source_manifest, src)
+    baseline_bytes = HIST.read_bytes()
+    witness_bytes = (src / "POSTMERGE_WITNESS.json").read_bytes()
+    snapshot = project(json.loads(baseline_bytes), json.loads(witness_bytes))
+    evidence = json.loads((src / "POSTMERGE_AUDIT.json").read_bytes())
+    # One release joins the audit, witness, and frozen B46 projection.  Keep the
+    # source receipt separate from the archive receipt to avoid a name collision.
     out.mkdir(parents=True, exist_ok=True)
-    evidence = json.loads((src / "POSTMERGE_AUDIT.json").read_text(encoding="utf-8"))
+    write_projection(snapshot, out)
     cols = ["number", "head_sha", "merge_commit_sha", "merged_at",
             "fpc_failure_at", "fpc_failure_run", "approved_review_count",
             "historical_outcome"]
@@ -72,11 +83,13 @@ document.getElementById('export').onclick=()=>{const blob=new Blob([JSON.stringi
 draw(current);
 </script></html>""" % data
     (out / "index.html").write_text(page, encoding="utf-8", newline="\n")
-    names = ["POSTMERGE_AUDIT.json", "DAG.json", "DAG.mmd",
-             "README.md", "test_p0009.py", "build_p0009.py"]
-    sources = {name: (src / name).read_bytes() for name in names}
-    sources["PR_MERGE_MATRIX.csv"] = (out / "PR_MERGE_MATRIX.csv").read_bytes()
-    sources["index.html"] = (out / "index.html").read_bytes()
+    sources = {name: (src / name).read_bytes()
+               for name in source_manifest["files_sha256"]}
+    sources["SOURCE_RELEASE_MANIFEST.json"] = source_manifest_bytes
+    sources["baseline/BD_B01_B46_READONLY.json"] = baseline_bytes
+    for name in ("PR_MERGE_MATRIX.csv", "POSTMERGE_PROJECTION.json",
+                 "POSTMERGE_B46.csv", "index.html"):
+        sources[name] = (out / name).read_bytes()
     manifest = {
         "schema": "missioncontrol.gmic_p0009.release.v1",
         "sha256": {key: hashlib.sha256(value).hexdigest()

@@ -106,8 +106,9 @@ def _builder():
 class ReproducibleRelease(unittest.TestCase):
     """Equal sources give byte-equal ZIPs; a changed source changes the hash."""
 
-    SOURCES = ("POSTMERGE_AUDIT.json", "DAG.json", "DAG.mmd",
-               "README.md", "test_p0009.py", "build_p0009.py")
+    SOURCES = tuple(json.loads((HERE / "RELEASE_MANIFEST.json").read_bytes())["files_sha256"]) + (
+        "RELEASE_MANIFEST.json",
+    )
 
     def setUp(self):
         self.builder = _builder()
@@ -148,8 +149,44 @@ class ReproducibleRelease(unittest.TestCase):
         base = self._sha(self.builder.build(self.tmp / "base", src))
         with (src / "README.md").open("a", encoding="utf-8", newline="\n") as stream:
             stream.write("\nchanged\n")
+        with self.assertRaises(ValueError):
+            self.builder.build(self.tmp / "invalid", src)
+        # A newly checksummed release can legitimately carry changed bytes;
+        # unchanged manifests must never bless an altered source.
+        manifest_path = src / "RELEASE_MANIFEST.json"
+        manifest = json.loads(manifest_path.read_bytes())
+        manifest["files_sha256"]["README.md"] = hashlib.sha256(
+            (src / "README.md").read_bytes()).hexdigest()
+        manifest_path.write_text(json.dumps(manifest, sort_keys=True) + "\n",
+                                 encoding="utf-8", newline="\n")
         changed = self._sha(self.builder.build(self.tmp / "changed", src))
         self.assertNotEqual(base, changed)
+
+    def test_converged_release_carries_all_committed_members_and_projection(self):
+        manifest = json.loads((HERE / "RELEASE_MANIFEST.json").read_text(encoding="utf-8"))
+        with zipfile.ZipFile(self.builder.build(self.tmp / "full")) as archive:
+            names = set(archive.namelist())
+            self.assertTrue(set(manifest["files_sha256"]) <= names)
+            self.assertIn("SOURCE_RELEASE_MANIFEST.json", names)
+            self.assertEqual(archive.read("SOURCE_RELEASE_MANIFEST.json"),
+                             (HERE / "RELEASE_MANIFEST.json").read_bytes())
+            projection = json.loads(archive.read("POSTMERGE_PROJECTION.json"))
+            rows = {r["id"]: r for r in projection["historical_unchanged_46"]}
+            self.assertEqual(len(rows), 46)
+            self.assertEqual([x["pr"] for x in rows["B34"]["current_phase_observation"]],
+                             [1175, 1179])
+            self.assertIsNone(projection["current_parent_closure_count_verified"])
+            self.assertFalse(projection["controls"]["authority_transfer"])
+            audit = json.loads(archive.read("POSTMERGE_AUDIT.json"))
+            self.assertEqual(len(audit["rows"]), 10)
+            witness = json.loads(archive.read("POSTMERGE_WITNESS.json"))
+            self.assertEqual(len(witness["commit_observations"]), 8)
+            release = json.loads(archive.read("RELEASE_MANIFEST.json"))
+            self.assertEqual(set(release["sha256"]), names - {"RELEASE_MANIFEST.json"})
+            for name, digest in release["sha256"].items():
+                self.assertEqual(hashlib.sha256(archive.read(name)).hexdigest(), digest)
+            self.assertIn("POSTMERGE_B46.csv", names)
+            self.assertIn("baseline/BD_B01_B46_READONLY.json", names)
 
     def test_source_date_epoch_sets_entry_time_and_is_clamped(self):
         os.environ["SOURCE_DATE_EPOCH"] = "1700000000"  # 2023-11-14T22:13:20Z

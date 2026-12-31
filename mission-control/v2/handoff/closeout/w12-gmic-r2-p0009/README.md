@@ -33,3 +33,5 @@ This is a discrepancy audit, not a claim that any merge must be reverted. The ru
 Build the offline release (ZIP, SHA-256 receipt, CSV, local HTML):
 
 `python mission-control/v2/handoff/closeout/w12-gmic-r2-p0009/build_p0009.py --out ./p0009-release`
+
+The ZIP is the converged offline evidence bundle: all committed manifest members, the original source receipt, the pinned frozen B01–B46 input, the ten-PR audit, eight-PR witness, generated 46-row JSON/CSV and the audit HTML/CSV. The archive receipt hashes every member other than itself. The projection CLI accepts alternate paths only for byte-equivalent canonical manifest/witness and frozen baseline data; it refuses omitted or unbound evidence before writing output. No receipt constitutes independent review or merge admission.

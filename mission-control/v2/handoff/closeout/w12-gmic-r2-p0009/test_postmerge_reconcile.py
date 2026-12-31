@@ -143,6 +143,29 @@ class ReleaseManifestTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify_manifest(manifest, Path(tmp))
 
+    def test_nonempty_manifest_with_omitted_member_rejected(self):
+        manifest = copy.deepcopy(MANIFEST)
+        del manifest["files_sha256"]["POSTMERGE_WITNESS.json"]
+        with self.assertRaises(ValueError):
+            verify_manifest(manifest, HERE)
+
+    def test_unbound_witness_cli_input_rejected(self):
+        import subprocess
+        import sys
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bad = copy.deepcopy(WITNESS)
+            # Valid-shaped alternate mapping but not the committed witness.
+            bad["commit_observations"][0]["b_items"] = ["B01"]
+            path = root / "witness.json"
+            path.write_text(json.dumps(bad), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, "-O", str(HERE / "postmerge_reconcile.py"),
+                 "--witness", str(path), "--out", str(root / "out")],
+                capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse((root / "out" / "POSTMERGE_PROJECTION.json").exists())
+
     def test_nested_or_parent_path_rejected(self):
         for name in ('../README.md', 'sub/README.md', '..'):
             manifest = copy.deepcopy(MANIFEST)

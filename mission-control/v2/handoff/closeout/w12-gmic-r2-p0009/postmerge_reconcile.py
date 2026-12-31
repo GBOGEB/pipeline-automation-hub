@@ -40,15 +40,19 @@ def load_frozen_rows(path: Path = HIST) -> dict:
 def verify_manifest(manifest: dict, base: Path = HERE) -> None:
     """Every manifest member must exist under base and match its sha256; no external or nested paths."""
     files = manifest['files_sha256']
-    if not (files):
-        raise ValueError('empty release manifest')
+    if not isinstance(files, dict) or not files:
+        raise ValueError('empty or invalid release manifest')
+    present = {p.name for p in base.iterdir()
+               if p.is_file() and p.name != MANIFEST.name}
+    if set(files) != present:
+        raise ValueError('release manifest membership differs from committed files')
     for name, digest in files.items():
         if not (name and '/' not in name and '\\' not in name and name not in ('.', '..')):
             raise ValueError(f'bad member {name!r}')
         if not (HEX64.fullmatch(digest)):
             raise ValueError(f'bad digest for {name}')
         target = base / name
-        if not (target.is_file()):
+        if target.is_symlink() or not target.is_file():
             raise ValueError(f'release member missing: {name}')
         actual = hashlib.sha256(target.read_bytes()).hexdigest()
         if not (actual == digest):
@@ -147,20 +151,10 @@ def project(baseline: dict, witness: dict, frozen: dict | None = None) -> dict:
     }
 
 
-def main() -> int:
-    p = argparse.ArgumentParser()
-    p.add_argument('--baseline', type=Path, default=HIST)
-    p.add_argument('--witness', type=Path, default=WITNESS)
-    p.add_argument('--manifest', type=Path, default=MANIFEST)
-    p.add_argument('--out', type=Path, required=True)
-    args = p.parse_args()
-    verify_manifest(json.loads(args.manifest.read_text(encoding='utf-8')), args.manifest.parent)
-    baseline = json.loads(args.baseline.read_text(encoding='utf-8'))
-    witness = json.loads(args.witness.read_text(encoding='utf-8'))
-    snapshot = project(baseline, witness)
-    args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / 'POSTMERGE_PROJECTION.json').write_text(json.dumps(snapshot, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline='\n')
-    with (args.out / 'POSTMERGE_B46.csv').open('w', encoding='utf-8', newline='\n') as fh:
+def write_projection(snapshot: dict, out: Path) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    (out / 'POSTMERGE_PROJECTION.json').write_text(json.dumps(snapshot, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline='\n')
+    with (out / 'POSTMERGE_B46.csv').open('w', encoding='utf-8', newline='\n') as fh:
         writer = csv.writer(fh, lineterminator="\n")
         writer.writerow(['id', 'priority', 'historical_state', 'source_merge_prs', 'current_phase'])
         for row in snapshot['historical_unchanged_46']:
@@ -168,6 +162,28 @@ def main() -> int:
             writer.writerow([row['id'], row['priority'], row['historical_state'],
                              ';'.join(str(x['pr']) for x in witness_rows),
                              ';'.join(x['phase'] for x in witness_rows)])
+
+
+def main() -> int:
+    p = argparse.ArgumentParser()
+    p.add_argument('--baseline', type=Path, default=HIST)
+    p.add_argument('--witness', type=Path, default=WITNESS)
+    p.add_argument('--manifest', type=Path, default=MANIFEST)
+    p.add_argument('--out', type=Path, required=True)
+    args = p.parse_args()
+    manifest_bytes = MANIFEST.read_bytes()
+    if args.manifest.read_bytes() != manifest_bytes:
+        raise ValueError('alternate manifest does not match canonical release manifest')
+    manifest = json.loads(manifest_bytes)
+    verify_manifest(manifest)
+    witness_bytes = args.witness.read_bytes()
+    if hashlib.sha256(witness_bytes).hexdigest() != manifest['files_sha256'][WITNESS.name]:
+        raise ValueError('witness does not match canonical release receipt')
+    baseline_bytes = args.baseline.read_bytes()
+    if git_blob_sha(baseline_bytes) != FROZEN_BLOB:
+        raise ValueError('baseline does not match frozen source blob')
+    snapshot = project(json.loads(baseline_bytes), json.loads(witness_bytes))
+    write_projection(snapshot, args.out)
     return 0
 
 
