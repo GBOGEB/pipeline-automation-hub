@@ -131,6 +131,49 @@ class CheckTests(unittest.TestCase):
         self.assertIn("../outside.md climbs out of the repository", details)
         self.assertEqual(len(details), 3)
 
+    def test_reference_links_reject_missing_paths_anchors_and_escape(self):
+        text = GOOD + "\n[Runbook][runbook] [Jump][] [escape]\n\n[runbook]: missing-runbook.md\n[jump]: #missing-section\n[escape]: ../outside.md\n"
+        details = [e["detail"] for e in LC.check(text, exists(), "main")["errors"]]
+        self.assertIn("missing-runbook.md does not exist", details)
+        self.assertIn("#missing-section", details)
+        self.assertIn("../outside.md climbs out of the repository", details)
+
+    def test_reference_links_resolve_case_whitespace_titles_and_images(self):
+        text = GOOD + """
+[Runbook][Team   Runbook] [Jump][] [tool] ![Diagram][image]
+[external][web] [continued][next]
+
+[team runbook]: <src/tool.py> "runbook"
+[JUMP]: #6-status-and-open-gates
+[tool]: src/tool.py#L3
+[image]: src/tool.py
+[web]: https://example.org
+[next]:
+  src/tool.py
+"""
+        self.assertTrue(LC.check(text, exists(), "main")["pass"])
+        targets = set(LC.links(text))
+        self.assertIn("src/tool.py#L3", targets)
+        self.assertIn("https://example.org", targets)
+
+    def test_reference_only_validates_rendered_uses_first_definition_wins(self):
+        text = GOOD + """
+[tool] [tool](src/tool.py) `[unused]` [undefined]
+[tool]: src/tool.py
+[tool]: missing.md
+[unused]: unused-missing.md
+
+```markdown
+[fenced]
+[fenced]: missing-fenced.md
+```
+"""
+        self.assertTrue(LC.check(text, exists(), "main")["pass"])
+        targets = list(LC.links(text))
+        self.assertNotIn("missing.md", targets)
+        self.assertNotIn("unused-missing.md", targets)
+        self.assertNotIn("missing-fenced.md", targets)
+
     def test_explicit_anchor_and_duplicate_headings(self):
         text = GOOD + '\n<a id="10-next-execution-order"></a>\n### Notes\n### Notes\n[a](#10-next-execution-order) [b](#notes-1)\n'
         self.assertTrue(LC.check(text, exists(), "main")["pass"])
@@ -222,6 +265,13 @@ class CensusTests(unittest.TestCase):
         self.assertNotIn("abc1234", json.dumps(rows["GBOGEB/secret"]))
         self.assertIn("GBOGEB/secret", doc["registry_gaps"])
         self.assertEqual(rows["GBOGEB/secret"]["structure"], "PASS")
+
+    def test_census_detects_reference_style_broken_link(self):
+        repos = self.repos()
+        name = "GBOGEB/good"
+        repos[name]["readme"] = GOOD + "\n[Runbook][r]\n\n[r]: missing.md\n"
+        row = CEN.one(name, CEN.Client(fake_api(repos), None), "2026-11-23", 30)
+        self.assertEqual(row["structure"], "STRUCTURE_FAIL")
 
     def test_unknown_drift_cannot_be_reported_not_due(self):
         repos = self.repos()

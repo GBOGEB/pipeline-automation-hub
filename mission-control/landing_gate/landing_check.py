@@ -43,6 +43,15 @@ SLOTS = [
 DEFAULT_TTL_DAYS = 30
 
 _LINK = re.compile(r"\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+_REFERENCE_DEF = re.compile(
+    r"^ {0,3}\[([^\[\]\n]+)\]:[ \t]*(?:\n[ \t]*)?"
+    r"(?:<([^>\n]*)>|([^\s<>]+))"
+    r"""(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*$""",
+    re.MULTILINE,
+)
+_REFERENCE_USE = re.compile(r"(?<!\\)\[([^\[\]\n]+)\](?:\[([^\[\]\n]*)\])?")
+_CODE_SPAN = re.compile(r"(?<!\x60)(\x60+)(?!\x60).*?(?<!\x60)\1(?!\x60)", re.DOTALL)
+_INLINE_MARKUP = re.compile(r"(?<!\\)\[[^\[\]\n]*\]\([^)\n]*\)")
 _HEADING = re.compile(r"^(#{1,6}) (.+?)\s*#*\s*$")
 _EXPLICIT_ID = re.compile(r"""<a\s+(?:name|id)=["']([^"']+)["']""")
 _SCHEME = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
@@ -173,7 +182,33 @@ def _is_external(target: str) -> bool:
 
 
 def links(text: str) -> Iterable[str]:
-    return _LINK.findall(prose(text))
+    """Inline plus used full, collapsed and shortcut reference destinations.
+
+    Definitions are document-wide; labels are case/whitespace insensitive and
+    the first definition wins. Bare undefined brackets are prose, not links.
+    This remains a bounded README checker rather than a CommonMark renderer.
+    """
+    body = prose(text)
+    inline = _LINK.findall(body)
+    definitions = {}
+
+    def label(value: str) -> str:
+        return " ".join(value.split()).casefold()
+
+    def capture(match) -> str:
+        target = match.group(2) if match.group(2) is not None else match.group(3)
+        definitions.setdefault(label(match.group(1)), target)
+        return ""
+
+    # Remove definitions, inline code and inline links from reference uses.
+    # Capture before matching uses so forward references work.
+    uses = _REFERENCE_DEF.sub(capture, body)
+    uses = _INLINE_MARKUP.sub("", _CODE_SPAN.sub("", uses))
+    for match in _REFERENCE_USE.finditer(uses):
+        key = label(match.group(2) or match.group(1))
+        if key in definitions:
+            inline.append(definitions[key])
+    return inline
 
 
 def _norm(path: str, base: str = "") -> Optional[str]:
