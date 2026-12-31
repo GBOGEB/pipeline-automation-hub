@@ -152,7 +152,8 @@ class Gate12Tests(unittest.TestCase):
 
     def test_operator_replaces_output_without_following_late_link(self):
         with tempfile.TemporaryDirectory() as tmp:
-            workspace = Path(tmp)
+            # Windows runners hand out an 8.3 short path; write_operator returns resolved paths.
+            workspace = Path(tmp).resolve()
             repo = workspace / "repo"
             repo.mkdir()
             (repo / ".git").mkdir()
