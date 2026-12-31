@@ -117,6 +117,21 @@ issue #946: a session searched only the hub, missed ABACUS and rewrote a restack
 - The choice rule (rebase in memory, merge bottom-up, regen-resolve or ABACUS stack tools) is in
   `tools/workstation/README.md`, section "Which restack tool".
 
+- **Merge a stack from the bottom, and retarget each child before you merge it.** A child merged into its
+  parent's branch after the parent has landed shows as merged but never reaches the default branch. #1329 and
+  #1332 lost the approved H11 declarations this way until #1344 (2026-12-29). Check the base branch first:
+  `gh api repos/OWNER/REPO/pulls/N --jq .base.ref`. To find PRs that already went astray:
+  `python scripts/stranded_prs.py OWNER/REPO --since YYYY-MM-DD` (read-only; exit 1 means a person must look).
+  Do not rely on the repo setting "Automatically delete head branches" instead: ABACUS has it on and the same
+  check still found 21 such PRs there (October to December 2026).
+
+### Gate triggers
+
+Start a gate only on events that can change its verdict. A comment-triggered gate in cryoplant-project ran on
+every comment, used up the API quota and ended UNREADABLE (its #2376, fixed in #2410). Filter in the job's `if`
+on the trusted author, and give ignored events their own concurrency group: with `cancel-in-progress`, an ignored
+event otherwise cancels a real evaluation. Zero collected tests stays a failure.
+
 ### Windows shell pitfalls
 
 Each of these cost time on the owner's workstation (2026-11-09/10, GEMINI#40, GEMINI#47, #1162).

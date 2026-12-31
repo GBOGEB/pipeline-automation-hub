@@ -26,3 +26,14 @@ yarn-error.log*
 
 __pycache__/
 *.pyc
+
+# Office files are inputs, not source: see app/public/master_input/README.md
+*.doc
+*.docx
+*.docm
+*.ppt
+*.pptx
+*.pptm
+*.xls
+*.xlsx
+*.xlsm
