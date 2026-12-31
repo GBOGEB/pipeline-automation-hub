@@ -39,7 +39,7 @@ jobs:
       # Historical 09 Nov plan tasks remain pinned to 897298dc... and are HOLD
       # in the current projection until separately source-requalified.
       PORTFOLIO_PREVIOUS_PLANNING_SHA: 6bd23f96821d44c9ab81ec759340d8aa660f3de8
-      PORTFOLIO_PLANNING_SHA: 986d7f70cc24ac4904b2071483050ae42a944713
+      PORTFOLIO_PLANNING_SHA: c5ebcb4f617cd3b27dd7bec0c4dfb6c643f1a815
       HUB_MAIN_REPEAT_SHA: aec47c4c0d0ba026e67b266a2db1ea04f1999359
     steps:
       - name: Checkout the exact candidate source
