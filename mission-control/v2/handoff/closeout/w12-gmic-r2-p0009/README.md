@@ -21,3 +21,15 @@ Run the existing CP.CLOSE tests, then `python mission-control/v2/handoff/closeou
 The three lanes may execute concurrently. W4 is a strict AND join requiring A's owner-qualified source admission, B's W1/W2 protocol DoV, and C's hosted W3 plus both effective protections. W5 follows W4; W6 follows W5. B42 advisory is separate and cannot unlock hosted work.
 
 No authority transfer, zero formal credit. The source file is an observation receipt, not an editable policy or a signed governance acceptance.
+
+## Ten-PR admission audit (converged from #1228)
+
+`POSTMERGE_AUDIT.json` records ten merged Hub PRs whose trusted FPC status was a failure **before** the merge, with no `APPROVED` review on any of them. The eight PRs in `POSTMERGE_WITNESS.json` are a subset of those ten; #1173 and #1190 are in the audit only, because no B item is linked to them. `test_p0009_convergence.py` holds the two files to the same SHAs and keeps the links many-to-many: B34 is linked to both #1175 and #1179.
+
+This is a discrepancy audit, not a claim that any merge must be reverted. The ruleset in force at each merge was not recovered. Root authority stays with [Hub #336](https://github.com/GBOGEB/pipeline-automation-hub/issues/336).
+
+`DAG.json` is a proof-sequence projection only. It is ordered by the canonical JADE Kahn owner (`mission-control/jade_temple/devops/lifecycle.py`), not by a second scheduler.
+
+Build the offline release (ZIP, SHA-256 receipt, CSV, local HTML):
+
+`python mission-control/v2/handoff/closeout/w12-gmic-r2-p0009/build_p0009.py --out ./p0009-release`

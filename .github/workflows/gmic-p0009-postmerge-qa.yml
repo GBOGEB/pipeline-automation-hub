@@ -39,6 +39,12 @@ jobs:
           assert not p['controls']['authority_transfer']
           print('P0009_BASELINE_CONTINUITY=PASS')
           PY
+      - name: Build the offline release twice and compare
+        run: |
+          build=mission-control/v2/handoff/closeout/w12-gmic-r2-p0009/build_p0009.py
+          python "$build" --out "$RUNNER_TEMP/p0009/release"
+          python "$build" --out "$RUNNER_TEMP/p0009-second"
+          cmp "$RUNNER_TEMP/p0009/release/GMIC_P0009_POSTMERGE_EVIDENCE.zip" "$RUNNER_TEMP/p0009-second/GMIC_P0009_POSTMERGE_EVIDENCE.zip"
       - name: Save source-bound output
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4.6.2
         with:
