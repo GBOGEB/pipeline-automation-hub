@@ -31,6 +31,11 @@ OWNER_TEXT = {
 }
 
 
+EXPIRY_HEADER = "github-authentication-token-expiration"
+EXPIRY_RX = re.compile(r"(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}) (UTC|[+-]\d{4})")
+WARN_DAYS, RED_DAYS = 14, 3
+
+
 class ReadError(Exception):
     def __init__(self, status):
         super().__init__("HTTP %s" % status)
@@ -54,6 +59,39 @@ def http(url, token=None, timeout=30):
             return response.status, response.read(), None
     except urllib.error.HTTPError as exc:
         return exc.code, exc.read(), exc.headers.get("Location")
+
+
+def http_expiry(url, token, timeout=30):
+    """GET and return only GitHub's token expiry header (None when it is absent)."""
+    request = urllib.request.Request(url, headers={
+        "Accept": "application/vnd.github+json", "User-Agent": "GoGREEN-Token-Census",
+        "Authorization": "Bearer " + token})
+    try:
+        with urllib.request.build_opener(_NoRedirect).open(request, timeout=timeout) as response:
+            return response.headers.get(EXPIRY_HEADER)
+    except urllib.error.HTTPError as exc:
+        return exc.headers.get(EXPIRY_HEADER)
+    except OSError:
+        return None  # the probe already reports an unreachable API
+
+
+def parse_expiry(value):
+    """The header as a UTC datetime, or None. Only a real date gets through, never the raw text."""
+    match = EXPIRY_RX.fullmatch((value or "").strip())
+    if not match:
+        return None
+    day, clock, zone = match.groups()
+    try:
+        moment = datetime.strptime("%s %s %s" % (day, clock, zone.replace("UTC", "+0000")), "%Y-%m-%d %H:%M:%S %z")
+    except ValueError:
+        return None
+    return moment.astimezone(timezone.utc)
+
+
+def expiry_level(days_left):
+    if days_left is None:
+        return "UNKNOWN"
+    return "RED" if days_left <= RED_DAYS else "YELLOW" if days_left <= WARN_DAYS else "OK"
 
 
 def parse_time(value):
@@ -246,7 +284,9 @@ def action_for(lane):
     return "THREAD", "red for a reason other than the token (signal %s); needs a lane owner" % signal
 
 
-def census(registry, gh, probes, now):
+def census(registry, gh, probes, now, expiries=None):
+    """``expiries``: hub secret name to the expiry date GitHub reported, or None."""
+    expiries = expiries or {}
     lanes = []
     for s in registry["secrets"]:
         set_at = parse_time(s["set_at"]) if s.get("set_at") else None
@@ -272,19 +312,26 @@ def census(registry, gh, probes, now):
         own = [s for s in registry["secrets"] if s["token"] == t["id"]]
         saved = [parse_time(s["set_at"]) for s in own if s.get("set_at")]
         mine = [l for l in lanes if l["token"] == t["id"]]
-        expires = min(saved) + timedelta(days=t["expires_days"]) if saved else None
+        estimate = min(saved) + timedelta(days=t["expires_days"]) if saved else None
+        reported = [expiries[s["name"]] for s in own if expiries.get(s["name"])]
+        expires = min(reported) if reported else estimate
+        days_left = (expires - now).days if expires else None
         tokens.append({"id": t["id"], "name": t["name"],
                        "secrets_saved": len(saved), "secrets_required": sum(1 for s in own if not s.get("optional")),
                        "probes": {s["name"]: probes[s["name"]] for s in own if s["name"] in probes},
                        "lanes": {a: sum(1 for l in mine if l["action"] == a) for a in ("OK", "OWNER", "THREAD", "WAIT")},
-                       "expires_estimate": expires.strftime("%Y-%m-%d") if expires else None,
-                       "days_left": (expires - now).days if expires else None})
+                       "expires_estimate": estimate.strftime("%Y-%m-%d") if estimate else None,
+                       "expires": expires.strftime("%Y-%m-%d") if expires else None,
+                       "expires_source": "GITHUB" if reported else "ESTIMATE" if estimate else None,
+                       "days_left": days_left, "expiry_level": expiry_level(days_left)})
     stacks = {}
     for lane in lanes:
         if lane["action"] == "THREAD":
             stacks.setdefault(lane["repo"], []).append(lane["workflow"])
     unhealthy = [l for l in lanes if l.get("signal") in TOKEN_SIGNALS
                  or l.get("probe") not in (None, "VALID", "NOT_PROBED")]
+    # An estimate only warns: token #1 showed that it can be months off.
+    expiring = [t for t in tokens if t["expiry_level"] == "RED" and t["expires_source"] == "GITHUB"]
     return {"schema": "gogreen.token.census.v1", "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "registry_observed_at": registry["observed_at"], "probes": probes, "tokens": tokens, "lanes": lanes,
             "totals": {"lanes": len(lanes), **{a.lower(): sum(1 for l in lanes if l["action"] == a)
@@ -293,7 +340,7 @@ def census(registry, gh, probes, now):
                        "broke": sum(1 for l in lanes if l.get("verdict") == "BROKE"),
                        "runs_since_set": sum(l.get("runs_since_set", 0) for l in lanes)},
             "threads_needed": [{"stack": repo, "lanes": wfs} for repo, wfs in sorted(stacks.items())],
-            "token_health": "ACTION_REQUIRED" if unhealthy else "HEALTHY",
+            "token_health": "ACTION_REQUIRED" if unhealthy or expiring else "HEALTHY",
             "formal_root_closure_credit": 0, "merge_authorized": False}
 
 
@@ -311,7 +358,8 @@ def markdown(receipt):
         lanes = "{OK} / {OWNER} / {THREAD} / {WAIT}".format(**tok["lanes"])
         lines.append("| %d | `%s` | %d of %d | %s | %s | %s (%s) |" % (
             tok["id"], tok["name"], tok["secrets_saved"], tok["secrets_required"], probes, lanes,
-            tok["expires_estimate"], tok["days_left"]))
+            (tok["expires"] or "unknown") + (" estimated" if tok["expires_source"] == "ESTIMATE" else ""),
+            tok["days_left"]))
     lines += ["", "| Secret | Consumer | Before → after | Runs since | Signal | Action |", "|---|---|---|---|---|---|"]
     for l in receipt["lanes"]:
         lines.append("| `%s` | %s `%s` | %s → %s (%s) | %s | %s | **%s**: %s |" % (
@@ -364,7 +412,19 @@ def annotations(receipt):
             head += " (UNSET: empty; INVALID: re-save; NOT_SELECTED: repo not selected or org approval pending)"
         body = head + ". Affected: " + ("; ".join(g["lanes"]) if g["lanes"] else "no lane yet")
         errors.append("::error title=token census: %s::%s" % (_esc(cred), _esc(body)))
-    warnings = ["::warning title=token census THREAD: %s::%s" % (_esc(l["workflow"]), _esc(
+    expiry_warnings = []
+    for t in receipt["tokens"]:
+        if t.get("expiry_level") not in ("RED", "YELLOW"):
+            continue
+        red = t["expiry_level"] == "RED" and t["expires_source"] == "GITHUB"
+        when = "expired on" if t["days_left"] < 0 else "expires on"
+        if t["expires_source"] == "ESTIMATE":
+            when = "is estimated to expire on"
+        line = "::%s title=token census: expiry::%s" % ("error" if red else "warning", _esc(
+            "token #%s %s %s %s (%d days left); renew it and re-save its secrets"
+            % (t["id"], t["name"], when, t["expires"], t["days_left"])))
+        (errors if red else expiry_warnings).append(line)
+    warnings = expiry_warnings + ["::warning title=token census THREAD: %s::%s" % (_esc(l["workflow"]), _esc(
         "%s on %s: %s" % (l[F_CRED], l["repo"], l["why"]))) for l in receipt["lanes"] if l["action"] == "THREAD"]
 
     def cap(lines, level):
@@ -376,7 +436,7 @@ def annotations(receipt):
     return cap(errors, "error") + cap(warnings, "warning")
 
 
-def main(argv=None, environ=None, fetch=http, now=None):
+def main(argv=None, environ=None, fetch=http, now=None, expiry_fetch=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--registry", required=True, type=pathlib.Path)
     parser.add_argument("--out", required=True, type=pathlib.Path)
@@ -387,10 +447,14 @@ def main(argv=None, environ=None, fetch=http, now=None):
     # CI passes every PROBE_<secret> (empty when unset); a local owner run passes none.
     probes = {name: probe(env["PROBE_" + name], fetch) if "PROBE_" + name in env else "NOT_PROBED"
               for name in hub_secrets}
+    if expiry_fetch is None and fetch is http:  # a fake fetch never reaches the network
+        expiry_fetch = http_expiry
+    expiries = {name: parse_expiry(expiry_fetch(API + "/rate_limit", env["PROBE_" + name]))
+                for name in hub_secrets if expiry_fetch and env.get("PROBE_" + name)}
     private = env.get("PRIVATE_READ_TOKEN") or next(
         (env["PROBE_" + n] for n in registry["private_readers"] if probes.get(n) == "VALID"), "")
     gh = GitHub(env.get("GH_TOKEN", ""), private, registry["private_repos"], fetch)
-    receipt = census(registry, gh, probes, now or datetime.now(timezone.utc))
+    receipt = census(registry, gh, probes, now or datetime.now(timezone.utc), expiries)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "token_census.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")
     (args.out / "token_census.md").write_text(markdown(receipt), encoding="utf-8", newline="\n")

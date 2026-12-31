@@ -15,11 +15,17 @@ concurrency:
 jobs:
   tests:
     name: Maroon runner tests
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     strategy:
+      fail-fast: false
       matrix:
+        os: [ubuntu-24.04]
         python-version: ['3.11', '3.12']
+        include:
+          # The owner's workstation is Windows; fcntl does not exist there (#1246).
+          - os: windows-2025
+            python-version: '3.12'
     steps:
       - name: Checkout exact author head
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -30,5 +36,13 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Run tests
-        run: python -m unittest discover -s mission-control/maroon -p "test_*.py" -v
+      - name: Install pinned Ruff for no-skip detector QA
+        run: python -m pip install --disable-pip-version-check ruff==0.17.0
+      - name: Run tests with zero skips
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s mission-control/maroon -p "test_*.py" -v 2>&1 | tee maroon-tests.log
+          if grep -Eq "OK \(skipped=|^FAILED" maroon-tests.log; then
+            echo "MAROON_TEST_INVENTORY_INCOMPLETE"; exit 1
+          fi

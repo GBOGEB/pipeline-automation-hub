@@ -28,11 +28,30 @@ pwsh -NoProfile -File tools\workstation\Invoke-WorkspaceAudit.ps1 -SkipSize -Ski
 | Class | Meaning |
 | --- | --- |
 | **REMOVABLE** | Clean (no modified or untracked files), no unpushed commits, and its PR is merged or closed, or HEAD is already in the default branch. Clones must also pass these checks: they host no linked worktrees, have no stash entries, have no unpushed commits on any local branch, and are not the last clone of their repo under the root. |
-| **PUSH-ME** | Its commits exist only locally (no upstream, or ahead of it) and are older than `-PushAfterHours`. Push them and open a draft PR. |
+| **PUSH-ME** | Its commits exist only locally (no upstream, or ahead of it), are older than `-PushAfterHours`, and passed the triage below. Triage first: read the `Triage` column, then push and open a draft PR. See [PUSH-ME triage](#push-me-triage). |
+| **LANDED** | Looked unpushed, but HEAD is on a remote branch, is in a merged PR, or has a tree-identical twin. Nothing to push. |
+| **STALE** | Pre-purge history. Never push it. |
+| **PUBLIC-RISK** | The remote is public and lacks office or PDF files that HEAD tracks. Never push it. |
 | **KEEP** | Anything else, with the reason: dirty, an open PR, younger unpushed work, the main repo of other worktrees, locked, or excluded because it is in use. |
 | **LEFTOVER** | A folder that matches `-LeftoverPattern` (`wt-*`, `qa-tmp-*`, `ABACUS*`, `CODEX*`) but has no `.git`. These are usually what remains of a removed worktree, such as a `.pytest_cache` or an empty folder. They are only reported. Check them, then delete them yourself. |
 
 Unpushed commits are counted against all remote-tracking refs. A clone with a narrow fetch refspec, like `mc-integration`, never gets those refs for branches it pushes. In that case the script asks `git ls-remote origin` before it calls the work unpushed.
+
+## PUSH-ME triage
+
+On 2026-11-08 only 2 of 16 PUSH-ME entries held real unlanded work (#1167). Pushing the other 14 would have been wrong, and for some of them harmful. Before the audit calls an entry PUSH-ME, it now checks the following, in order. The first check that matches sets the class and fills the `Triage` column. `NeverPush` is true for STALE and PUBLIC-RISK.
+
+1. **On a remote branch** (LANDED). `git branch -r --contains HEAD` finds it, or a branch tip from `git ls-remote --heads origin` equals HEAD. This also covers detached HEADs and single-branch clones.
+2. **In a merged PR** (LANDED). `gh api repos/<owner>/<repo>/commits/<sha>/pulls` lists a merged PR.
+3. **Tree-identical twin** (LANDED). `git diff --quiet HEAD <ref>` passes for the upstream, `origin/<branch>` or the default branch. This covers a rebased copy, a twin merge and an empty commit.
+4. **Pre-purge history** (STALE). The oldest unpushed commit has a twin on the default branch with the same author date, author and subject, and that twin lacks paths the local commit touches (or git cannot tell). A twin with the same paths is a cherry-pick: the work stays PUSH-ME with a note to confirm. Pushing it would put purged history back into the repo.
+5. **Public repo guard** (PUBLIC-RISK). `gh api repos/<owner>/<repo>` says the repo is public, and HEAD tracks office or PDF files that the upstream or default branch lacks.
+
+Only an entry that passes all five checks stays PUSH-ME. Before you push, still read its log. A clone with no remote, or a probe branch, needs the owner's decision.
+
+**Failed `git worktree prune`.** The prune's stderr is captured and reported as `prune failed`. In OneDrive, `.git/worktrees/<name>` can hold read-only reparse points, so the prune fails with `Permission denied`. With `-Apply`, the script then runs `attrib -R <dir> /S /D` on that one admin folder only, and prunes again (`prune (retry)`). It never touches any folder outside `.git/worktrees`.
+
+Tests: `python -m unittest tools/workstation/test_workspace_audit.py` (fake git, gh and attrib runners; never passes `-Apply` to the audit).
 
 ## `-Apply` (removal)
 
@@ -44,7 +63,7 @@ pwsh -NoProfile -File tools\workstation\Invoke-WorkspaceAudit.ps1 -Apply -AllowC
 - Removes only the **REMOVABLE** entries. Before each removal it checks the entry again, and skips it if it became dirty, gained unpushed commits, or moved HEAD since the scan.
 - Linked worktrees are removed with `git worktree remove <path>` and never with `--force`, so git also refuses if anything is left uncommitted. The branch itself is kept.
 - Standalone clones are removed only when `-AllowCloneDelete` is also passed. They go to the **Recycle Bin**, not a hard delete. Windows asks before it permanently deletes a folder that is too big for the Recycle Bin, so run this interactively. Do not schedule `-AllowCloneDelete`. The space comes back only after you empty the Recycle Bin.
-- Afterwards it runs `git worktree prune` in every main repo it saw.
+- Afterwards it runs `git worktree prune` in every main repo it saw. A failed prune is reported, see [PUSH-ME triage](#push-me-triage).
 - `-Exclude` (default `wt-jade5`, `wt-lesson*`) lists folder names that are never removed.
 
 ## Fixing a stale token (lesson 8)
@@ -123,6 +142,41 @@ For each PR, the script merges `origin/<base>` into the PR head in one reused sc
 | **NOOP** | The PR already contains the base, and regen changed nothing. |
 
 The script exits 1 if any PR ends FAIL or STALE. A JSON report is written to `-ReportPath`.
+
+# Checkout-free PR restack
+
+`Restack-Pr.ps1` rebases PR branches without a checkout or worktree, so it needs almost no disk. It restacked hub #930, CODEX#1211 and CODEX#1214 with 0.9 GB free on C: (issue #946, 2026-10-27). It needs git 2.40 or later and refuses to start on older git.
+
+For each PR it fetches the head and the base into `refs/restack/<n>/{head,onto}` and refuses if the head moved since `gh` read it. It then replays each non-merge commit with `git merge-tree --write-tree` and `git commit-tree`, keeping the author. A commit whose change is already upstream is skipped, as `git rebase` does.
+
+```powershell
+Remove-Item Env:GITHUB_TOKEN, Env:GH_TOKEN -ErrorAction SilentlyContinue
+# Dry run (the default): prints the replay plan, writes only refs/restack/<n>/rebased, pushes nothing
+pwsh -NoProfile -File tools\workstation\Restack-Pr.ps1 -Clone C:\repos\pah_tools -Repo GBOGEB/pipeline-automation-hub -Pr 930
+# Drop regen/autoregen commits (rerun the generator afterwards), or cut a squash-merged parent's commits
+pwsh -NoProfile -File tools\workstation\Restack-Pr.ps1 -Clone <clone> -Repo <owner/repo> -Pr 930 -Drop 'regen'
+pwsh -NoProfile -File tools\workstation\Restack-Pr.ps1 -Clone <clone> -Repo <owner/repo> -Pr 2094 -Upstream <old parent head SHA>
+# Push, only after reading the dry run
+pwsh -NoProfile -File tools\workstation\Restack-Pr.ps1 -Clone <clone> -Repo <owner/repo> -Pr 930 -Apply
+```
+
+The dry run prints one `plan:` line per PR, then `pick`, `drop` or `skip` for each commit, and ends with `CLEAN` or `CONFLICT at <commit>` plus the conflicted files. It never changes `refs/heads/*` or the remote. `-Apply` pushes the result with `--force-with-lease=<branch>:<head SHA GitHub reported>`, so a concurrent push is never overwritten. Fork PRs and closed PRs are skipped. Clean up afterwards with `git -C <clone> for-each-ref --format='%(refname)' refs/restack | % { git -C <clone> update-ref -d $_ }`.
+
+`test_restack_pr.py` runs the dry run against a throwaway repo with a fake `gh` (plan output, `refs/heads` untouched, head-moved refusal, conflict report). It never passes `-Apply`.
+
+## Which restack tool
+
+Pick by the shape of the branch and of the conflict, not by habit. Check first that no other session is live on the branch (`Invoke-DraftPrPass.ps1` shows `LIVE`).
+
+| Case | Tool | Why |
+| --- | --- | --- |
+| Conflicts only in generated, SHA-pinned outputs (launcher, JADE site, `CHAIN` in `regen.py`) | `Resolve-RegenConflicts.ps1` | The right content is what the generators produce from the merged sources. Merging keeps history; nothing is rewritten. |
+| Linear PR branch, behind or conflicting with its base; regen commits to drop; parent PR squash-merged; little disk | `Restack-Pr.ps1` (in-memory rebase) | No checkout. `-Drop` removes regen commits (rerun the generator after), `-Upstream` cuts the squash-merged parent. The dry run tells you whether it is clean before anything is pushed. Required linear history on the base also favours a rebase. |
+| Stack built from merge commits, or a branch other people have pulled | Merge the base (or the parent PR) into each branch, bottom-up, by hand | A rebase would flatten the stack and rewrite shared history. Each push is a fast-forward with a lease. Resolve hunk by hunk ([PR_CONFLICT_RUNBOOK.md](PR_CONFLICT_RUNBOOK.md), section 2). |
+| A whole ABACUS stack to rebuild in one go | ABACUS `tools/stack/` (`Rebase-Stack.ps1`, `Fix-AllStacks.ps1`, `Stack-Helper.ps1`; see its `README.md`) | Rebuilds the stack with an auto-resolve rule (keep both sides for prose, newer side otherwise). Never trust the newer-side rule on code or workflow files: `-Push` refuses auto-resolved files unless you pass `-AcceptAuto`, so read them first. |
+| GitHub-native stack (`gh stack`) | `gh stack sync` | See [PR_CONFLICT_RUNBOOK.md](PR_CONFLICT_RUNBOOK.md), section 3. |
+
+When `Restack-Pr.ps1` reports `CONFLICT` in a source file, fall back to the merge row. When the conflicted files are all generated, use `Resolve-RegenConflicts.ps1` instead.
 
 # Branch hygiene across repos
 
@@ -234,27 +288,20 @@ A handover pasted into a Claude Code chat lives only in that session's transcrip
 python tools\workstation\extract_pasted_content.py "$env:USERPROFILE\.claude\projects\<project>\<cliSessionId>.jsonl" "<out folder>"
 ```
 
-## Fixing one PR in place (`Invoke-PrFixInSitu.ps1`)
+<!-- BEGIN ResourceWatch (#1166) -->
+## ResourceWatch: disk and memory watchdog (`ResourceWatch/`)
 
-The write side of `Invoke-DraftPrPass.ps1`, for one PR: diagnose (push rules, conflicts, red checks,
-threads, live session), `-Prepare` a worktree on the PR head, `-Sync` the base in, `-Test` at HEAD,
-`-Publish` to the same branch without force, `-ResolveThread` with proof. Commands and stage rules are in
-[PR_CONFLICT_RUNBOOK.md](PR_CONFLICT_RUNBOOK.md) sections 6 and 7. Offline self-test:
-`pwsh -NoProfile -File tools/workstation/Invoke-PrFixInSitu.ps1 -SelfTest`.
+Windows PowerShell 5.1 watchdog that a scheduled task runs every few minutes. It measures C: free
+space and RAM and picks a band from `config.example.json` (copy it to `config.json` for local
+overrides). Each band clears regenerable caches (temp, crash dumps, WER, npm and pip caches, old
+VS Code servers) and shows a notification. It never deletes user documents, never empties the
+Recycle Bin and never force-kills a program.
 
-## Tool catalog (`build_tool_catalog.py`)
-
-`TOOLS_CATALOG.json` lists every operational tool: goal, when to use it and when not, what it writes, how
-to run it, artefacts, docs, CI and the PRs/issues that change it. `build_tool_catalog.py` renders one page
-and adds the code facts from git at one commit (blob OID, last commit, GitHub link at that commit, the
-source) and, with `--online`, every open PR touching each tool with its checkout and in-situ fix command.
-
-```powershell
-Set-Location "<pipeline-automation-hub checkout>"
-python tools/workstation/build_tool_catalog.py --online      # writes ~/DASHBOARDS/tools_catalog.html
-python -m unittest tools/workstation/test_build_tool_catalog.py -v
-```
-
-The PC dashboard launcher links it as "Workstation tool catalog". Add a tool by adding an entry to the
-JSON; a tool that is not on the default branch yet must name its PR in `prs`.
-
+- Dry run first: `ResourceWatch.ps1 -Mode Status`, or `-Mode Check -DryRun -SimulateFreeGB 12`.
+- Register: `Install-ResourceWatch.ps1` prints the plan; `Install-ResourceWatch.ps1 -Apply` registers the task.
+- Every disk log line records pagefile.sys, the Recycle Bin and OneDrive waiting and cloud bytes,
+  because the page file explains most free-space swings (#1166).
+- Deletes skip junctions and symlinks. Each child is removed on its own with `-Confirm:$false`, so
+  one locked `.pytest_cache` does not stop its siblings. npm caches are deleted directly; it never calls npm.
+- Test: `python -m pytest tools/workstation/test_resourcewatch.py` (skipped where `powershell.exe` is missing).
+<!-- END ResourceWatch (#1166) -->
