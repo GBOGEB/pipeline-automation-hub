@@ -14,14 +14,19 @@ spec.loader.exec_module(w)
 
 
 class Classification(unittest.TestCase):
-    def test_test_and_historical_not_treated_as_live_executable(self):
-        self.assertEqual(w.kind("archive/data.py"),"HISTORICAL_OR_GENERATED")
-        self.assertEqual(w.kind("tests/test_oracle.py"),"TEST_SOURCE")
-        self.assertEqual(w.kind(".github/workflows/real.yml"),"WORKFLOW_DECLARATION")
-        self.assertEqual(w.kind("src/tool.ts"),"EXECUTABLE_CANDIDATE")
-        self.assertEqual(w.kind("src/tool.js"),"EXECUTABLE_CANDIDATE")
-        self.assertEqual(w.kind("src/rules.json"),"CONTRACT_OR_CONFIGURATION")
-        self.assertEqual(w.kind("requirements.toml"),"CONTRACT_OR_CONFIGURATION")
+    def test_roles_come_from_the_owner_and_history_is_the_only_addition(self):
+        names=["archive/data.py","tests/test_oracle.py",".github/workflows/real.yml","src/tool.ts",
+               "src/tool.js","src/types.d.ts","src/rules.json","src/module.psm1","README.md"]
+        with tempfile.TemporaryDirectory() as td:
+            for name in names:
+                f=Path(td)/name;f.parent.mkdir(parents=True,exist_ok=True);f.write_text("{}\n")
+            native={"source_assets":w.existing_atlas().source_assets(Path(td),names)}
+        self.assertEqual(w.roles(native,names),{
+            "archive/data.py":"HISTORICAL_OR_GENERATED","tests/test_oracle.py":"TEST_SUPPORT",
+            ".github/workflows/real.yml":"WORKFLOW_DESCRIPTOR","src/tool.ts":"EXECUTABLE_SOURCE_CANDIDATE",
+            "src/tool.js":"EXECUTABLE_SOURCE_CANDIDATE","src/types.d.ts":"SUPPORT_DECLARATION",
+            "src/rules.json":"CONFIG_OR_DATA","src/module.psm1":"EXECUTABLE_SOURCE_CANDIDATE",
+            "README.md":"OTHER"})
 
     def test_coverage_is_not_inferred_from_file_presence(self):
         with tempfile.TemporaryDirectory() as td:
@@ -33,20 +38,23 @@ class Classification(unittest.TestCase):
             (root/"tools/live.py").write_text("print(1)\n")
             (root/"tools/loose.py").write_text("print(2)\n")
             (root/"web/main.js").write_text("console.log(1)\n")
+            (root/"web/types.d.ts").write_text("export {};\n")
             (root/"config.json").write_text("{}\n")
             (wf/"real.yml").write_text(
                 "name: Example\non:\n  schedule:\n    - cron: '0 1 * * *'\n"
                 "jobs:\n  run:\n    runs-on: ubuntu-latest\n    steps:\n"
                 "      - run: |\n          python tools/live.py\n          node web/main.js\n"
             )
+            atlas=w.existing_atlas()
             class Owner:
                 @staticmethod
                 def source_files(x):
-                    return ["tools/live.py","tools/loose.py","web/main.js",
+                    return ["tools/live.py","tools/loose.py","web/main.js","web/types.d.ts",
                             "config.json",".github/workflows/real.yml"]
                 @staticmethod
                 def inventory(x):
                     return {"workflow_count":1,"workflow_jobs":1,"workflow_steps":1,
+                            "source_assets":atlas.source_assets(root,Owner.source_files(x)),
                             "workflows":[{"path":".github/workflows/real.yml","errors":[]}]}
             registry={"local_repo":"test/sample","peers":[{"repo":"test/sample","role":"LOCAL"},
                         {"repo":"test/remote","role":"PEER"}]}
@@ -71,7 +79,7 @@ class Classification(unittest.TestCase):
                 def source_files(x):return [".github/workflows/dynamic.yml"]
                 @staticmethod
                 def inventory(x):
-                    return {"workflow_count":1,"workflow_jobs":1,"workflow_steps":1,
+                    return {"workflow_count":1,"workflow_jobs":1,"workflow_steps":1,"source_assets":[],
                             "workflows":[{"path":".github/workflows/dynamic.yml","errors":[]}]}
             data=w.inventory(root,Owner,{"local_repo":"local","peers":[]})
             self.assertGreater(data["unresolved_static_refs"],0)
@@ -164,7 +172,7 @@ class OutcomeAndAuthority(unittest.TestCase):
                 def source_files(x):return [".github/workflows/malformed.yml"]
                 @staticmethod
                 def inventory(x):
-                    return {"workflow_count":2,"workflow_jobs":2,"workflow_steps":1,
+                    return {"workflow_count":2,"workflow_jobs":2,"workflow_steps":1,"source_assets":[],
                             "workflows":[{"path":"ignored.yml","errors":["BROKEN_AST"]},
                                          {"path":".github/workflows/malformed.yml",
                                           "errors":[]}]}

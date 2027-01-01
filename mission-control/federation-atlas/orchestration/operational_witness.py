@@ -18,11 +18,6 @@ HERE = Path(__file__).resolve().parent
 REGISTRY = HERE / "OPERATIONAL_SURFACES_v1.json"
 G9 = "mission-control/gogreen/outcome_convergence/outcome_flight.py"
 SAMPLE = "mission-control/gogreen/outcome_convergence/samples/native_full_window_20261017.json"
-EXT = {".py":"PYTHON",".js":"JAVASCRIPT",".jsx":"JSX",".ts":"TYPESCRIPT",
-       ".tsx":"TSX",".mjs":"JAVASCRIPT",".cjs":"JAVASCRIPT",
-       ".ps1":"POWERSHELL",".sh":"SHELL",".json":"JSON_CONTRACT",
-       ".toml":"TOML_CONTRACT",".yml":"YAML_CONTRACT",".yaml":"YAML_CONTRACT"}
-CODE = {"PYTHON","JAVASCRIPT","JSX","TYPESCRIPT","TSX","POWERSHELL","SHELL"}
 HISTORY = {"archive","archives","vendor","node_modules",".venv","recovered","generated"}
 SOURCE_REF = re.compile(r"(?<![A-Za-z0-9_./-])([A-Za-z0-9_./-]+\.(?:py|js|jsx|ts|tsx|mjs|cjs|sh|ps1|json|toml|ya?ml))(?=$|[\s\"'\\;])")
 SHA40 = re.compile(r"^[0-9a-f]{40}$")
@@ -59,16 +54,13 @@ def existing_atlas():
     return mod
 
 
-def kind(path):
-    parts=PurePosixPath(path).parts
-    if any(x.casefold() in HISTORY for x in parts):
-        return "HISTORICAL_OR_GENERATED"
-    if "tests" in parts or "test" in parts or Path(path).name.startswith("test_"):
-        return "TEST_SOURCE"
-    if path.startswith(".github/workflows/"):
-        return "WORKFLOW_DECLARATION"
-    return ("EXECUTABLE_CANDIDATE" if EXT.get(Path(path).suffix) in CODE else
-            "CONTRACT_OR_CONFIGURATION" if EXT.get(Path(path).suffix) else "OTHER")
+def roles(native,paths):
+    """Path -> role. Roles belong to main.py:source_assets(); this view only adds the
+    historical/generated label, which the owner does not have."""
+    owned={x["path"]:x["role"] for x in native["source_assets"]}
+    return {p:"HISTORICAL_OR_GENERATED"
+            if any(x.casefold() in HISTORY for x in PurePosixPath(p).parts)
+            else owned.get(p,"OTHER") for p in paths}
 
 
 def inventory(root, owner, registry):
@@ -77,8 +69,10 @@ def inventory(root, owner, registry):
     paths=sorted(set(owner.source_files(root)))
     index=set(paths)
     native=owner.inventory(root)
-    classes=Counter(kind(p) for p in paths)
-    langs=Counter(EXT.get(Path(p).suffix,"OTHER") for p in paths)
+    role=roles(native,paths)
+    classes=Counter(role.values())
+    language={x["path"]:x["language"] for x in native["source_assets"]}
+    langs=Counter(language.get(p,"OTHER") for p in paths)
     links=[]
     unresolved=0
     scheduled=[]
@@ -118,7 +112,7 @@ def inventory(root, owner, registry):
                 if "$" + "{{" in run or "$" + "{{" in uses:
                     unresolved+=1
     links.sort(key=lambda x:(x["workflow"],x["job"],x["step"],x["target"]))
-    execution={p for p in index if kind(p)=="EXECUTABLE_CANDIDATE"}
+    execution={p for p,r in role.items() if r=="EXECUTABLE_SOURCE_CANDIDATE"}
     direct={x["target"] for x in links if x["target"] in execution}
     return {"schema":"method-atlas.operational-inventory.v1",
             "scope":"TRACKED_SOURCE_STATIC_LINKS_NOT_ACTUAL_EXECUTION",
