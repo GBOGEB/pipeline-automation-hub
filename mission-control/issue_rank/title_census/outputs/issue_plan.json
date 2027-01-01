@@ -1392,8 +1392,8 @@
    "number": 553,
    "author": "GBOGEB",
    "bot": false,
-   "title": "RFI: LKT PVPS 2K-OP running count, VFD load and 83 kWe / 75 kWth boundary closure",
-   "new_title": "plan(lkt): LKT PVPS 2K-OP running count, VFD load and 83 kWe / 75 kWth boundary closure",
+   "title": "RFI: LKT PVPS 2K-OP running count, VFD load and power / cooling boundary closure",
+   "new_title": "plan(lkt): LKT PVPS 2K-OP running count, VFD load and power / cooling boundary closure",
    "add_labels": [
     "type:plan",
     "family:cryo-eng",
@@ -1514,8 +1514,8 @@
    "number": 978,
    "author": "GBOGEB",
    "bot": false,
-   "title": "RFI: ALAT RTM-435 reconcile 55.2 / 79.3 kW HVAC heat boundary",
-   "new_title": "plan(alat): ALAT RTM-435 reconcile 55.2 / 79.3 kW HVAC heat boundary",
+   "title": "RFI: ALAT RTM-435 reconcile HVAC heat boundary",
+   "new_title": "plan(alat): ALAT RTM-435 reconcile HVAC heat boundary",
    "add_labels": [
     "type:plan",
     "family:cryo-eng",

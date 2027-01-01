@@ -5470,7 +5470,7 @@
     {
       "id": "GBOGEB/ABACUS::PR884",
       "pr": 884,
-      "title": "W52-P2M-R2: bind 8.2 kW contract TS load to LKT 5% design margin",
+      "title": "W52-P2M-R2: bind contract TS load to LKT design margin",
       "priority": "P2",
       "wave_labels": [
         "W52-P2M"
@@ -5624,7 +5624,7 @@
     {
       "id": "GBOGEB/ABACUS::PR901",
       "pr": 901,
-      "title": "W53-P05N: predict 814 kW HP point from held-out LKT modes",
+      "title": "W53-P05N: predict HP point from held-out LKT modes",
       "priority": "P2",
       "wave_labels": [
         "W53-P05N"
