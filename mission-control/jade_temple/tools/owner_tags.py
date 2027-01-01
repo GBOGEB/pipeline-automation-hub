@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import importlib.util
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -33,7 +34,13 @@ def _load(name: str):
 
 GE = _load("gate_evidence")
 FP = _load("focus5_pulse")
-SAFE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]*\Z")
+# A tag name that is safe in a shell and that git accepts (git refuses "..", "//", "/.", ".lock" and a final "." or "/").
+SAFE = re.compile(r"(?!.*(?:\.\.|//|/\.|\.lock(?:/|\Z)|[./]\Z))[A-Za-z0-9][A-Za-z0-9._/-]*\Z")
+# AGENTS.md: a stale token in the environment overrides the stored login and returns 401.
+CLEAR_TOKENS = {
+    "powershell": "Remove-Item Env:GITHUB_TOKEN, Env:GH_TOKEN -ErrorAction SilentlyContinue; ",
+    "bash": "unset GITHUB_TOKEN GH_TOKEN; ",
+}
 MAX_ROLLBACK_LOOKUPS = 10
 
 
@@ -44,9 +51,9 @@ def tag_commands(owner: dict, tag: str, sha: str, messages: list[str]) -> list[s
             f"git push origin refs/tags/{tag}"]
 
 
-def unused(name: str, tags: list[dict]) -> str:
+def unused(name: str, tags: list[dict], *reserved: str) -> str:
     """A tag name not taken yet: a rejected tag cannot be repaired by creating the same name again."""
-    taken, candidate, n = {t["name"] for t in tags}, name, 2
+    taken, candidate, n = {t["name"] for t in tags} | set(reserved), name, 2
     while candidate in taken:
         candidate, n = f"{name}-{n}", n + 1
     return candidate
@@ -102,7 +109,7 @@ def plan(repo: str, date: str, lookup=FP.gh, release: str | None = None, asset: 
                 parents = head.get("parents") or []
                 if not parents:
                     raise ValueError("the head commit has no parent to roll back to")
-                back = unused(f"rollback-{parents[0]['sha'][:8]}", tags)
+                back = unused(f"rollback-{parents[0]['sha'][:8]}", tags, release)
                 commands += tag_commands(owner, back, parents[0]["sha"], [f"Rollback point before {release}"])
             commands += tag_commands(owner, release, sha, [f"Release {release} of {repo}"])
             commands.append(f'gh release create {release} "{asset}" --repo {repo} --verify-tag --title "{release}" '
@@ -111,13 +118,17 @@ def plan(repo: str, date: str, lookup=FP.gh, release: str | None = None, asset: 
     return {"repo": repo, "branch": branch, "sha": sha, "gates": gates}
 
 
-def render(p: dict) -> str:
+def render(p: dict, shell: str = "bash") -> str:
+    def line(command: str) -> str:
+        return (CLEAR_TOKENS[shell] if command.startswith(("gh ", "git push ")) else "") + command
+
     out = [f"# {p['repo']} {p['branch']} {p['sha']}",
            "# Read-only: nothing was signed or pushed. Edit the statements, then run in a clone of this repo.",
+           f"# Commands are for {shell}. If a push fails, repeat only the push: the tag already exists locally.",
            f"git fetch origin {p['branch']}"]
     for g in p["gates"]:
         reason = g["reason"].encode("ascii", "replace").decode("ascii")  # comment only; commands stay verbatim
-        out += ["", f"# {g['id']} {g['status']}: {reason}", *g["commands"]]
+        out += ["", f"# {g['id']} {g['status']}: {reason}", *map(line, g["commands"])]
     return "\n".join(out)
 
 
@@ -126,6 +137,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--repo", required=True, help="OWNER/REPO")
     ap.add_argument("--release", help="new release tag for H12, for example v1.0.0")
     ap.add_argument("--asset", help="file to attach to the release")
+    ap.add_argument("--shell", choices=sorted(CLEAR_TOKENS), default="powershell" if os.name == "nt" else "bash",
+                    help="shell the commands are written for")
     ap.add_argument("--date", default=datetime.date.today().isoformat())
     a = ap.parse_args(argv)
     if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", a.repo):
@@ -134,12 +147,13 @@ def main(argv: list[str] | None = None) -> int:
         ap.error("--date must be YYYY-MM-DD")
     if a.release and (not SAFE.match(a.release) or a.release.startswith((GE.SCOPE_PREFIX, GE.SECURITY_PREFIX))):
         ap.error("--release must be a plain tag name")
-    if a.asset and (not a.asset.isascii() or re.search(r'["`$\r\n]', a.asset)):
-        ap.error("--asset must be plain ASCII without quotes, backticks or $; rename or copy the file first")
+    if a.asset and not re.fullmatch(r"(?!-)[A-Za-z0-9 ._,:()/\\+-]*[A-Za-z0-9)]", a.asset):
+        ap.error("--asset may use only ASCII letters, digits, spaces and ._,:()/\\+-; rename or copy the file first")
     try:
-        print(render(plan(a.repo, a.date, release=a.release, asset=a.asset)))
+        print(render(plan(a.repo, a.date, release=a.release, asset=a.asset), a.shell))
     except subprocess.CalledProcessError as exc:
         print(f"GitHub could not be read: {' '.join(str(exc.stderr or exc).split())[:200]}")
+        print("If this is a 401, a stale token may be set. Clear it and retry: " + CLEAR_TOKENS[a.shell].rstrip("; "))
         return 1
     return 0
 

@@ -125,6 +125,27 @@ class OwnerTags(unittest.TestCase):
         api = GitHub([("archive/x", OLD), ("v$(id)", OLD), ("side", "d" * 40), ("v0.1.0", OLD)])
         self.assertIn('"Rollback: v0.1.0"', self.plan(api)["H12"]["commands"][-1])
 
+    def test_release_name_is_reserved_when_a_rollback_tag_is_made(self):
+        api = GitHub()
+        name = "rollback-bbbbbbbb"
+        api.follow([c for g in self.plan(api, release=name).values() for c in g["commands"]])
+        self.assertEqual(api.releases[name]["body"], f"Rollback: {name}-2")
+        self.assertEqual(self.plan(api, release=name)["H12"]["status"], "PASS")
+
+    def test_every_gh_and_push_command_clears_stale_tokens_first(self):
+        """AGENTS.md: a stale token would fail the release after the tags are already pushed."""
+        p = ot.plan(R, "2027-01-01", lookup=GitHub(), release="v1.0.0", asset="a.zip")
+        for shell, prefix in (("bash", "unset GITHUB_TOKEN GH_TOKEN; "), ("powershell", "Remove-Item Env:GITHUB_TOKEN, Env:GH_TOKEN ")):
+            lines = [x for x in ot.render(p, shell).splitlines() if "git push " in x or "gh release " in x]
+            self.assertEqual(len(lines), 5)
+            self.assertTrue(all(x.startswith(prefix) for x in lines), lines)
+
+    def test_names_git_would_refuse_are_rejected(self):
+        for name in ("v1..2", "v1.", "v1/", "a//b", "a/.b", "v1.lock", "a b"):
+            self.assertIsNone(ot.SAFE.match(name), name)
+        for name in ("v1.0.0", "release/2027-01", "v1.0.0-rc.1"):
+            self.assertIsNotNone(ot.SAFE.match(name), name)
+
     def test_release_needs_a_new_name_and_an_asset(self):
         self.assertEqual(self.plan(GitHub(), asset=None)["H12"]["commands"], [])
         g = self.plan(GitHub([("v1.0.0", OLD)]))["H12"]
@@ -132,7 +153,8 @@ class OwnerTags(unittest.TestCase):
 
     def test_cli_rejects_unsafe_input_and_reports_an_unreadable_repo(self):
         for extra in (["--release", "v1;rm"], ["--release", "jade-scope/x"], ["--release", "-d"],
-                      ["--asset", 'a"b'], ["--asset", "$(id)"], ["--asset", "r\u00e9sum\u00e9.zip"], ["--date", "today"]):
+                      ["--asset", 'a"b'], ["--asset", "$(id)"], ["--asset", "r\u00e9sum\u00e9.zip"], ["--asset=-x.zip"],
+                      ["--asset", "a.zip#label"], ["--asset", "dir\\"], ["--date", "today"]):
             with self.subTest(extra=extra), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 ot.main(["--repo", R, *extra])
         out = io.StringIO()
@@ -140,6 +162,7 @@ class OwnerTags(unittest.TestCase):
         with mock.patch.object(ot, "plan", side_effect=fail), contextlib.redirect_stdout(out):
             self.assertEqual(ot.main(["--repo", R]), 1)
         self.assertIn("HTTP 401", out.getvalue())
+        self.assertIn("stale token", out.getvalue())
 
     def test_reasons_are_ascii_for_the_windows_console(self):
         text = ot.render({"repo": R, "branch": "main", "sha": HEAD,
