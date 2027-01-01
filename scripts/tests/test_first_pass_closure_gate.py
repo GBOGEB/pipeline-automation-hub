@@ -498,6 +498,18 @@ class TestFirstPassClosureGate(unittest.TestCase):
         head = workflow.index('echo "trigger_head_sha=$TRIGGER_HEAD_SHA"')
         self.assertLess(head, workflow.index("pulls?state=open&base=master"))
 
+    def test_a_rejected_workflow_run_never_shares_a_concurrency_group(self):
+        # Otherwise a fork's ignored proof run cancels the recheck evaluation of the same head.
+        import yaml
+        doc = yaml.safe_load((ROOT.parent / ".github/workflows/first-pass-closure-gate.yml").read_text(encoding="utf-8"))
+        flat = lambda s: re.sub(r"\s+", " ", s).replace("( ", "(").replace(" )", ")")
+        group = flat(doc["concurrency"]["group"])
+        job = flat(doc["jobs"]["first-pass-closure"]["if"])
+        accepted = re.search(r"github\.event_name == 'workflow_run' && !\((.+?)\) && github\.run_id \|\|", group).group(1)
+        # The group must negate exactly the condition under which the job runs.
+        self.assertTrue(job.endswith(f"(github.event_name == 'workflow_run' && {accepted})"), (accepted, job))
+        self.assertLess(group.index(accepted), group.index("github.event.pull_request.number"))
+
     def test_repository_policy_exemption_is_valid_and_narrow(self):
         policy = fpc.load_policy(str(ROOT.parent / "mission-control/quality/FIRST_PASS_CLOSURE_POLICY_v1.json"))
         rule = policy["dependency_update_exemption"]
