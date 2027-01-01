@@ -8,18 +8,18 @@
  "counts": {
   "ENFORCED": 103,
   "EXCLUDED": 11,
-  "OBSERVED": 110
+  "OBSERVED": 113
  },
  "coverage": {
-  "dispositioned": 224,
+  "dispositioned": 227,
   "enforced_of_pr_scoped": 103,
-  "pull_request_scoped": 215,
+  "pull_request_scoped": 218,
   "with_any_evidence": 181,
   "with_evidence": {
    "master": 145,
    "pr": 69
   },
-  "workflow_files": 224
+  "workflow_files": 227
  },
  "entries": [
   {
@@ -4582,6 +4582,28 @@
    ]
   },
   {
+   "disposition": "OBSERVED",
+   "evidence": {},
+   "incumbent": false,
+   "name": "JADE N-Series Overlay QA (read-only)",
+   "node20_uses": [],
+   "path": ".github/workflows/jade-nseries-overlay-qa.yml",
+   "reasons": [
+    "NO_TERMINAL_EVIDENCE"
+   ],
+   "trigger": {
+    "branches": null,
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+   ]
+  },
+  {
    "disposition": "ENFORCED",
    "evidence": {
     "pr": {
@@ -5481,6 +5503,54 @@
    "path": ".github/workflows/method-atlas-g9-scout-feasibility.yml",
    "reasons": [
     "GREEN_STREAK_SHORT"
+   ],
+   "trigger": {
+    "branches": [
+     "master"
+    ],
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+   ]
+  },
+  {
+   "disposition": "OBSERVED",
+   "evidence": {},
+   "incumbent": false,
+   "name": "Method Atlas N3.2 DOCX peer candidate validator (read-only)",
+   "node20_uses": [],
+   "path": ".github/workflows/method-atlas-n32-docx-peer-intake.yml",
+   "reasons": [
+    "NO_TERMINAL_EVIDENCE"
+   ],
+   "trigger": {
+    "branches": [
+     "master"
+    ],
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+   ]
+  },
+  {
+   "disposition": "OBSERVED",
+   "evidence": {},
+   "incumbent": false,
+   "name": "Method Atlas Operational Coverage & Outcome Witness",
+   "node20_uses": [],
+   "path": ".github/workflows/method-atlas-operational-witness.yml",
+   "reasons": [
+    "NO_TERMINAL_EVIDENCE"
    ],
    "trigger": {
     "branches": [
@@ -7729,7 +7799,7 @@
   },
   "previous_ledger_sha256": "63157345d552d8ad496d25b98d3efb7f8a11a0188900c04c086d5679df83d934"
  },
- "ledger_sha256": "3bd14a54c76b3aa00b6f83f4daa4210d9ab1fc6fa8b9d7f8ea03164f5f96d38a",
+ "ledger_sha256": "d4b68a388dd339ee40fe387a7980e07007630fd11461e9da4ae084a5fd2e0712",
  "owner_review_hold": {
   "held_paths": [
    ".github/workflows/code-maroon-runner.yml",
