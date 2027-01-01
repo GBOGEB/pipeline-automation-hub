@@ -8,18 +8,18 @@
  "counts": {
   "ENFORCED": 103,
   "EXCLUDED": 10,
-  "OBSERVED": 110
+  "OBSERVED": 113
  },
  "coverage": {
-  "dispositioned": 223,
+  "dispositioned": 226,
   "enforced_of_pr_scoped": 103,
-  "pull_request_scoped": 214,
+  "pull_request_scoped": 217,
   "with_any_evidence": 181,
   "with_evidence": {
    "master": 145,
    "pr": 69
   },
-  "workflow_files": 223
+  "workflow_files": 226
  },
  "entries": [
   {
@@ -5473,6 +5473,80 @@
   },
   {
    "disposition": "OBSERVED",
+   "evidence": {},
+   "incumbent": false,
+   "name": "Method Atlas N3 warm broker two-processor DAG pilot",
+   "node20_uses": [],
+   "path": ".github/workflows/method-atlas-n3-warm-broker.yml",
+   "reasons": [
+    "NO_TERMINAL_EVIDENCE"
+   ],
+   "trigger": {
+    "branches": [
+     "master"
+    ],
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+   ]
+  },
+  {
+   "disposition": "OBSERVED",
+   "evidence": {},
+   "incumbent": false,
+   "name": "Method Atlas N3.2 measured broker branch coverage (read-only)",
+   "node20_uses": [],
+   "path": ".github/workflows/method-atlas-n32-coverage.yml",
+   "reasons": [
+    "NO_TERMINAL_EVIDENCE"
+   ],
+   "trigger": {
+    "branches": [
+     "master",
+     "feat/method-atlas-n3-warm-broker-20261113"
+    ],
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+   ]
+  },
+  {
+   "disposition": "OBSERVED",
+   "evidence": {},
+   "incumbent": false,
+   "name": "Method Atlas N3.3 source-bound main.py CLI execution expansion",
+   "node20_uses": [],
+   "path": ".github/workflows/method-atlas-n33-main-execution.yml",
+   "reasons": [
+    "NO_TERMINAL_EVIDENCE"
+   ],
+   "trigger": {
+    "branches": [
+     "master",
+     "feat/method-atlas-n3-warm-broker-20261113"
+    ],
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+   ]
+  },
+  {
+   "disposition": "OBSERVED",
    "evidence": {
     "pr": {
      "class": "STABLE_GREEN",
@@ -7704,7 +7778,7 @@
   },
   "previous_ledger_sha256": "63157345d552d8ad496d25b98d3efb7f8a11a0188900c04c086d5679df83d934"
  },
- "ledger_sha256": "fec8f58dbabd7f0921b54d1b5668ee6e4b91e05620d9f89f85e318464044a1db",
+ "ledger_sha256": "c8bc67af3b910c3a143dfdf25a3480c1c714bf30484bbe25bbd7fbb60b85ab9f",
  "owner_review_hold": {
   "held_paths": [
    ".github/workflows/code-maroon-runner.yml",
