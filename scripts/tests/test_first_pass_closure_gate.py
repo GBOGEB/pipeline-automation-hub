@@ -1,7 +1,9 @@
 import base64
 import importlib.util
 import json
+import os
 import re
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -509,6 +511,36 @@ class TestFirstPassClosureGate(unittest.TestCase):
         # The group must negate exactly the condition under which the job runs.
         self.assertTrue(job.endswith(f"(github.event_name == 'workflow_run' && {accepted})"), (accepted, job))
         self.assertLess(group.index(accepted), group.index("github.event.pull_request.number"))
+
+    def test_success_is_withheld_when_a_newer_evaluation_marked_the_head(self):
+        # Runs the real publish step against a fake gh that records what would be written.
+        text = (ROOT.parent / ".github/workflows/first-pass-closure-gate.yml").read_text(encoding="utf-8")
+        step = text.split("- name: Publish head-bound final gate status", 1)[1].split("\n      - name:", 1)[0]
+        script = re.sub(r"^ {10}", "", step.split("run: |\n", 1)[1], flags=re.M)
+        mine = "https://github.com/o/r/actions/runs/7"
+        outcomes = ("PR", "CHECKOUT", "TEST", "GATE", "RECEIPT", "ARTIFACT")
+        for latest, gate, code, written in (
+            (f"pending {mine}", "success", 0, "state=success"),
+            ("pending https://github.com/o/r/actions/runs/8", "success", 1, None),
+            ("failure https://github.com/o/r/actions/runs/8", "success", 1, None),
+            ("", "success", 1, None),
+            ("pending https://github.com/o/r/actions/runs/8", "failure", 0, "state=failure"),
+        ):
+            with self.subTest(latest=latest, gate=gate), tempfile.TemporaryDirectory() as td:
+                fake = Path(td) / "gh"
+                fake.write_text('#!/bin/sh\ncase "$*" in\n  *"--method POST"*) echo "$*" > "$LOG" ;;\n'
+                                '  *) printf "%s" "$LATEST" ;;\nesac\n', encoding="utf-8")
+                fake.chmod(0o755)
+                log = Path(td) / "log"
+                env = {**os.environ, "PATH": f"{td}{os.pathsep}{os.environ['PATH']}", "LOG": str(log), "LATEST": latest,
+                       "HEAD_SHA": "a" * 40, "GITHUB_SERVER_URL": "https://github.com", "GITHUB_REPOSITORY": "o/r",
+                       "GITHUB_RUN_ID": "7", **{f"{o}_OUTCOME": "success" for o in outcomes}, "GATE_OUTCOME": gate}
+                done = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True)
+                self.assertEqual(done.returncode, code, done.stderr)
+                if written is None:
+                    self.assertFalse(log.exists())
+                else:
+                    self.assertIn(written, log.read_text(encoding="utf-8"))
 
     def test_repository_policy_exemption_is_valid_and_narrow(self):
         policy = fpc.load_policy(str(ROOT.parent / "mission-control/quality/FIRST_PASS_CLOSURE_POLICY_v1.json"))

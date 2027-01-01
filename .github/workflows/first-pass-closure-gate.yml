@@ -285,11 +285,23 @@ jobs:
             STATE='failure'
             DESCRIPTION='Trusted exact-head gate FAIL'
           fi
+          RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          if [ "$STATE" = "success" ]; then
+            # A fork recheck cannot share this PR's concurrency group, so two evaluations can overlap.
+            # Each one first marks the head pending with its own URL: publish success only while that
+            # mark is still the latest, so an older result never replaces a newer evaluation.
+            OWNER="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}/status?per_page=100" \
+              --jq '.statuses[] | select(.context == "First-Pass Closure Gate / first-pass-closure") | .state + " " + .target_url')"
+            if [ "$OWNER" != "pending $RUN_URL" ]; then
+              echo "superseded: the latest gate status is '$OWNER', not this run; success withheld" >&2
+              exit 1
+            fi
+          fi
           gh api --method POST "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" \
             -f state="$STATE" \
             -f context='First-Pass Closure Gate / first-pass-closure' \
             -f description="$DESCRIPTION" \
-            -f target_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            -f target_url="$RUN_URL"
 
       - name: Enforce auto-merge hold on complete final predicate
         if: always() && steps.trigger.outputs.number != ''
