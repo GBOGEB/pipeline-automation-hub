@@ -103,7 +103,7 @@ Ensure new processors follow the metadata schema:
 
 ### TypeScript/JavaScript
 - Use **TypeScript** for all new code
-- Follow **ESLint** configuration in `app/.eslintrc.js`
+- Follow **ESLint** configuration in `app/eslint.config.mjs`
 - Use **Prettier** for code formatting
 - Prefer **functional components** with hooks
 
