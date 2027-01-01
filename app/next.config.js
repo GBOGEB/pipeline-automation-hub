@@ -1,15 +1,14 @@
 const path = require('path');
 
+// The app imports a token file from mission-control/, outside this folder.
+const repoRoot = path.join(__dirname, '../');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   output: process.env.NEXT_OUTPUT_MODE,
-  experimental: {
-    outputFileTracingRoot: path.join(__dirname, '../'),
-  },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
+  outputFileTracingRoot: repoRoot,
+  turbopack: { root: repoRoot },
   typescript: {
     ignoreBuildErrors: false,
   },
