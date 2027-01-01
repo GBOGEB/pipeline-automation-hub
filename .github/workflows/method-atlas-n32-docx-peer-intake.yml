@@ -32,7 +32,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - name: Native 9-case peer archive negative contract
+      - name: Native 11-case peer archive negative contract
         shell: bash
         run: |
           set -euo pipefail
@@ -43,9 +43,9 @@ jobs:
           from pathlib import Path
           data=(Path(os.environ["RUNNER_TEMP"])/"n32-peer-tests.log").read_text()
           n=[int(x) for x in re.findall(r'^Ran (\d+) tests? in ',data,re.M)]
-          if not n or n[-1]<9 or "FAILED" in data or "skipped=" in data:
+          if not n or n[-1]<11 or "FAILED" in data or "skipped=" in data:
               raise SystemExit("N32_PEER_INTAKE_FALSE_GREEN")
-          print("PEER_ARCHIVE_CONTRACT=9_OF_9_PASS_OWNER_ACCEPTANCE_PENDING")
+          print("PEER_ARCHIVE_CONTRACT=11_OF_11_PASS_OWNER_ACCEPTANCE_PENDING")
           PY
           test -z "$(git status --porcelain)"
       - name: Preserve source-bound tests; no peer execution or admission implied

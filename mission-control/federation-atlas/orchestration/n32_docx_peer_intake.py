@@ -7,6 +7,7 @@ owner. It is a typed component witness, not full DOCX orchestration acceptance.
 from __future__ import annotations
 import argparse
 import hashlib
+import io
 import json
 from pathlib import Path
 import re
@@ -21,6 +22,9 @@ INPUT="docx.n32.typecript-queue-candidate.v1"
 LOCK="orchestration_ts/package-lock.json"
 SOURCE="orchestration_ts/src/queue/JobQueue.ts"
 COMPILED="orchestration_ts/dist/queue/JobQueue.js"
+MAX_ARCHIVE=5_000_000
+# The summary node --test prints; every line must be there once with exactly this value.
+TAP_SUMMARY={"tests":"6","pass":"6","fail":"0","cancelled":"0","skipped":"0","todo":"0"}
 FILES={"docx-n32-tests.log","docx-n32/manifest.json","docx-n32/owner_receipt.json"}
 
 
@@ -36,11 +40,23 @@ def canonical(obj):
     return (json.dumps(obj,sort_keys=True,indent=2,allow_nan=False)+"\n").encode()
 
 
+def tap_summary(log):
+    """Value(s) of each anchored `# name value` summary line, as printed."""
+    return {name:re.findall(rf"^# {name} (.*?)\r?$",log,re.M) for name in TAP_SUMMARY}
+
+
+def read_archive(path):
+    """Never holds more than the limit plus one byte, whatever the file size."""
+    with Path(path).open("rb") as f:
+        data=f.read(MAX_ARCHIVE+1)
+    require(len(data)<=MAX_ARCHIVE,"OVERSIZE_ARCHIVE")
+    return data
+
+
 def inspect_archive(path,head,native=None):
-    data=Path(path).read_bytes()
-    require(len(data)<=5_000_000,"OVERSIZE_ARCHIVE")
+    data=read_archive(path)
     require(isinstance(head,str) and SHA40.fullmatch(head),"SOURCE_SHA_NOT_EXACT")
-    with zipfile.ZipFile(path) as z:
+    with zipfile.ZipFile(io.BytesIO(data)) as z:  # the same bytes that are hashed below
         entries=z.infolist()
         names={x.filename for x in entries}
         require(len(entries)==len(FILES) and names==FILES,
@@ -88,7 +104,7 @@ def inspect_archive(path,head,native=None):
             caveats.get("duplicate_id_rejected_by")==
               "OWNER_PROBE_ADAPTER_NOT_NATIVE_QUEUE",
             "FALSE_NATIVE_QUEUE_OR_COVERAGE_CREDIT")
-    require("# pass 6" in log and "# fail 0" in log,
+    require(tap_summary(log)=={k:[v] for k,v in TAP_SUMMARY.items()},
             "NATIVE_TEST_RESULT_LOG_MISMATCH")
     candidate={"schema":SCHEMA,"owner_repository":DOCX,"owner_head":head,
                "typed_queue_jobs":32,"native_compiled_component_observed":True,

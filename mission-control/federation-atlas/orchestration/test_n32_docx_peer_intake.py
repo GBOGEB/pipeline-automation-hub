@@ -37,7 +37,10 @@ def sample():
              "duplicate_id_rejected_by":"OWNER_PROBE_ADAPTER_NOT_NATIVE_QUEUE"}}
 
 
-def pack(out,receipt=None,bad_sha=False,bad_names=False):
+TAP="# tests 6\n# suites 0\n# pass 6\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 41.2\n"
+
+
+def pack(out,receipt=None,bad_sha=False,bad_names=False,log=TAP):
     d=sample() if receipt is None else receipt
     raw=(json.dumps(d,sort_keys=True)+"\n").encode()
     sha="f"*64 if bad_sha else m.sha(raw)
@@ -48,7 +51,7 @@ def pack(out,receipt=None,bad_sha=False,bad_names=False):
     with zipfile.ZipFile(out,"w",zipfile.ZIP_DEFLATED) as z:
         z.writestr(name,raw)
         z.writestr("docx-n32/manifest.json",json.dumps(manifest))
-        z.writestr("docx-n32-tests.log","# tests 6\n# pass 6\n# fail 0\n")
+        z.writestr("docx-n32-tests.log",log)
     return out
 
 
@@ -128,6 +131,37 @@ class TypedPeerIntake(unittest.TestCase):
             p=pack(Path(td)/"owner.zip",d)
             with self.assertRaisesRegex(ValueError,"FALSE_NATIVE_QUEUE_OR_COVERAGE_CREDIT"):
                 m.inspect_archive(p,HEAD)
+
+    def test_only_the_exact_six_test_summary_is_credited(self):
+        bad={"prefix":TAP.replace("tests 6","tests 60").replace("pass 6","pass 60").replace("fail 0","fail 00"),
+             "more_tests":TAP.replace("tests 6","tests 7"),"failed":TAP.replace("fail 0","fail 1"),
+             "cancelled":TAP.replace("cancelled 0","cancelled 1"),"skipped":TAP.replace("skipped 0","skipped 1"),
+             "todo":TAP.replace("todo 0","todo 1"),"missing":TAP.replace("# skipped 0\n",""),
+             "repeated":TAP+"# pass 6\n","indented":TAP.replace("# pass 6","    # pass 6"),"empty":""}
+        with tempfile.TemporaryDirectory() as td:
+            for log in (TAP,TAP.replace("\n","\r\n")):
+                m.inspect_archive(pack(Path(td)/"ok.zip",log=log),HEAD)
+            for name,log in bad.items():
+                with self.subTest(name=name),self.assertRaisesRegex(ValueError,"NATIVE_TEST_RESULT_LOG_MISMATCH"):
+                    m.inspect_archive(pack(Path(td)/"bad.zip",log=log),HEAD)
+
+    def test_oversize_archive_is_rejected_after_a_bounded_read(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as td:
+            p=pack(Path(td)/"owner.zip")
+            size=p.stat().st_size
+            with mock.patch.object(m,"MAX_ARCHIVE",size):
+                self.assertEqual(len(m.read_archive(p)),size)
+            reads=[]
+            class Spy(io.BytesIO):
+                def read(self,n=-1):
+                    reads.append(n)
+                    return super().read(n)
+            with mock.patch.object(m,"MAX_ARCHIVE",10), \
+                 mock.patch.object(Path,"open",return_value=Spy(p.read_bytes())), \
+                 self.assertRaisesRegex(ValueError,"OVERSIZE_ARCHIVE"):
+                m.inspect_archive(p,HEAD)
+            self.assertEqual(reads,[11])
 
 
 if __name__=="__main__":
