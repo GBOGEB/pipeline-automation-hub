@@ -1,7 +1,7 @@
 # GOGREEN red-trace
 
 Read-only ledger of red/green transitions on `master`, computed from GitHub Actions history.
-Workflow: `.github/workflows/gogreen-red-trace.yml`. It publishes the job summary (visible from any PR's Checks tab) and an artifact holding `red_trace.json` and `red_trace.md`.
+Workflow: `.github/workflows/gogreen-red-trace.yml`. It runs every three hours and on dispatch, and publishes a job summary and an artifact holding `red_trace.json` and `red_trace.md`. Pull requests run the offline tests only, because one live pass uses about 370 to 480 of the 1,000 API calls an hour that all of this repo's workflows share. For a fresh ledger sooner, dispatch the workflow.
 
 | Class | Meaning |
 |---|---|
