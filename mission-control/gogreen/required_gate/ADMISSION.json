@@ -8,18 +8,18 @@
  "counts": {
   "ENFORCED": 103,
   "EXCLUDED": 10,
-  "OBSERVED": 110
+  "OBSERVED": 111
  },
  "coverage": {
-  "dispositioned": 223,
+  "dispositioned": 224,
   "enforced_of_pr_scoped": 103,
-  "pull_request_scoped": 214,
+  "pull_request_scoped": 215,
   "with_any_evidence": 181,
   "with_evidence": {
    "master": 145,
    "pr": 69
   },
-  "workflow_files": 223
+  "workflow_files": 224
  },
  "entries": [
   {
@@ -1430,6 +1430,30 @@
    "uses": [
     "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
     "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
+   ]
+  },
+  {
+   "disposition": "OBSERVED",
+   "evidence": {},
+   "incumbent": false,
+   "name": "EVERRED Semantic Root Receipt Contract",
+   "node20_uses": [
+    "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+    "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
+   ],
+   "path": ".github/workflows/everred-root-receipt-contract.yml",
+   "reasons": [
+    "NO_TERMINAL_EVIDENCE"
+   ],
+   "trigger": {
+    "branches": null,
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+    "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
    ]
   },
   {
@@ -7704,7 +7728,7 @@
   },
   "previous_ledger_sha256": "63157345d552d8ad496d25b98d3efb7f8a11a0188900c04c086d5679df83d934"
  },
- "ledger_sha256": "fec8f58dbabd7f0921b54d1b5668ee6e4b91e05620d9f89f85e318464044a1db",
+ "ledger_sha256": "18b0bd63b42081bbed4d9542f2a086a9be5ecefc622d5f66d9ebddac755ec24d",
  "owner_review_hold": {
   "held_paths": [
    ".github/workflows/code-maroon-runner.yml",
@@ -7724,8 +7748,11 @@
   "ratchet": "an ENFORCED entry is never auto-demoted; bad evidence -> demotion_candidate (OWNER)"
  },
  "runtime_debt": {
-  "node20_refs": [],
-  "node20_workflows": 0,
+  "node20_refs": [
+   "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+   "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
+  ],
+  "node20_workflows": 1,
   "unresolved_refs": []
  },
  "runtimes": {
