@@ -8,18 +8,18 @@
  "counts": {
   "ENFORCED": 103,
   "EXCLUDED": 10,
-  "OBSERVED": 112
+  "OBSERVED": 113
  },
  "coverage": {
-  "dispositioned": 225,
+  "dispositioned": 226,
   "enforced_of_pr_scoped": 103,
-  "pull_request_scoped": 216,
+  "pull_request_scoped": 217,
   "with_any_evidence": 181,
   "with_evidence": {
    "master": 145,
    "pr": 69
   },
-  "workflow_files": 225
+  "workflow_files": 226
  },
  "entries": [
   {
@@ -5497,6 +5497,30 @@
    "disposition": "OBSERVED",
    "evidence": {},
    "incumbent": false,
+   "name": "Method Atlas N3.2 DOCX peer candidate validator (read-only)",
+   "node20_uses": [],
+   "path": ".github/workflows/method-atlas-n32-docx-peer-intake.yml",
+   "reasons": [
+    "NO_TERMINAL_EVIDENCE"
+   ],
+   "trigger": {
+    "branches": [
+     "master"
+    ],
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+   ]
+  },
+  {
+   "disposition": "OBSERVED",
+   "evidence": {},
+   "incumbent": false,
    "name": "Method Atlas Operational Coverage & Outcome Witness",
    "node20_uses": [],
    "path": ".github/workflows/method-atlas-operational-witness.yml",
@@ -7750,7 +7774,7 @@
   },
   "previous_ledger_sha256": "63157345d552d8ad496d25b98d3efb7f8a11a0188900c04c086d5679df83d934"
  },
- "ledger_sha256": "f525c5001e72312010460c1316f202b40a7eb874f324f3fce134142ec12c768b",
+ "ledger_sha256": "4e10b5e36ea8c3baa2374f9224f9d33259182b3a70ef8fc4b9bef5e661072f7f",
  "owner_review_hold": {
   "held_paths": [
    ".github/workflows/code-maroon-runner.yml",
