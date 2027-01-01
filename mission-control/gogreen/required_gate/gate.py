@@ -15,7 +15,8 @@ Control spine (N+9): telemetry (red_trace, both lanes) -> trust (admission.py) -
 authority (ADMISSION.json, read from the BASE branch, so a PR cannot demote the gates that
 judge it) -> gate (this file). OBSERVED workflows are reported and annotated, never
 blocking; EXCLUDED ones are listed with their reason; a workflow missing from the ledger is
-reported as UNLISTED (observed), never silently omitted. Until ADMISSION.json exists on the
+reported as UNLISTED (observed), never silently omitted, and a PR that itself adds, renames or
+edits an unlisted workflow, or drops a listing, fails (classification_gaps). Until ADMISSION.json exists on the
 base branch the bootstrap policy is the two N+8 incumbents.
 
 Each gate's verdict comes from its LATEST run on the head (by start time, so a re-run beats
@@ -55,6 +56,8 @@ ADMISSION_SCHEMA = "gogreen.required_gate.admission.v1"
 PASS, FAIL, NA, WAIT = "PASS", "FAIL", "NOT_APPLICABLE", "WAITING"
 ENFORCED, OBSERVED, EXCLUDED = "ENFORCED", "OBSERVED", "EXCLUDED"
 DEFAULT_TYPES = {"opened", "synchronize", "reopened"}
+MAX_PR_FILES = 3000  # GitHub lists at most this many files per PR
+ADMIT_NEW = "python mission-control/gogreen/required_gate/admission.py --admit-new"
 
 
 def glob_to_regex(pattern: str) -> re.Pattern:
@@ -270,6 +273,8 @@ def policy_from_doc(doc: dict, source: str) -> dict:
     for e in doc["entries"]:
         if e.get("disposition") not in (ENFORCED, OBSERVED, EXCLUDED) or not e.get("path"):
             raise ValueError(f"{source}: illegal entry {e!r:.120}")
+        if e["path"] in entries:
+            raise ValueError(f"{source}: {e['path']} is listed twice")
         entries[e["path"]] = e["disposition"]
         reasons[e["path"]] = e.get("reasons", [])
     return {"source": source, "entries": entries, "reasons": reasons}
@@ -297,6 +302,35 @@ def load_policy(reader, base_sha: str | None, root: Path, mode: str) -> dict:
     return policy_from_doc(json.loads(raw), f"base@{base_sha}:{ADMISSION}")
 
 
+def classification_gaps(root: Path, changed: list, policy: dict, universe: list) -> list:
+    """Classification this PR itself breaks; [] = none. Judged only on what the PR changes, so a
+    listing that master already lacked never blocks an unrelated PR.
+
+    Without a ledger edit the base ledger answers. With one, the PR's own ledger must list the
+    workflow (that is how a new workflow gets classified) and must keep every listing the base
+    has. This decides whether a workflow is LISTED, never what it may enforce: the
+    dispositions that judge this PR still come from the base."""
+    if policy["source"].startswith("bootstrap"):
+        return []  # no ledger to compare with
+    listed = policy["entries"]
+    gaps = []
+    truncated = len(changed) >= MAX_PR_FILES  # the list may hide a ledger or workflow edit: check everything
+    if truncated or ADMISSION in changed:
+        try:
+            listed = policy_from_doc(json.loads((Path(root) / ADMISSION).read_text(encoding="utf-8")), "head")["entries"]
+        except (OSError, ValueError, TypeError, AttributeError) as e:
+            return [{"workflow": ADMISSION, "reason": f"the ledger in this PR is unreadable or invalid: {str(e)[:160]}"}]
+        gaps = [{"workflow": w, "reason": "this PR removes its ledger entry but keeps the file"}
+                for w in universe if w in policy["entries"] and w not in listed]
+    touched = universe if truncated else [w for w in universe if w in set(changed)]
+    return gaps + [{"workflow": w, "reason": f"added or edited here but not in the ledger; run: {ADMIT_NEW}"}
+                   for w in touched if w not in listed and w not in policy["entries"]]
+
+
+def gap_line(gap: dict) -> str:
+    return f"::error title=GOGREEN unclassified workflow::{gap['workflow']} — {gap['reason']}"
+
+
 def evaluate(reader, root, pr, sha, deadline_s, poll_s=30, clock=time.monotonic, sleep=time.sleep,
              policy=None, base_ref=None):
     policy = policy or bootstrap_policy()
@@ -306,6 +340,7 @@ def evaluate(reader, root, pr, sha, deadline_s, poll_s=30, clock=time.monotonic,
               "gates": [], "observed": [], "excluded": [], "merge_authorized": False}
     wdir = Path(root) / ".github" / "workflows"
     universe = sorted(f.relative_to(root).as_posix() for f in list(wdir.glob("*.yml")) + list(wdir.glob("*.yaml")))
+    report["classification_gaps"] = classification_gaps(root, changed, policy, universe)
     for rel in universe:
         disp = policy["entries"].get(rel)
         if rel == SELF:  # deadlock invariant: the gate never waits for itself, whatever the ledger says
@@ -353,7 +388,8 @@ def evaluate(reader, root, pr, sha, deadline_s, poll_s=30, clock=time.monotonic,
         "enforced": len(report["gates"]), "enforced_applicable": sum(bool(g["matched_files"]) for g in report["gates"]),
         "observed": len(report["observed"]), "observed_applicable": len(watched),
         "excluded": len(report["excluded"]), "unlisted": sum(bool(g.get("unlisted")) for g in report["observed"])}
-    report["verdict"] = FAIL if any(g["state"] == FAIL for g in report["gates"]) else PASS
+    report["verdict"] = FAIL if (report["classification_gaps"]
+                                 or any(g["state"] == FAIL for g in report["gates"])) else PASS
     return report
 
 
@@ -380,14 +416,16 @@ def summary_markdown(rep: dict) -> str:
              f"Policy: `{rep['policy_source']}` · {rep['changed_files']} changed file(s) · "
              f"{c['workflows_in_head']} workflows: {c['enforced']} enforced ({c['enforced_applicable']} applicable), "
              f"{c['observed']} observed ({c['observed_applicable']} applicable, {c['unlisted']} unlisted), "
-             f"{c['excluded']} excluded.", "", "| Disposition | Workflow | State | Matched | Deciding run |",
+             f"{c['excluded']} excluded.",
+             *(f"- **Unclassified:** `{x['workflow']}`: {x['reason']}" for x in rep.get("classification_gaps", [])),
+             "", "| Disposition | Workflow | State | Matched | Deciding run |",
              "|---|---|---|---:|---|"]
     for g in rep["gates"] + rep["observed"]:
         if g["matched_files"] or g["disposition"] == ENFORCED:
             lines.append(f"| {g['disposition']}{' (unlisted)' if g.get('unlisted') else ''} | "
                          f"{g.get('name') or g['workflow']} | {g['state']} | {len(g['matched_files'])} | "
                          f"{run_link(g.get('run'))} |")
-    lines += ["", "_Only ENFORCED rows decide the verdict. `merge_authorized=false`: a PASS is one observation, "
+    lines += ["", "_Only ENFORCED rows and unclassified workflows decide the verdict. `merge_authorized=false`: a PASS is one observation, "
               "not an admission._"]
     return "\n".join(lines) + "\n"
 
@@ -804,6 +842,8 @@ def main(argv=None):
         print(f"full report: {a.out}")
     else:
         print(text)
+    for gap in rep["classification_gaps"]:
+        print(gap_line(gap))
     for g in rep["gates"]:
         url = (g.get("run") or {}).get("url")
         print(f"{g['workflow']}: {g['state']}" + (f" ({len(g['matched_files'])} matched)" if g["matched_files"] else "")
