@@ -7,19 +7,19 @@
  },
  "counts": {
   "ENFORCED": 103,
-  "EXCLUDED": 10,
+  "EXCLUDED": 11,
   "OBSERVED": 114
  },
  "coverage": {
-  "dispositioned": 227,
+  "dispositioned": 228,
   "enforced_of_pr_scoped": 103,
-  "pull_request_scoped": 218,
+  "pull_request_scoped": 219,
   "with_any_evidence": 181,
   "with_evidence": {
    "master": 145,
    "pr": 69
   },
-  "workflow_files": 227
+  "workflow_files": 228
  },
  "entries": [
   {
@@ -1563,6 +1563,31 @@
    "uses": [
     "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
    ]
+  },
+  {
+   "disposition": "EXCLUDED",
+   "evidence": {},
+   "incumbent": false,
+   "name": "First-Pass Closure Recheck",
+   "node20_uses": [],
+   "path": ".github/workflows/first-pass-closure-recheck.yml",
+   "reasons": [
+    "TYPES_SKIP_HEADS"
+   ],
+   "trigger": {
+    "branches": [
+     "master"
+    ],
+    "filter": "ALL",
+    "pull_request": true,
+    "types": [
+     "edited",
+     "labeled",
+     "unlabeled",
+     "ready_for_review"
+    ]
+   },
+   "uses": []
   },
   {
    "demotion_candidate": [
@@ -7796,7 +7821,7 @@
   },
   "previous_ledger_sha256": "63157345d552d8ad496d25b98d3efb7f8a11a0188900c04c086d5679df83d934"
  },
- "ledger_sha256": "7b16b94535d72d0930a5cb4d9dceb0fb9a494769b92111f0f5fdf39dc63a1693",
+ "ledger_sha256": "5cf4e382b413882635ea2f7f7ff2f54386498a5ecb57c1631198392b16ffa97d",
  "owner_review_hold": {
   "held_paths": [
    ".github/workflows/code-maroon-runner.yml",
