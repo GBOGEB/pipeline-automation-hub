@@ -649,6 +649,9 @@ def _bound_recheck_relevance(reader, *, aggregator: dict, sha: str, trigger_run_
         relevance = receipt_recheck_relevance(
             verified["report"], sha=sha, workflow_path=workflow_path)
         out.update(relevance)
+        out["failed_gates"] = sorted({g["workflow"] for g in verified["report"]["gates"]
+                                      if isinstance(g, dict) and g.get("state") in (FAIL, WAIT)
+                                      and isinstance(g.get("workflow"), str)})
         out["receipt_sha256"] = verified["archive_sha256"]
         out["verified_aggregator_run"] = agg_id
         out["verified_attempt"] = attempt
@@ -657,6 +660,17 @@ def _bound_recheck_relevance(reader, *, aggregator: dict, sha: str, trigger_run_
             urllib.error.HTTPError, json.JSONDecodeError) as exc:
         out["reason"] = f"source receipt unavailable: {type(exc).__name__}"
     return out
+
+
+def recovered_gates(reader, sha: str, failed: list) -> list:
+    """Gates the failed receipt blames whose latest run on this head is green now.
+
+    Re-check jobs for one head are coalesced: a newer completion replaces a waiting one. So the
+    job that does run answers for every completion before it, not only for its own trigger."""
+    if not failed:
+        return []
+    by = head_runs_by_workflow(reader, sha)
+    return [wf for wf in failed if verdict(by.get(wf, [])) == PASS]
 
 
 def recheck(reader, sha: str, conclusion: str = "success", dry_run: bool = False,
@@ -688,16 +702,24 @@ def recheck(reader, sha: str, conclusion: str = "success", dry_run: bool = False
         out["reason"] = f"latest aggregator run is at attempt {run.get('run_attempt')} (cap {RECHECK_MAX_ATTEMPT})"
     else:
         # A VERIFIED prior PASS/NA cannot have contributed to the failed
-        # aggregator verdict; no rerun needed for this successful gate event.
-        # UNKNOWN and FAIL/WAIT preserve the existing recovery behavior.
+        # aggregator verdict; no rerun needed for this successful gate event, unless another
+        # gate the receipt blames has turned green on this head (its own job may have been
+        # coalesced into this one). UNKNOWN and FAIL/WAIT preserve the existing recovery
+        # behavior, and so does a head listing that cannot be read.
         relevance = _bound_recheck_relevance(
             reader, aggregator=run, sha=sha, trigger_run_id=trigger_run_id,
             trigger_run_attempt=trigger_run_attempt)
         out["receipt_relevance"] = relevance["decision"]
         out["receipt_reason"] = relevance["reason"]
         if relevance["decision"] == RECHECK_ALREADY_SATISFIED:
-            out["reason"] = "verified already-satisfied workflow cannot recover another gate's RED"
-            return out
+            try:
+                recovered = recovered_gates(reader, sha, relevance["failed_gates"])
+            except (OSError, ValueError, TypeError, KeyError) as exc:
+                recovered = [f"unknown: head runs unreadable ({type(exc).__name__})"]
+            out["recovered_gates"] = recovered
+            if not recovered:
+                out["reason"] = "verified already-satisfied workflow cannot recover another gate's RED"
+                return out
         if not dry_run:
             reader.rerun(run["id"])
         out["action"] = "dry-run" if dry_run else "rerun"
