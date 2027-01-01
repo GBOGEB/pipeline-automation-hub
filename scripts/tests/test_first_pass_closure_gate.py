@@ -540,13 +540,22 @@ class TestFirstPassClosureGate(unittest.TestCase):
                 env = {**os.environ, "PATH": f"{td}{os.pathsep}{os.environ['PATH']}", "LOG": str(log), "LATEST": latest,
                        "HEAD_SHA": "a" * 40, "GITHUB_SERVER_URL": "https://github.com", "GITHUB_REPOSITORY": "o/r",
                        "GITHUB_RUN_ID": "7", **{f"{o}_OUTCOME": "success" for o in outcomes}, "GATE_OUTCOME": gate,
-                       "PENDING_OUTCOME": marked}
+                       "PENDING_OUTCOME": marked, "GITHUB_OUTPUT": f"{td}/out"}
                 done = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True)
                 self.assertEqual(done.returncode, code, done.stderr)
+                out = Path(td) / "out"
+                self.assertEqual(out.read_text(encoding="utf-8") if out.exists() else "",
+                                 "superseded=true\n" if written is None else "")
                 if written is None:
                     self.assertFalse(log.exists())
                 else:
                     self.assertIn(written, log.read_text(encoding="utf-8"))
+
+    def test_a_superseded_evaluation_leaves_auto_merge_alone(self):
+        text = (ROOT.parent / ".github/workflows/first-pass-closure-gate.yml").read_text(encoding="utf-8")
+        step = text.split("- name: Enforce auto-merge hold on complete final predicate\n", 1)[1]
+        self.assertTrue(step.lstrip().startswith(
+            "if: always() && steps.trigger.outputs.number != '' && steps.final_status.outputs.superseded != 'true'\n"))
 
     def test_repository_policy_exemption_is_valid_and_narrow(self):
         policy = fpc.load_policy(str(ROOT.parent / "mission-control/quality/FIRST_PASS_CLOSURE_POLICY_v1.json"))
