@@ -28,6 +28,10 @@
       ]
     },
     "GBOGEB/cryoplant-project": {
+      "H11": [
+        {"workflow": ".github/workflows/qps-jade-engineering-hub-qa.yml",
+         "proves": "the committed engineering hub page and burn-down page are rebuilt byte for byte from their sources, a changed page is rejected, registered file copies match their recorded SHA-256, and the hub page is opened in a browser at three screen sizes; this repo publishes no site, so there is no hosted part"}
+      ],
       "H10": [
         {"workflow": ".github/workflows/jade-ci.yml",
          "proves": "core suite with an 80% coverage floor measured with branches, a minimum test count and refusal-path tests"},

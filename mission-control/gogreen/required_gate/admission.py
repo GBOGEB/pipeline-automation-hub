@@ -258,6 +258,36 @@ def hold_unapproved_changes(proposed: dict, previous: dict) -> dict:
     doc["ledger_sha256"] = hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest()
     return doc
 
+
+def admit_new(root: Path, previous: dict, runtimes: dict) -> tuple[dict, list]:
+    """List workflow files the ledger lacks, offline. Existing entries keep every byte.
+
+    Without telemetry a new workflow is OBSERVED (NO_TERMINAL_EVIDENCE) or structurally
+    EXCLUDED, never ENFORCED: promotion needs evidence and the owner."""
+    import copy
+    doc = copy.deepcopy(previous)
+    have = {e["path"] for e in doc["entries"]}
+    fresh = [e for e in build(root, None, None, previous, runtimes)["entries"] if e["path"] not in have]
+    if any(e["disposition"] == g.ENFORCED for e in fresh):
+        raise ValueError("a new workflow cannot be admitted as ENFORCED without evidence")
+    if not fresh:
+        return doc, []
+    doc["entries"] = sorted(doc["entries"] + fresh, key=lambda e: e["path"])
+    rows, cov = doc["entries"], doc["coverage"]
+    doc["counts"] = {s: n for s in (g.ENFORCED, g.OBSERVED, g.EXCLUDED)
+                     if (n := sum(e["disposition"] == s for e in rows))}
+    cov.update(workflow_files=len(rows), dispositioned=len(rows),
+               pull_request_scoped=sum(e["trigger"]["pull_request"] for e in rows))
+    doc["runtimes"] = dict(sorted(runtimes.items()))
+    doc["runtime_debt"] = {"node20_workflows": sum(bool(e["node20_uses"]) for e in rows),
+                           "node20_refs": sorted({r for e in rows for r in e["node20_uses"]}),
+                           "unresolved_refs": sorted({r for e in rows for r in e["uses"]
+                                                      if runtimes.get(r, "UNRESOLVED") == "UNRESOLVED"})}
+    doc.pop("ledger_sha256", None)
+    doc["ledger_sha256"] = hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest()
+    return doc, [e["path"] for e in fresh]
+
+
 def diff(old: dict | None, new: dict) -> dict:
     o = {e["path"]: e["disposition"] for e in (old or {}).get("entries", [])}
     n = {e["path"]: e for e in new["entries"]}
@@ -301,6 +331,8 @@ def main(argv=None):
     ap.add_argument("--out", type=Path, help="write the proposed ledger here")
     ap.add_argument("--summary", type=Path, help="write a markdown summary here")
     ap.add_argument("--review-out", type=Path, help="unapproved, no-promotion owner-review candidate")
+    ap.add_argument("--admit-new", action="store_true",
+                    help="list workflows the committed ledger lacks, in place and offline; nothing else changes")
     ap.add_argument("--resolve-runtimes", action="store_true", help="git-fetch action.yml for unknown refs")
     a = ap.parse_args(argv)
     ledger = a.ledger or (a.root / g.ADMISSION)
@@ -312,6 +344,15 @@ def main(argv=None):
         for ref in sorted({r for f in list(wdir.glob("*.yml")) + list(wdir.glob("*.yaml")) for r in uses(f.read_text(encoding="utf-8"))}):
             if runtimes.get(ref, "UNRESOLVED") == "UNRESOLVED":
                 runtimes[ref] = resolve_runtime(ref)
+    if a.admit_new:
+        if previous is None:
+            raise SystemExit(f"no ledger at {ledger}")
+        doc, added = admit_new(a.root, previous, runtimes)
+        if added:
+            ledger.write_text(json.dumps(doc, indent=1, sort_keys=True, ensure_ascii=False) + "\n",
+                              encoding="utf-8", newline="\n")
+        print(json.dumps({"added": added, "counts": doc["counts"]}, sort_keys=True))
+        return doc
     doc = build(a.root, load(a.master_trace), load(a.pr_trace), previous, runtimes)
     d = diff(previous, doc)
     if a.out:
