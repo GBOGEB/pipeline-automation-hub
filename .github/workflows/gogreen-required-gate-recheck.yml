@@ -129,11 +129,16 @@ permissions:
   contents: read
 
 concurrency:
-  # Each triggering completion remains runnable. Head-wide cancel-in-progress
-  # could cancel the only eligible recovery while a later irrelevant PASS event
-  # skipped the re-run. Keep failures independently observable; bounded API
-  # retry/collision handling requires separate review, not bypass.
-  group: gogreen-required-gate-recheck-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+  # One queue per PR head: one job runs, one waits, and a newer completion replaces the waiting
+  # one. Nothing is lost, because `gate.py recheck` judges every gate on the head, not only its
+  # own trigger, and the newest completion always gets a job. A running job is never cancelled.
+  # Completions the job `if` would skip get a group of their own, so that they can never replace
+  # a waiting recovery. Before this, 653 jobs ran on 2026-12-31 where about 117 were enough.
+  group: >-
+    gogreen-required-gate-recheck-${{
+    (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success')
+    && github.event.workflow_run.head_sha
+    || format('skip-{0}-{1}', github.event.workflow_run.id, github.event.workflow_run.run_attempt) }}
   cancel-in-progress: false
 
 jobs:
