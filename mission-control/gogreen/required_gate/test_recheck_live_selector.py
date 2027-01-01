@@ -19,10 +19,18 @@ AGG = 37
 TRIGGER = 43
 
 
-def fixture(state=g.PASS):
+OTHER = ".github/workflows/other-gate.yml"
+
+
+def other_run(number, conclusion, status="completed"):
+    return {"id": 100 + number, "path": OTHER, "status": status, "conclusion": conclusion, "run_attempt": 1,
+            "created_at": f"2026-12-31T20:00:0{number}Z"}
+
+
+def fixture(state=g.PASS, extra=()):
     report = {"schema": "gogreen.required_gate.v2", "head_sha": SHA, "pr": PR,
               "verdict": g.FAIL, "merge_authorized": False,
-              "gates": [{"workflow": WORKFLOW, "state": state}]}
+              "gates": [{"workflow": WORKFLOW, "state": state}, *extra]}
     raw = io.BytesIO()
     with zipfile.ZipFile(raw, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("required-gate.json", json.dumps(report))
@@ -38,6 +46,7 @@ class Reader:
     def __init__(self, state=g.PASS):
         self.repo = REPO
         self.posts = []
+        self.head_runs = []
         self.metadata, self.archive = fixture(state)
         self.trigger = {"id": TRIGGER, "head_sha": SHA,
                         "status": "completed", "conclusion": "success", "event": "pull_request",
@@ -52,6 +61,10 @@ class Reader:
     def get(self, path):
         if "/actions/workflows/" in path:
             return {"workflow_runs": [self.aggregator]}
+        if path.startswith(f"/repos/{REPO}/actions/runs?head_sha={SHA}&event=pull_request"):
+            if self.head_runs and isinstance(self.head_runs[0], Exception):
+                raise self.head_runs[0]
+            return {"total_count": len(self.head_runs), "workflow_runs": self.head_runs}
         if path.endswith(f"/runs/{TRIGGER}"):
             return self.trigger
         if path.endswith(f"/runs/{AGG}/artifacts?per_page=100"):
@@ -85,6 +98,37 @@ class LiveSelectorTests(unittest.TestCase):
                 out = g.recheck(r, SHA, trigger_run_id=TRIGGER, trigger_run_attempt=1)
                 self.assertEqual(out["action"], "rerun")
                 self.assertEqual(r.posts, [AGG])
+
+    def head(self, *runs, blamed=(OTHER,)):
+        """An irrelevant PASS trigger on a head where the receipt blames `blamed`."""
+        r = Reader(g.PASS)
+        r.metadata, r.archive = fixture(g.PASS, extra=[{"workflow": w, "state": g.FAIL} for w in blamed])
+        r.head_runs = list(runs)
+        return r, g.recheck(r, SHA, trigger_run_id=TRIGGER, trigger_run_attempt=1)
+
+    def test_irrelevant_survivor_recovers_a_coalesced_completion(self):
+        """The defect that made #1113 drop head-wide queues: the recovery's own job was replaced
+        by a later, irrelevant PASS. That later job must now find the recovery itself."""
+        r, out = self.head(other_run(1, "failure"), other_run(2, "success"))
+        self.assertEqual((out["action"], r.posts, out["recovered_gates"]), ("rerun", [AGG], [OTHER]))
+
+    def test_one_recovered_gate_is_enough_as_before(self):
+        third = ".github/workflows/third.yml"
+        r, out = self.head(other_run(1, "success"), blamed=(OTHER, third))
+        self.assertEqual((out["action"], out["recovered_gates"]), ("rerun", [OTHER]))
+
+    def test_survivor_does_not_rerun_while_the_blamed_gate_is_not_green(self):
+        for runs in ((), (other_run(1, "failure"),), (other_run(1, "success"), other_run(2, "failure")),
+                     (other_run(1, "failure"), other_run(2, None, "in_progress"))):
+            with self.subTest(runs=runs):
+                r, out = self.head(*runs)
+                self.assertEqual((out["action"], r.posts, out["recovered_gates"]), ("none", [], []))
+
+    def test_unreadable_head_listing_never_suppresses(self):
+        for error in (OSError("503"), ValueError("bad json")):
+            with self.subTest(error=error):
+                r, out = self.head(error)
+                self.assertEqual((out["action"], r.posts), ("rerun", [AGG]))
 
     def test_digest_mismatch_never_suppresses(self):
         r = Reader(g.PASS)
@@ -200,6 +244,7 @@ class LiveSelectorTests(unittest.TestCase):
         policy = (root / ".github/workflows/gogreen-required-gate-recheck.yml").read_text(
             encoding="utf-8")
         self.assertIn("cancel-in-progress: false", policy)
+        self.assertNotIn("cancel-in-progress: true", policy)
         self.assertIn("github.event.workflow_run.id", policy)
         self.assertIn("github.event.workflow_run.run_attempt", policy)
         self.assertIn('--trigger-run-attempt "$GATE_RUN_ATTEMPT"', policy)
