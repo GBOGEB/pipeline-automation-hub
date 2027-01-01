@@ -772,14 +772,19 @@ if __name__ == "__main__":
 
 
 class RecheckStormControl(unittest.TestCase):
-    def test_each_eligible_completion_can_execute_without_cancellation(self):
-        """Noncancelling per-event jobs preserve genuine RED recovery; no event-rate claim."""
+    def test_one_queue_per_head_and_skipped_completions_stay_out_of_it(self):
+        """Coalescing is safe only if (1) a running job is never cancelled, (2) exactly the
+        completions that pass the job `if` share the head's queue, and (3) the surviving job
+        judges the whole head (test_recheck_live_selector.py)."""
         workflow = yaml.safe_load((ROOT / g.RECHECK).read_text(encoding="utf-8"))
         concurrency = workflow["concurrency"]
-        self.assertIn("github.event.workflow_run.id", concurrency["group"])
-        self.assertIn("github.event.workflow_run.run_attempt", concurrency["group"])
-        self.assertIs(concurrency["cancel-in-progress"], False)
         job = workflow["jobs"]["recheck"]
+        self.assertEqual(" ".join(concurrency["group"].split()),
+                         "gogreen-required-gate-recheck-${{ (" + job["if"] + ") "
+                         "&& github.event.workflow_run.head_sha "
+                         "|| format('skip-{0}-{1}', github.event.workflow_run.id, "
+                         "github.event.workflow_run.run_attempt) }}")
+        self.assertIs(concurrency["cancel-in-progress"], False)
         self.assertEqual(job["permissions"]["actions"], "write")
         self.assertEqual(workflow["permissions"]["contents"], "read")
         self.assertIn("github.event.workflow_run.event == 'pull_request'", job["if"])
