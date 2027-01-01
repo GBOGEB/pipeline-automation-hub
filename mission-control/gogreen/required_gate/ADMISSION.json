@@ -6,20 +6,20 @@
   "proposed_by": "AGENT"
  },
  "counts": {
-  "ENFORCED": 102,
-  "EXCLUDED": 8,
-  "OBSERVED": 107
+  "ENFORCED": 103,
+  "EXCLUDED": 10,
+  "OBSERVED": 110
  },
  "coverage": {
-  "dispositioned": 217,
-  "enforced_of_pr_scoped": 102,
-  "pull_request_scoped": 210,
-  "with_any_evidence": 175,
+  "dispositioned": 223,
+  "enforced_of_pr_scoped": 103,
+  "pull_request_scoped": 214,
+  "with_any_evidence": 181,
   "with_evidence": {
-   "master": 143,
+   "master": 145,
    "pr": 69
   },
-  "workflow_files": 217
+  "workflow_files": 223
  },
  "entries": [
   {
@@ -28,10 +28,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 29,
-     "latest_age_days": 2.5,
-     "latest_pr": 1324,
-     "latest_sha": "bd1bdbf5c8da7ce283e8a851b4648f9f8f36f93c",
+     "green_streak": 34,
+     "latest_age_days": 0.0,
+     "latest_pr": 1347,
+     "latest_sha": "1d5443286de4f92dbebd61eba4a1070c74c3cb0a",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -56,15 +56,25 @@
    ]
   },
   {
-   "disposition": "OBSERVED",
+   "disposition": "ENFORCED",
    "evidence": {
+    "master": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 3,
+     "latest_age_days": 0.4,
+     "latest_sha": "34253b730ca432069869544be5773dae3ef81a0b",
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    },
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 47.9,
-     "latest_pr": 1193,
-     "latest_sha": "da6ee01b2c1f8c2a0b0b403da978443c42b0d5a7",
+     "green_streak": 2,
+     "latest_age_days": 0.4,
+     "latest_pr": 1358,
+     "latest_sha": "3e0044a1092359810349f5c8aabfeb40faf40047",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -72,12 +82,32 @@
     }
    },
    "incumbent": false,
+   "name": "App build",
+   "node20_uses": [],
+   "path": ".github/workflows/app-build.yml",
+   "reasons": [
+    "EVIDENCE_HEALTHY"
+   ],
+   "trigger": {
+    "branches": null,
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1"
+   ]
+  },
+  {
+   "disposition": "OBSERVED",
+   "evidence": {},
+   "incumbent": false,
    "name": "B42 CODEX-to-Hub Advisory Shadow (No Dispatch)",
    "node20_uses": [],
    "path": ".github/workflows/b42-codex-title-shadow.yml",
    "reasons": [
-    "NOT_EXERCISED_RECENTLY",
-    "GREEN_STREAK_SHORT"
+    "NO_TERMINAL_EVIDENCE"
    ],
    "trigger": {
     "branches": null,
@@ -101,7 +131,7 @@
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 2,
-     "latest_age_days": 1.7,
+     "latest_age_days": 3.7,
      "latest_sha": "98c1cf171c69b415b86960fba38c028ce20b08b9",
      "nondeterministic": true,
      "rerun_rescues": 0,
@@ -133,20 +163,8 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 78.8,
+     "latest_age_days": 80.8,
      "latest_sha": "d4f203afd369559ddbff7e833e74f2a6b7a43f70",
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    },
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 47.9,
-     "latest_pr": 1164,
-     "latest_sha": "68c0a4e9a9438b1d67af726e445562cdd3e10394",
-     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -201,7 +219,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 43.1,
+     "latest_age_days": 45.1,
      "latest_pr": 1274,
      "latest_sha": "74e934985fbc076490399653962a3153e63f8a1d",
      "merged_red_prs": 0,
@@ -233,7 +251,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 4,
-     "latest_age_days": 43.1,
+     "latest_age_days": 45.1,
      "latest_pr": 1252,
      "latest_sha": "9fa20babc473327b3fab33f31b48b3435e7389fe",
      "merged_red_prs": 0,
@@ -267,9 +285,9 @@
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 91,
-     "latest_age_days": 2.5,
-     "latest_sha": "98c1cf171c69b415b86960fba38c028ce20b08b9",
+     "green_streak": 102,
+     "latest_age_days": 0.0,
+     "latest_sha": "51c8b0dc45455620fc5abf16180ce92e50c9660c",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 1
@@ -277,10 +295,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 38,
-     "latest_age_days": 2.5,
-     "latest_pr": 1324,
-     "latest_sha": "bd1bdbf5c8da7ce283e8a851b4648f9f8f36f93c",
+     "green_streak": 42,
+     "latest_age_days": 0.0,
+     "latest_pr": 1347,
+     "latest_sha": "1d5443286de4f92dbebd61eba4a1070c74c3cb0a",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -314,8 +332,8 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 5,
-     "latest_age_days": 2.5,
+     "green_streak": 4,
+     "latest_age_days": 4.5,
      "latest_pr": 1331,
      "latest_sha": "95bcb9e04085da67cb735b164d68d24ad20a66ad",
      "merged_red_prs": 0,
@@ -372,7 +390,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -434,8 +452,8 @@
      "class": "EVERRED",
      "current": "RED",
      "green_streak": 0,
-     "latest_age_days": 0.3,
-     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
+     "latest_age_days": 0.2,
+     "latest_sha": "c43d74d79c1110dbfaf85cc82e42c6022108b00f",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -444,7 +462,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 47.6,
+     "latest_age_days": 49.6,
      "latest_pr": 1219,
      "latest_sha": "a7c3ea319c9b0185d014f39f47017e8c9e3bea6f",
      "merged_red_prs": 0,
@@ -483,7 +501,7 @@
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 2,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -515,9 +533,9 @@
     "master": {
      "class": "FLAKY",
      "current": "GREEN",
-     "green_streak": 19,
-     "latest_age_days": 1.5,
-     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
+     "green_streak": 24,
+     "latest_age_days": 0.0,
+     "latest_sha": "51c8b0dc45455620fc5abf16180ce92e50c9660c",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -525,10 +543,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 25,
-     "latest_age_days": 0.0,
-     "latest_pr": 1344,
-     "latest_sha": "e6c236a654ec7740b5a6500138fbc8f61c7b2383",
+     "green_streak": 26,
+     "latest_age_days": 0.4,
+     "latest_pr": 1342,
+     "latest_sha": "f123b6f5d4bede02263eeff5b7910164b68dcc99",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -555,7 +573,7 @@
     "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
     "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
     "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
-    "actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9"
+    "actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf"
    ]
   },
   {
@@ -568,7 +586,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 8,
-     "latest_age_days": 60.3,
+     "latest_age_days": 62.3,
      "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -601,7 +619,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -659,9 +677,9 @@
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 66,
+     "green_streak": 76,
      "latest_age_days": 0.0,
-     "latest_sha": "1339c3f0189ba29fb8c006d3b4f0484f7f446aea",
+     "latest_sha": "51c8b0dc45455620fc5abf16180ce92e50c9660c",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 1
@@ -669,10 +687,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 63,
+     "green_streak": 65,
      "latest_age_days": 0.0,
-     "latest_pr": 1344,
-     "latest_sha": "e6c236a654ec7740b5a6500138fbc8f61c7b2383",
+     "latest_pr": 1347,
+     "latest_sha": "1d5443286de4f92dbebd61eba4a1070c74c3cb0a",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -701,17 +719,14 @@
    ]
   },
   {
-   "demotion_candidate": [
-    "NOT_EXERCISED_RECENTLY"
-   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "RED_TO_GREEN",
      "current": "GREEN",
-     "green_streak": 19,
-     "latest_age_days": 47.9,
-     "latest_sha": "2f334b335dafa400906d3fa007f7a93b6b5e516c",
+     "green_streak": 20,
+     "latest_age_days": 0.4,
+     "latest_sha": "f88fd28c044200666219356f948f3640fd31e1a0",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -719,10 +734,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 47.9,
-     "latest_pr": 1190,
-     "latest_sha": "e9679fe1e21b8e7f7e476a9fb00df75097938e2a",
+     "green_streak": 2,
+     "latest_age_days": 0.4,
+     "latest_pr": 1229,
+     "latest_sha": "62ee3ce1a9bb16e078fb27fd1efcce78e5977ea8",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -734,7 +749,7 @@
    "node20_uses": [],
    "path": ".github/workflows/cp-close-github-qa.yml",
    "reasons": [
-    "INCUMBENT_RATCHET"
+    "EVIDENCE_HEALTHY"
    ],
    "trigger": {
     "branches": null,
@@ -749,19 +764,15 @@
    ]
   },
   {
-   "demotion_candidate": [
-    "NOT_EXERCISED_RECENTLY",
-    "GREEN_STREAK_SHORT"
-   ],
    "disposition": "ENFORCED",
    "evidence": {
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 47.9,
-     "latest_pr": 1190,
-     "latest_sha": "e9679fe1e21b8e7f7e476a9fb00df75097938e2a",
+     "green_streak": 2,
+     "latest_age_days": 0.4,
+     "latest_pr": 1229,
+     "latest_sha": "62ee3ce1a9bb16e078fb27fd1efcce78e5977ea8",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -773,7 +784,7 @@
    "node20_uses": [],
    "path": ".github/workflows/cp-fed-census-w4-qa.yml",
    "reasons": [
-    "INCUMBENT_RATCHET"
+    "EVIDENCE_HEALTHY"
    ],
    "trigger": {
     "branches": null,
@@ -797,7 +808,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 7,
-     "latest_age_days": 60.3,
+     "latest_age_days": 62.3,
      "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -833,7 +844,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 61,
-     "latest_age_days": 64.3,
+     "latest_age_days": 66.3,
      "latest_sha": "7063a02fcbfa23e49d7dbf8074b96172eb48baa1",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -870,7 +881,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 43,
-     "latest_age_days": 64.3,
+     "latest_age_days": 66.3,
      "latest_sha": "7063a02fcbfa23e49d7dbf8074b96172eb48baa1",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -902,7 +913,7 @@
      "class": "GREEN_TO_RED",
      "current": "RED",
      "green_streak": 0,
-     "latest_age_days": 67.2,
+     "latest_age_days": 69.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -940,7 +951,7 @@
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 43,
-     "latest_age_days": 64.3,
+     "latest_age_days": 66.3,
      "latest_sha": "7063a02fcbfa23e49d7dbf8074b96172eb48baa1",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -979,7 +990,7 @@
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 57.0,
+     "latest_age_days": 59.1,
      "latest_sha": "908a34cf54cdd19c15730bf3931515e6a4642833",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1018,7 +1029,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 11,
-     "latest_age_days": 60.3,
+     "latest_age_days": 62.3,
      "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1099,7 +1110,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1134,9 +1145,9 @@
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 40,
+     "green_streak": 39,
      "latest_age_days": 0.5,
-     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
+     "latest_sha": "c5ebcb4f617cd3b27dd7bec0c4dfb6c643f1a815",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -1169,9 +1180,9 @@
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 40,
+     "green_streak": 39,
      "latest_age_days": 0.5,
-     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
+     "latest_sha": "c5ebcb4f617cd3b27dd7bec0c4dfb6c643f1a815",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -1204,9 +1215,9 @@
     "master": {
      "class": "RED_TO_GREEN",
      "current": "GREEN",
-     "green_streak": 9,
+     "green_streak": 11,
      "latest_age_days": 0.5,
-     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
+     "latest_sha": "c5ebcb4f617cd3b27dd7bec0c4dfb6c643f1a815",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 2
@@ -1244,7 +1255,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 4,
-     "latest_age_days": 67.2,
+     "latest_age_days": 69.2,
      "latest_sha": "0d1c0571033d2ea8e7952d4ebc237ca70b219dce",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1276,9 +1287,9 @@
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 40,
+     "green_streak": 39,
      "latest_age_days": 0.5,
-     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
+     "latest_sha": "c5ebcb4f617cd3b27dd7bec0c4dfb6c643f1a815",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -1314,9 +1325,9 @@
     "master": {
      "class": "RED_TO_GREEN",
      "current": "GREEN",
-     "green_streak": 26,
+     "green_streak": 39,
      "latest_age_days": 0.0,
-     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "latest_sha": "51c8b0dc45455620fc5abf16180ce92e50c9660c",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 2
@@ -1324,10 +1335,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 28,
-     "latest_age_days": 2.5,
-     "latest_pr": 1324,
-     "latest_sha": "bd1bdbf5c8da7ce283e8a851b4648f9f8f36f93c",
+     "green_streak": 33,
+     "latest_age_days": 0.0,
+     "latest_pr": 1347,
+     "latest_sha": "1d5443286de4f92dbebd61eba4a1070c74c3cb0a",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1360,7 +1371,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1394,7 +1405,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 5.3,
+     "latest_age_days": 7.3,
      "latest_pr": 1314,
      "latest_sha": "f296fa3dcd507a67c4f7d25ac758cebfa1e42479",
      "merged_red_prs": 0,
@@ -1427,9 +1438,9 @@
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 11,
-     "latest_age_days": 60.3,
-     "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
+     "green_streak": 12,
+     "latest_age_days": 1.9,
+     "latest_sha": "13b25ff2d08d2ee1e06e4d083f9273caf5870fd0",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -1437,10 +1448,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 5.3,
-     "latest_pr": 1256,
-     "latest_sha": "4879eeb17304ad6b0009f088cefecaa718f8c82b",
+     "green_streak": 2,
+     "latest_age_days": 1.9,
+     "latest_pr": 1346,
+     "latest_sha": "3fbd2eb0e732f2ffc2a823e8a283126ffe90afd1",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1491,13 +1502,13 @@
    "evidence": {
     "master": {
      "class": "FLAKY",
-     "current": "GREEN",
-     "green_streak": 1,
+     "current": "RED",
+     "green_streak": 0,
      "latest_age_days": 0.0,
-     "latest_sha": "1339c3f0189ba29fb8c006d3b4f0484f7f446aea",
+     "latest_sha": "51c8b0dc45455620fc5abf16180ce92e50c9660c",
      "nondeterministic": true,
      "rerun_rescues": 4,
-     "same_head_disagreements": 13
+     "same_head_disagreements": 18
     }
    },
    "incumbent": false,
@@ -1526,8 +1537,8 @@
      "current": "GREEN",
      "green_streak": 99,
      "latest_age_days": 0.0,
-     "latest_pr": 1344,
-     "latest_sha": "e6c236a654ec7740b5a6500138fbc8f61c7b2383",
+     "latest_pr": 1347,
+     "latest_sha": "1d5443286de4f92dbebd61eba4a1070c74c3cb0a",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1563,7 +1574,7 @@
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 11,
-     "latest_age_days": 67.2,
+     "latest_age_days": 69.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1597,7 +1608,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 36.4,
+     "latest_age_days": 38.4,
      "latest_pr": 1187,
      "latest_sha": "e3bc2b84ee02a8fb658eb44c338a45abd8aad50a",
      "merged_red_prs": 0,
@@ -1632,7 +1643,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1666,7 +1677,7 @@
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 67.3,
+     "latest_age_days": 69.3,
      "latest_sha": "38b2d824ccbe171a194aeb39e30309619e9630dc",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1703,7 +1714,7 @@
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 5,
-     "latest_age_days": 56.0,
+     "latest_age_days": 58.0,
      "latest_sha": "7abe0f0db90c1dd5988c544ba8492a97aab807a8",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1764,7 +1775,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 6,
-     "latest_age_days": 60.3,
+     "latest_age_days": 62.3,
      "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1801,7 +1812,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 10,
-     "latest_age_days": 60.3,
+     "latest_age_days": 62.3,
      "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -1831,17 +1842,16 @@
   },
   {
    "demotion_candidate": [
-    "RED_NOW_MASTER",
     "NONDETERMINISTIC_MASTER"
    ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
-     "class": "GREEN_TO_RED",
-     "current": "RED",
-     "green_streak": 0,
+     "class": "RED_TO_GREEN",
+     "current": "GREEN",
+     "green_streak": 3,
      "latest_age_days": 0.2,
-     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
+     "latest_sha": "c43d74d79c1110dbfaf85cc82e42c6022108b00f",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 2
@@ -1877,22 +1887,10 @@
      "current": "GREEN",
      "green_streak": 199,
      "latest_age_days": 0.0,
-     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "latest_sha": "51c8b0dc45455620fc5abf16180ce92e50c9660c",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 1
-    },
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 47.9,
-     "latest_pr": 1179,
-     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
     }
    },
    "incumbent": true,
@@ -1924,22 +1922,10 @@
      "current": "GREEN",
      "green_streak": 199,
      "latest_age_days": 0.0,
-     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "latest_sha": "51c8b0dc45455620fc5abf16180ce92e50c9660c",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 1
-    },
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 47.9,
-     "latest_pr": 1179,
-     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
     }
    },
    "incumbent": true,
@@ -1971,22 +1957,10 @@
      "current": "GREEN",
      "green_streak": 199,
      "latest_age_days": 0.0,
-     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "latest_sha": "51c8b0dc45455620fc5abf16180ce92e50c9660c",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 1
-    },
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 47.9,
-     "latest_pr": 1179,
-     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
     }
    },
    "incumbent": true,
@@ -2018,22 +1992,10 @@
      "current": "GREEN",
      "green_streak": 199,
      "latest_age_days": 0.0,
-     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "latest_sha": "51c8b0dc45455620fc5abf16180ce92e50c9660c",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 1
-    },
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 47.9,
-     "latest_pr": 1179,
-     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
     }
    },
    "incumbent": true,
@@ -2065,22 +2027,10 @@
      "current": "GREEN",
      "green_streak": 199,
      "latest_age_days": 0.0,
-     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "latest_sha": "51c8b0dc45455620fc5abf16180ce92e50c9660c",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 1
-    },
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 47.9,
-     "latest_pr": 1179,
-     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
     }
    },
    "incumbent": true,
@@ -2110,24 +2060,12 @@
     "master": {
      "class": "RED_TO_GREEN",
      "current": "GREEN",
-     "green_streak": 128,
+     "green_streak": 141,
      "latest_age_days": 0.0,
-     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "latest_sha": "51c8b0dc45455620fc5abf16180ce92e50c9660c",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 1
-    },
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 47.9,
-     "latest_pr": 1179,
-     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
     }
    },
    "incumbent": true,
@@ -2158,7 +2096,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 7,
-     "latest_age_days": 67.2,
+     "latest_age_days": 69.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2193,7 +2131,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 5,
-     "latest_age_days": 67.2,
+     "latest_age_days": 69.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2228,7 +2166,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 5,
-     "latest_age_days": 67.2,
+     "latest_age_days": 69.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2260,7 +2198,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2296,7 +2234,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2332,7 +2270,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2368,7 +2306,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2401,7 +2339,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2436,8 +2374,8 @@
      "class": "EVERRED",
      "current": "RED",
      "green_streak": 0,
-     "latest_age_days": 2.9,
-     "latest_sha": "7d883b29ae96585fa2a417e79439754fa2f59724",
+     "latest_age_days": 1.5,
+     "latest_sha": "c5ebcb4f617cd3b27dd7bec0c4dfb6c643f1a815",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -2468,7 +2406,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2501,7 +2439,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2530,27 +2468,13 @@
   },
   {
    "disposition": "OBSERVED",
-   "evidence": {
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 47.9,
-     "latest_pr": 1179,
-     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    }
-   },
+   "evidence": {},
    "incumbent": false,
    "name": "GM-I-C P0005 Pinned Browser Mermaid Render QA",
    "node20_uses": [],
    "path": ".github/workflows/gm-i-c-p0005-browser-render.yml",
    "reasons": [
-    "NOT_EXERCISED_RECENTLY",
-    "GREEN_STREAK_SHORT"
+    "NO_TERMINAL_EVIDENCE"
    ],
    "trigger": {
     "branches": null,
@@ -2587,27 +2511,13 @@
   },
   {
    "disposition": "OBSERVED",
-   "evidence": {
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 47.9,
-     "latest_pr": 1179,
-     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    }
-   },
+   "evidence": {},
    "incumbent": false,
    "name": "GM-I-C P0005 Source DAG Kahn QA",
    "node20_uses": [],
    "path": ".github/workflows/gm-i-c-r2-p0005-diagram-qa.yml",
    "reasons": [
-    "NOT_EXERCISED_RECENTLY",
-    "GREEN_STREAK_SHORT"
+    "NO_TERMINAL_EVIDENCE"
    ],
    "trigger": {
     "branches": null,
@@ -2627,7 +2537,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 3,
-     "latest_age_days": 47.9,
+     "latest_age_days": 49.9,
      "latest_sha": "b62aecfda7958e786f72a659532619443045d16f",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2663,20 +2573,8 @@
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 87,
-     "latest_age_days": 47.9,
+     "latest_age_days": 49.9,
      "latest_sha": "b62aecfda7958e786f72a659532619443045d16f",
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    },
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 47.9,
-     "latest_pr": 1179,
-     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
-     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -2707,7 +2605,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2743,7 +2641,7 @@
      "class": "FLAKY",
      "current": "GREEN",
      "green_streak": 7,
-     "latest_age_days": 67.2,
+     "latest_age_days": 69.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2775,8 +2673,8 @@
      "class": "EVERRED",
      "current": "RED",
      "green_streak": 0,
-     "latest_age_days": 2.9,
-     "latest_sha": "7d883b29ae96585fa2a417e79439754fa2f59724",
+     "latest_age_days": 1.5,
+     "latest_sha": "c5ebcb4f617cd3b27dd7bec0c4dfb6c643f1a815",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -2810,7 +2708,7 @@
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 6,
-     "latest_age_days": 67.2,
+     "latest_age_days": 69.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2845,20 +2743,8 @@
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 101,
-     "latest_age_days": 47.9,
+     "latest_age_days": 49.9,
      "latest_sha": "b62aecfda7958e786f72a659532619443045d16f",
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    },
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 47.9,
-     "latest_pr": 1179,
-     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
-     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -2894,20 +2780,8 @@
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 108,
-     "latest_age_days": 47.9,
+     "latest_age_days": 49.9,
      "latest_sha": "b62aecfda7958e786f72a659532619443045d16f",
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    },
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 47.9,
-     "latest_pr": 1179,
-     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
-     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -2938,7 +2812,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -2971,7 +2845,7 @@
      "class": "GREEN_TO_RED",
      "current": "RED",
      "green_streak": 0,
-     "latest_age_days": 67.2,
+     "latest_age_days": 69.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3003,9 +2877,21 @@
     "master": {
      "class": "RED_TO_GREEN",
      "current": "GREEN",
-     "green_streak": 6,
-     "latest_age_days": 67.2,
-     "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
+     "green_streak": 7,
+     "latest_age_days": 2.0,
+     "latest_sha": "e041042e27dac99c6a2f46a4447143f029928e46",
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    },
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 2.0,
+     "latest_pr": 1345,
+     "latest_sha": "f844c6e8c1569eb79a6d99c265e7f196c9789f58",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -3015,9 +2901,9 @@
    "name": "GM-IV RECON_4 Promotion Control",
    "node20_uses": [],
    "path": ".github/workflows/gm-iv-recon4-promotion.yml",
+   "proposed_disposition": "ENFORCED",
    "reasons": [
-    "NOT_EXERCISED_RECENTLY",
-    "PINNED_EVIDENCE"
+    "OWNER_DISPOSITION_PENDING"
    ],
    "trigger": {
     "branches": null,
@@ -3040,7 +2926,7 @@
      "class": "FLAKY",
      "current": "GREEN",
      "green_streak": 2,
-     "latest_age_days": 1.6,
+     "latest_age_days": 3.6,
      "latest_sha": "98c1cf171c69b415b86960fba38c028ce20b08b9",
      "nondeterministic": true,
      "rerun_rescues": 0,
@@ -3077,7 +2963,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 7,
-     "latest_age_days": 60.3,
+     "latest_age_days": 62.3,
      "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3112,8 +2998,8 @@
      "class": "FLAKY",
      "current": "RED",
      "green_streak": 0,
-     "latest_age_days": 2.9,
-     "latest_sha": "7d883b29ae96585fa2a417e79439754fa2f59724",
+     "latest_age_days": 1.5,
+     "latest_sha": "c5ebcb4f617cd3b27dd7bec0c4dfb6c643f1a815",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -3148,24 +3034,12 @@
     "master": {
      "class": "RED_TO_GREEN",
      "current": "GREEN",
-     "green_streak": 14,
-     "latest_age_days": 6.6,
-     "latest_sha": "f6925b7e3c92a83c532abd216c82e06f44b9004f",
+     "green_streak": 15,
+     "latest_age_days": 1.3,
+     "latest_sha": "c5ebcb4f617cd3b27dd7bec0c4dfb6c643f1a815",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 1
-    },
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 47.9,
-     "latest_pr": 1179,
-     "latest_sha": "859071e0e62050fb2cf1f82c02b909554028999c",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
     }
    },
    "incumbent": true,
@@ -3191,12 +3065,47 @@
   {
    "disposition": "OBSERVED",
    "evidence": {
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 0.4,
+     "latest_pr": 1229,
+     "latest_sha": "62ee3ce1a9bb16e078fb27fd1efcce78e5977ea8",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    }
+   },
+   "incumbent": false,
+   "name": "GM-I-C P0009 Postmerge Evidence QA",
+   "node20_uses": [],
+   "path": ".github/workflows/gmic-p0009-postmerge-qa.yml",
+   "reasons": [
+    "GREEN_STREAK_SHORT"
+   ],
+   "trigger": {
+    "branches": null,
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+   ]
+  },
+  {
+   "disposition": "OBSERVED",
+   "evidence": {
     "master": {
      "class": "FLAKY",
      "current": "RED",
      "green_streak": 0,
      "latest_age_days": 0.3,
-     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
+     "latest_sha": "c43d74d79c1110dbfaf85cc82e42c6022108b00f",
      "nondeterministic": true,
      "rerun_rescues": 1,
      "same_head_disagreements": 3
@@ -3204,10 +3113,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 2,
-     "latest_age_days": 47.9,
-     "latest_pr": 1163,
-     "latest_sha": "f9e375c6c18665970ee061838b77fe99a0f4e216",
+     "green_streak": 1,
+     "latest_age_days": 0.0,
+     "latest_pr": 1347,
+     "latest_sha": "1d5443286de4f92dbebd61eba4a1070c74c3cb0a",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3244,7 +3153,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3276,10 +3185,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 5,
-     "latest_age_days": 3.0,
-     "latest_pr": 1323,
-     "latest_sha": "a82d75167642d69510fd265a38b9ae4cee4c2613",
+     "green_streak": 6,
+     "latest_age_days": 0.0,
+     "latest_pr": 1347,
+     "latest_sha": "1d5443286de4f92dbebd61eba4a1070c74c3cb0a",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3311,10 +3220,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 5,
-     "latest_age_days": 3.0,
-     "latest_pr": 1323,
-     "latest_sha": "a82d75167642d69510fd265a38b9ae4cee4c2613",
+     "green_streak": 6,
+     "latest_age_days": 0.0,
+     "latest_pr": 1347,
+     "latest_sha": "1d5443286de4f92dbebd61eba4a1070c74c3cb0a",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3351,7 +3260,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3388,7 +3297,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3425,7 +3334,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3461,7 +3370,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 8,
-     "latest_age_days": 60.3,
+     "latest_age_days": 62.3,
      "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3493,10 +3402,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 5,
-     "latest_age_days": 3.0,
-     "latest_pr": 1323,
-     "latest_sha": "a82d75167642d69510fd265a38b9ae4cee4c2613",
+     "green_streak": 6,
+     "latest_age_days": 0.0,
+     "latest_pr": 1347,
+     "latest_sha": "1d5443286de4f92dbebd61eba4a1070c74c3cb0a",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3532,7 +3441,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3569,7 +3478,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3606,7 +3515,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3639,7 +3548,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3673,7 +3582,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3709,9 +3618,9 @@
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 126,
+     "green_streak": 131,
      "latest_age_days": 0.0,
-     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "latest_sha": "51c8b0dc45455620fc5abf16180ce92e50c9660c",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 1
@@ -3721,8 +3630,8 @@
      "current": "GREEN",
      "green_streak": 99,
      "latest_age_days": 0.0,
-     "latest_pr": 1344,
-     "latest_sha": "e6c236a654ec7740b5a6500138fbc8f61c7b2383",
+     "latest_pr": 1347,
+     "latest_sha": "1d5443286de4f92dbebd61eba4a1070c74c3cb0a",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3757,7 +3666,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3767,7 +3676,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 5.0,
+     "latest_age_days": 7.0,
      "latest_pr": 1319,
      "latest_sha": "f19ef0b2f41314e78fbedceedc588f5afb51de42",
      "merged_red_prs": 0,
@@ -3801,10 +3710,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 5,
-     "latest_age_days": 3.0,
-     "latest_pr": 1323,
-     "latest_sha": "a82d75167642d69510fd265a38b9ae4cee4c2613",
+     "green_streak": 6,
+     "latest_age_days": 0.0,
+     "latest_pr": 1347,
+     "latest_sha": "1d5443286de4f92dbebd61eba4a1070c74c3cb0a",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3836,9 +3745,9 @@
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 18,
-     "latest_age_days": 0.0,
-     "latest_sha": "1339c3f0189ba29fb8c006d3b4f0484f7f446aea",
+     "green_streak": 25,
+     "latest_age_days": 0.1,
+     "latest_sha": "c43d74d79c1110dbfaf85cc82e42c6022108b00f",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 1
@@ -3846,10 +3755,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 2,
-     "latest_age_days": 47.9,
-     "latest_pr": 1163,
-     "latest_sha": "f9e375c6c18665970ee061838b77fe99a0f4e216",
+     "green_streak": 1,
+     "latest_age_days": 0.0,
+     "latest_pr": 1347,
+     "latest_sha": "1d5443286de4f92dbebd61eba4a1070c74c3cb0a",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -3884,9 +3793,9 @@
     "master": {
      "class": "RED_TO_GREEN",
      "current": "GREEN",
-     "green_streak": 8,
+     "green_streak": 10,
      "latest_age_days": 0.5,
-     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
+     "latest_sha": "c5ebcb4f617cd3b27dd7bec0c4dfb6c643f1a815",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 2
@@ -3919,7 +3828,7 @@
      "current": "GREEN",
      "green_streak": 9,
      "latest_age_days": 0.0,
-     "latest_sha": "1339c3f0189ba29fb8c006d3b4f0484f7f446aea",
+     "latest_sha": "51c8b0dc45455620fc5abf16180ce92e50c9660c",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -3950,8 +3859,8 @@
      "current": "GREEN",
      "green_streak": 99,
      "latest_age_days": 0.0,
-     "latest_pr": 1344,
-     "latest_sha": "e6c236a654ec7740b5a6500138fbc8f61c7b2383",
+     "latest_pr": 1347,
+     "latest_sha": "1d5443286de4f92dbebd61eba4a1070c74c3cb0a",
      "merged_red_prs": 0,
      "nondeterministic": true,
      "rerun_rescues": 1,
@@ -4049,7 +3958,7 @@
      "current": "RED",
      "green_streak": 0,
      "latest_age_days": 0.5,
-     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
+     "latest_sha": "c5ebcb4f617cd3b27dd7bec0c4dfb6c643f1a815",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 3
@@ -4058,7 +3967,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 3.0,
+     "latest_age_days": 5.0,
      "latest_pr": 1323,
      "latest_sha": "a82d75167642d69510fd265a38b9ae4cee4c2613",
      "merged_red_prs": 0,
@@ -4098,7 +4007,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 67.4,
+     "latest_age_days": 69.4,
      "latest_sha": "18a04fb9901dd32ebead4be65254b4e21e9e029b",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4131,7 +4040,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4185,7 +4094,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4222,7 +4131,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 26,
-     "latest_age_days": 67.2,
+     "latest_age_days": 69.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4254,7 +4163,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4291,7 +4200,7 @@
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 12,
-     "latest_age_days": 67.2,
+     "latest_age_days": 69.2,
      "latest_sha": "0d1c0571033d2ea8e7952d4ebc237ca70b219dce",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4322,7 +4231,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4357,7 +4266,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4392,7 +4301,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4427,7 +4336,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4478,24 +4387,10 @@
   },
   {
    "demotion_candidate": [
-    "NOT_EXERCISED_RECENTLY",
-    "GREEN_STREAK_SHORT"
+    "NO_TERMINAL_EVIDENCE"
    ],
    "disposition": "ENFORCED",
-   "evidence": {
-    "pr": {
-     "class": "STABLE_GREEN",
-     "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 47.9,
-     "latest_pr": 1171,
-     "latest_sha": "682494db7e21ede3cd5022862c415528e8f8e368",
-     "merged_red_prs": 0,
-     "nondeterministic": false,
-     "rerun_rescues": 0,
-     "same_head_disagreements": 0
-    }
-   },
+   "evidence": {},
    "incumbent": true,
    "name": "Issue expedition triway burndown (read-only contract tests)",
    "node20_uses": [],
@@ -4515,18 +4410,15 @@
    ]
   },
   {
-   "demotion_candidate": [
-    "NOT_EXERCISED_RECENTLY"
-   ],
    "disposition": "ENFORCED",
    "evidence": {
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 5,
-     "latest_age_days": 43.1,
-     "latest_pr": 1274,
-     "latest_sha": "74e934985fbc076490399653962a3153e63f8a1d",
+     "green_streak": 4,
+     "latest_age_days": 1.9,
+     "latest_pr": 1243,
+     "latest_sha": "e3e3893257ce21ad420f14d86702d71517f3ca97",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4538,7 +4430,7 @@
    "node20_uses": [],
    "path": ".github/workflows/issue-rank.yml",
    "reasons": [
-    "INCUMBENT_RATCHET"
+    "EVIDENCE_HEALTHY"
    ],
    "trigger": {
     "branches": null,
@@ -4557,9 +4449,9 @@
     "master": {
      "class": "FLAKY",
      "current": "GREEN",
-     "green_streak": 6,
+     "green_streak": 8,
      "latest_age_days": 0.3,
-     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
+     "latest_sha": "c43d74d79c1110dbfaf85cc82e42c6022108b00f",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 2
@@ -4590,9 +4482,9 @@
     "master": {
      "class": "FLAKY",
      "current": "GREEN",
-     "green_streak": 4,
-     "latest_age_days": 1.6,
-     "latest_sha": "98c1cf171c69b415b86960fba38c028ce20b08b9",
+     "green_streak": 6,
+     "latest_age_days": 0.4,
+     "latest_sha": "34253b730ca432069869544be5773dae3ef81a0b",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 1
@@ -4600,10 +4492,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 32,
-     "latest_age_days": 2.5,
-     "latest_pr": 1324,
-     "latest_sha": "bd1bdbf5c8da7ce283e8a851b4648f9f8f36f93c",
+     "green_streak": 37,
+     "latest_age_days": 0.0,
+     "latest_pr": 1347,
+     "latest_sha": "1d5443286de4f92dbebd61eba4a1070c74c3cb0a",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4630,17 +4522,27 @@
    ]
   },
   {
-   "demotion_candidate": [
-    "NO_TERMINAL_EVIDENCE"
-   ],
    "disposition": "ENFORCED",
-   "evidence": {},
+   "evidence": {
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 2,
+     "latest_age_days": 0.4,
+     "latest_pr": 1358,
+     "latest_sha": "3e0044a1092359810349f5c8aabfeb40faf40047",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    }
+   },
    "incumbent": true,
    "name": "JADE H01-H12 DoV preview and browser QA (read-only)",
    "node20_uses": [],
    "path": ".github/workflows/jade-gate12-preview.yml",
    "reasons": [
-    "INCUMBENT_RATCHET"
+    "EVIDENCE_HEALTHY"
    ],
    "trigger": {
     "branches": null,
@@ -4660,17 +4562,17 @@
     "pr": {
      "class": "RED_TO_GREEN",
      "current": "GREEN",
-     "green_streak": 3,
-     "latest_age_days": 0.0,
-     "latest_pr": 1344,
-     "latest_sha": "e6c236a654ec7740b5a6500138fbc8f61c7b2383",
+     "green_streak": 6,
+     "latest_age_days": 0.4,
+     "latest_pr": 1358,
+     "latest_sha": "3e0044a1092359810349f5c8aabfeb40faf40047",
      "merged_red_prs": 1,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
     }
    },
-   "incumbent": false,
+   "incumbent": true,
    "name": "JADE Portfolio Readiness QA",
    "node20_uses": [],
    "path": ".github/workflows/jade-portfolio-readiness.yml",
@@ -4732,21 +4634,17 @@
     "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
     "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
     "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
-    "actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9"
+    "actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf"
    ]
   },
   {
-   "demotion_candidate": [
-    "NOT_EXERCISED_RECENTLY",
-    "GREEN_STREAK_SHORT"
-   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 66.1,
+     "latest_age_days": 68.1,
      "latest_sha": "737fdcea1e941366dce9d61aade011f652148eb9",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4755,10 +4653,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 43.4,
-     "latest_pr": 1264,
-     "latest_sha": "8fe26473d8734f5321f128841540601b9c534b79",
+     "green_streak": 2,
+     "latest_age_days": 0.4,
+     "latest_pr": 1358,
+     "latest_sha": "3e0044a1092359810349f5c8aabfeb40faf40047",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4770,7 +4668,7 @@
    "node20_uses": [],
    "path": ".github/workflows/jade-sprint-n3-qualification.yml",
    "reasons": [
-    "INCUMBENT_RATCHET"
+    "EVIDENCE_HEALTHY"
    ],
    "trigger": {
     "branches": null,
@@ -4791,11 +4689,11 @@
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
-     "class": "FLAKY",
+     "class": "RED_TO_GREEN",
      "current": "GREEN",
-     "green_streak": 176,
+     "green_streak": 190,
      "latest_age_days": 0.0,
-     "latest_sha": "1339c3f0189ba29fb8c006d3b4f0484f7f446aea",
+     "latest_sha": "51c8b0dc45455620fc5abf16180ce92e50c9660c",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 1
@@ -4803,10 +4701,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 25,
+     "green_streak": 28,
      "latest_age_days": 0.0,
-     "latest_pr": 1344,
-     "latest_sha": "e6c236a654ec7740b5a6500138fbc8f61c7b2383",
+     "latest_pr": 1347,
+     "latest_sha": "1d5443286de4f92dbebd61eba4a1070c74c3cb0a",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4833,6 +4731,93 @@
    ]
   },
   {
+   "disposition": "EXCLUDED",
+   "evidence": {},
+   "incumbent": false,
+   "name": "Landing census",
+   "node20_uses": [],
+   "path": ".github/workflows/landing-census.yml",
+   "reasons": [
+    "NO_PULL_REQUEST_TRIGGER"
+   ],
+   "trigger": {
+    "branches": null,
+    "filter": "ALL",
+    "pull_request": false,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+   ]
+  },
+  {
+   "disposition": "OBSERVED",
+   "evidence": {
+    "master": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 0.4,
+     "latest_sha": "c43d74d79c1110dbfaf85cc82e42c6022108b00f",
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    },
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 0.4,
+     "latest_pr": 1298,
+     "latest_sha": "cfe4c70609edfba393c47459760ee21afec32a6b",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    }
+   },
+   "incumbent": false,
+   "name": "Landing gate self-test",
+   "node20_uses": [],
+   "path": ".github/workflows/landing-gate-selftest.yml",
+   "reasons": [
+    "GREEN_STREAK_SHORT"
+   ],
+   "trigger": {
+    "branches": null,
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
+   ]
+  },
+  {
+   "disposition": "EXCLUDED",
+   "evidence": {},
+   "incumbent": false,
+   "name": "Landing gate (reusable)",
+   "node20_uses": [],
+   "path": ".github/workflows/landing-gate.yml",
+   "reasons": [
+    "NO_PULL_REQUEST_TRIGGER"
+   ],
+   "trigger": {
+    "branches": null,
+    "filter": "ALL",
+    "pull_request": false,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
+   ]
+  },
+  {
    "demotion_candidate": [
     "NOT_EXERCISED_RECENTLY",
     "GREEN_STREAK_SHORT"
@@ -4843,7 +4828,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4875,7 +4860,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 47.6,
+     "latest_age_days": 49.6,
      "latest_pr": 1219,
      "latest_sha": "a7c3ea319c9b0185d014f39f47017e8c9e3bea6f",
      "merged_red_prs": 0,
@@ -4905,17 +4890,14 @@
    ]
   },
   {
-   "demotion_candidate": [
-    "NOT_EXERCISED_RECENTLY"
-   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "FLAKY",
      "current": "GREEN",
-     "green_streak": 25,
-     "latest_age_days": 47.9,
-     "latest_sha": "2f334b335dafa400906d3fa007f7a93b6b5e516c",
+     "green_streak": 26,
+     "latest_age_days": 0.4,
+     "latest_sha": "f88fd28c044200666219356f948f3640fd31e1a0",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -4923,10 +4905,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 2,
-     "latest_age_days": 47.9,
-     "latest_pr": 1190,
-     "latest_sha": "e9679fe1e21b8e7f7e476a9fb00df75097938e2a",
+     "green_streak": 4,
+     "latest_age_days": 0.4,
+     "latest_pr": 1229,
+     "latest_sha": "62ee3ce1a9bb16e078fb27fd1efcce78e5977ea8",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4938,7 +4920,7 @@
    "node20_uses": [],
    "path": ".github/workflows/live-lossless-qa.yml",
    "reasons": [
-    "INCUMBENT_RATCHET"
+    "EVIDENCE_HEALTHY"
    ],
    "trigger": {
     "branches": null,
@@ -4962,7 +4944,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 8,
-     "latest_age_days": 67.2,
+     "latest_age_days": 69.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -4996,7 +4978,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5028,11 +5010,23 @@
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 2,
-     "latest_age_days": 1.6,
+     "latest_age_days": 3.6,
      "latest_sha": "98c1cf171c69b415b86960fba38c028ce20b08b9",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 1
+    },
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 1.9,
+     "latest_pr": 1346,
+     "latest_sha": "3fbd2eb0e732f2ffc2a823e8a283126ffe90afd1",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
     }
    },
    "incumbent": false,
@@ -5064,7 +5058,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 12,
-     "latest_age_days": 56.0,
+     "latest_age_days": 58.0,
      "latest_sha": "7abe0f0db90c1dd5988c544ba8492a97aab807a8",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5097,7 +5091,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5131,7 +5125,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5165,7 +5159,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5202,7 +5196,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 15,
-     "latest_age_days": 60.3,
+     "latest_age_days": 62.3,
      "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5238,7 +5232,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 11,
-     "latest_age_days": 60.3,
+     "latest_age_days": 62.3,
      "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5265,13 +5259,26 @@
   },
   {
    "disposition": "OBSERVED",
-   "evidence": {},
+   "evidence": {
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 0.4,
+     "latest_pr": 1358,
+     "latest_sha": "3e0044a1092359810349f5c8aabfeb40faf40047",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    }
+   },
    "incumbent": false,
    "name": "MCEX-W1 00 stage-only factorial branch",
    "node20_uses": [],
    "path": ".github/workflows/mcex-w1-00.yml",
    "reasons": [
-    "NO_TERMINAL_EVIDENCE"
+    "GREEN_STREAK_SHORT"
    ],
    "trigger": {
     "branches": null,
@@ -5281,19 +5288,32 @@
    },
    "uses": [
     "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
-    "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+    "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
     "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
    ]
   },
   {
    "disposition": "OBSERVED",
-   "evidence": {},
+   "evidence": {
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 0.4,
+     "latest_pr": 1358,
+     "latest_sha": "3e0044a1092359810349f5c8aabfeb40faf40047",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    }
+   },
    "incumbent": false,
    "name": "MCEX-W1 01 stage-only factorial branch",
    "node20_uses": [],
    "path": ".github/workflows/mcex-w1-01.yml",
    "reasons": [
-    "NO_TERMINAL_EVIDENCE"
+    "GREEN_STREAK_SHORT"
    ],
    "trigger": {
     "branches": null,
@@ -5303,19 +5323,32 @@
    },
    "uses": [
     "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
-    "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+    "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
     "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
    ]
   },
   {
    "disposition": "OBSERVED",
-   "evidence": {},
+   "evidence": {
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 0.4,
+     "latest_pr": 1358,
+     "latest_sha": "3e0044a1092359810349f5c8aabfeb40faf40047",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    }
+   },
    "incumbent": false,
    "name": "MCEX-W1 10 stage-only factorial branch",
    "node20_uses": [],
    "path": ".github/workflows/mcex-w1-10.yml",
    "reasons": [
-    "NO_TERMINAL_EVIDENCE"
+    "GREEN_STREAK_SHORT"
    ],
    "trigger": {
     "branches": null,
@@ -5325,19 +5358,32 @@
    },
    "uses": [
     "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
-    "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+    "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
     "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
    ]
   },
   {
    "disposition": "OBSERVED",
-   "evidence": {},
+   "evidence": {
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 0.4,
+     "latest_pr": 1358,
+     "latest_sha": "3e0044a1092359810349f5c8aabfeb40faf40047",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    }
+   },
    "incumbent": false,
    "name": "MCEX-W1 11 stage-only factorial branch",
    "node20_uses": [],
    "path": ".github/workflows/mcex-w1-11.yml",
    "reasons": [
-    "NO_TERMINAL_EVIDENCE"
+    "GREEN_STREAK_SHORT"
    ],
    "trigger": {
     "branches": null,
@@ -5347,7 +5393,7 @@
    },
    "uses": [
     "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
-    "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+    "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
     "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
    ]
   },
@@ -5361,7 +5407,7 @@
      "class": "FLAKY",
      "current": "GREEN",
      "green_streak": 11,
-     "latest_age_days": 64.3,
+     "latest_age_days": 66.3,
      "latest_sha": "7063a02fcbfa23e49d7dbf8074b96172eb48baa1",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5395,7 +5441,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 5.4,
+     "latest_age_days": 7.4,
      "latest_pr": 1251,
      "latest_sha": "8027bf9eb39b420ab2f98f2bc13d1890c2ce7761",
      "merged_red_prs": 0,
@@ -5432,7 +5478,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 47.9,
+     "latest_age_days": 49.9,
      "latest_pr": 1186,
      "latest_sha": "40078d3f9e3ba91daf1ac0647592545ecdaaf0dd",
      "merged_red_prs": 0,
@@ -5470,7 +5516,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 39.2,
+     "latest_age_days": 41.2,
      "latest_sha": "aec47c4c0d0ba026e67b266a2db1ea04f1999359",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5480,7 +5526,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 39.2,
+     "latest_age_days": 41.2,
      "latest_pr": 1248,
      "latest_sha": "77d0939bb3051c5abe42bc43c2a8d90d965579a0",
      "merged_red_prs": 0,
@@ -5553,10 +5599,23 @@
   },
   {
    "demotion_candidate": [
-    "NO_TERMINAL_EVIDENCE"
+    "GREEN_STREAK_SHORT"
    ],
    "disposition": "ENFORCED",
-   "evidence": {},
+   "evidence": {
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 0.4,
+     "latest_pr": 1358,
+     "latest_sha": "3e0044a1092359810349f5c8aabfeb40faf40047",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    }
+   },
    "incumbent": true,
    "name": "Mission Control M3 graph and portal contract",
    "node20_uses": [],
@@ -5573,7 +5632,7 @@
    "uses": [
     "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
     "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
-    "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+    "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
     "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
     "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
    ]
@@ -5589,7 +5648,7 @@
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 67.0,
+     "latest_age_days": 69.0,
      "latest_sha": "1662606b98348ec84e5661d0fe7a311637f2680d",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5622,8 +5681,20 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    },
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 0.4,
+     "latest_pr": 1358,
+     "latest_sha": "3e0044a1092359810349f5c8aabfeb40faf40047",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -5634,7 +5705,6 @@
    "node20_uses": [],
    "path": ".github/workflows/mission-control-n11-census.yml",
    "reasons": [
-    "NOT_EXERCISED_RECENTLY",
     "GREEN_STREAK_SHORT"
    ],
    "trigger": {
@@ -5645,7 +5715,7 @@
    },
    "uses": [
     "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
-    "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+    "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
     "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
    ]
   },
@@ -5656,7 +5726,7 @@
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 64.0,
+     "latest_age_days": 66.0,
      "latest_sha": "8e10ff2dc3705c05ec2dd0903ff2141f5dc26d2a",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5693,7 +5763,7 @@
      "class": "RED_TO_GREEN",
      "current": "GREEN",
      "green_streak": 8,
-     "latest_age_days": 60.3,
+     "latest_age_days": 62.3,
      "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5725,9 +5795,9 @@
     "master": {
      "class": "FLAKY",
      "current": "GREEN",
-     "green_streak": 52,
-     "latest_age_days": 5.0,
-     "latest_sha": "2e409b47b0642d22a4dd309e50e506cc45ea7ee7",
+     "green_streak": 53,
+     "latest_age_days": 0.4,
+     "latest_sha": "f88fd28c044200666219356f948f3640fd31e1a0",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -5735,10 +5805,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 2,
-     "latest_age_days": 5.0,
-     "latest_pr": 1319,
-     "latest_sha": "f19ef0b2f41314e78fbedceedc588f5afb51de42",
+     "green_streak": 3,
+     "latest_age_days": 0.4,
+     "latest_pr": 1229,
+     "latest_sha": "62ee3ce1a9bb16e078fb27fd1efcce78e5977ea8",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5773,7 +5843,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 10,
-     "latest_age_days": 60.2,
+     "latest_age_days": 62.2,
      "latest_sha": "f8e85045c989cad901f3621a3f2bfe662a34f3da",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5805,9 +5875,9 @@
     "master": {
      "class": "RED_TO_GREEN",
      "current": "GREEN",
-     "green_streak": 6,
+     "green_streak": 8,
      "latest_age_days": 0.4,
-     "latest_sha": "dd290b237e211c992ee87f5b995ea734e78039e9",
+     "latest_sha": "c43d74d79c1110dbfaf85cc82e42c6022108b00f",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 2
@@ -5816,7 +5886,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 5.3,
+     "latest_age_days": 7.3,
      "latest_pr": 1314,
      "latest_sha": "f296fa3dcd507a67c4f7d25ac758cebfa1e42479",
      "merged_red_prs": 0,
@@ -5890,14 +5960,60 @@
    ]
   },
   {
+   "disposition": "OBSERVED",
+   "evidence": {
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 0.4,
+     "latest_pr": 1343,
+     "latest_sha": "750ff4c5de7838b473c82487aa17016a05021f09",
+     "merged_red_prs": 0,
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    }
+   },
+   "incumbent": false,
+   "name": "Open PR as bot",
+   "node20_uses": [],
+   "path": ".github/workflows/open-bot-pr.yml",
+   "reasons": [
+    "GREEN_STREAK_SHORT"
+   ],
+   "trigger": {
+    "branches": null,
+    "filter": "PATHS",
+    "pull_request": true,
+    "types": null
+   },
+   "uses": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
+   ]
+  },
+  {
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 15,
-     "latest_age_days": 2.9,
-     "latest_sha": "7d883b29ae96585fa2a417e79439754fa2f59724",
+     "green_streak": 16,
+     "latest_age_days": 0.4,
+     "latest_sha": "34253b730ca432069869544be5773dae3ef81a0b",
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    },
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 0.4,
+     "latest_pr": 1358,
+     "latest_sha": "3e0044a1092359810349f5c8aabfeb40faf40047",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -5920,7 +6036,7 @@
    },
    "uses": [
     "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
-    "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+    "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
     "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
     "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
    ]
@@ -5932,7 +6048,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5959,16 +6075,13 @@
    ]
   },
   {
-   "demotion_candidate": [
-    "GREEN_STREAK_SHORT"
-   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5977,10 +6090,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 1,
-     "latest_age_days": 5.3,
-     "latest_pr": 1256,
-     "latest_sha": "4879eeb17304ad6b0009f088cefecaa718f8c82b",
+     "green_streak": 2,
+     "latest_age_days": 1.9,
+     "latest_pr": 1346,
+     "latest_sha": "3fbd2eb0e732f2ffc2a823e8a283126ffe90afd1",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -5992,7 +6105,7 @@
    "node20_uses": [],
    "path": ".github/workflows/qps-m09-legacy-processor-truth.yml",
    "reasons": [
-    "INCUMBENT_RATCHET"
+    "EVIDENCE_HEALTHY"
    ],
    "trigger": {
     "branches": null,
@@ -6013,7 +6126,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -6052,7 +6165,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 66.2,
+     "latest_age_days": 68.2,
      "latest_sha": "b92f5403cac21f9769108a60d49ba613bd4519e1",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -6062,7 +6175,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 47.3,
+     "latest_age_days": 49.3,
      "latest_pr": 1223,
      "latest_sha": "d4e2f6c6a9f9a40eaac1ef3b75e8db8d097a6443",
      "merged_red_prs": 0,
@@ -6124,7 +6237,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 7,
-     "latest_age_days": 67.2,
+     "latest_age_days": 69.2,
      "latest_sha": "0d1c0571033d2ea8e7952d4ebc237ca70b219dce",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -6158,7 +6271,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 8,
-     "latest_age_days": 43.1,
+     "latest_age_days": 45.1,
      "latest_sha": "f529b6842bf00baac5431cb28a0e4eb2c429bfb5",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -6168,7 +6281,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 43.1,
+     "latest_age_days": 45.1,
      "latest_pr": 1217,
      "latest_sha": "86b39e4b38a84ac18167305c84794b6c846c394c",
      "merged_red_prs": 0,
@@ -6207,7 +6320,7 @@
      "current": "GREEN",
      "green_streak": 199,
      "latest_age_days": 0.0,
-     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "latest_sha": "51c8b0dc45455620fc5abf16180ce92e50c9660c",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 1
@@ -6217,8 +6330,8 @@
      "current": "GREEN",
      "green_streak": 99,
      "latest_age_days": 0.0,
-     "latest_pr": 1344,
-     "latest_sha": "e6c236a654ec7740b5a6500138fbc8f61c7b2383",
+     "latest_pr": 1347,
+     "latest_sha": "1d5443286de4f92dbebd61eba4a1070c74c3cb0a",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -6255,7 +6368,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 8,
-     "latest_age_days": 65.9,
+     "latest_age_days": 67.9,
      "latest_sha": "040b5837d000579cc1df1b460f3fb204ba482204",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -6286,9 +6399,9 @@
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 51,
-     "latest_age_days": 0.0,
-     "latest_sha": "1fad94f69feba4bdf9bd297f48b196f8a553ec02",
+     "green_streak": 53,
+     "latest_age_days": 0.4,
+     "latest_sha": "34253b730ca432069869544be5773dae3ef81a0b",
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -6296,10 +6409,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 16,
-     "latest_age_days": 0.0,
-     "latest_pr": 1340,
-     "latest_sha": "71a4c4e161bf11ab7b0d38f919cbd7d92c1cfbd6",
+     "green_streak": 18,
+     "latest_age_days": 0.4,
+     "latest_pr": 1358,
+     "latest_sha": "3e0044a1092359810349f5c8aabfeb40faf40047",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -6323,21 +6436,30 @@
     "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
     "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
     "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
-    "ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199"
+    "ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973"
    ]
   },
   {
-   "demotion_candidate": [
-    "NOT_EXERCISED_RECENTLY"
-   ],
    "disposition": "ENFORCED",
    "evidence": {
     "master": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 7,
-     "latest_age_days": 67.2,
-     "latest_sha": "83b62724cd8eb34f3fb3206c758aba2d6444678f",
+     "green_streak": 8,
+     "latest_age_days": 1.9,
+     "latest_sha": "13b25ff2d08d2ee1e06e4d083f9273caf5870fd0",
+     "nondeterministic": false,
+     "rerun_rescues": 0,
+     "same_head_disagreements": 0
+    },
+    "pr": {
+     "class": "STABLE_GREEN",
+     "current": "GREEN",
+     "green_streak": 1,
+     "latest_age_days": 1.9,
+     "latest_pr": 1346,
+     "latest_sha": "3fbd2eb0e732f2ffc2a823e8a283126ffe90afd1",
+     "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
      "same_head_disagreements": 0
@@ -6348,7 +6470,7 @@
    "node20_uses": [],
    "path": ".github/workflows/recursive-build.yml",
    "reasons": [
-    "INCUMBENT_RATCHET"
+    "EVIDENCE_HEALTHY"
    ],
    "trigger": {
     "branches": null,
@@ -6368,7 +6490,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -6401,7 +6523,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 5.3,
+     "latest_age_days": 7.3,
      "latest_pr": 1314,
      "latest_sha": "f296fa3dcd507a67c4f7d25ac758cebfa1e42479",
      "merged_red_prs": 0,
@@ -6435,7 +6557,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 3.1,
+     "latest_age_days": 5.1,
      "latest_pr": 1241,
      "latest_sha": "e93a3b5c006e3709b0ca36e52954dd29751f5191",
      "merged_red_prs": 0,
@@ -6475,7 +6597,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 8,
-     "latest_age_days": 67.2,
+     "latest_age_days": 69.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -6509,7 +6631,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 43.1,
+     "latest_age_days": 45.1,
      "latest_pr": 1233,
      "latest_sha": "63bbd7d374631a055f3fc2e9e2fcdd7fcdd9bd5b",
      "merged_red_prs": 0,
@@ -6544,7 +6666,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 61.5,
+     "latest_age_days": 63.5,
      "latest_sha": "83a4afecdad5ed41677591922c8f239316a8f638",
      "nondeterministic": true,
      "rerun_rescues": 1,
@@ -6643,7 +6765,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 2,
-     "latest_age_days": 43.1,
+     "latest_age_days": 45.1,
      "latest_pr": 1274,
      "latest_sha": "74e934985fbc076490399653962a3153e63f8a1d",
      "merged_red_prs": 0,
@@ -6782,8 +6904,8 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 4,
-     "latest_age_days": 2.5,
+     "green_streak": 3,
+     "latest_age_days": 4.5,
      "latest_pr": 1211,
      "latest_sha": "a6dfa9cfff46a500d011875e77f2c505251ddbab",
      "merged_red_prs": 0,
@@ -6792,7 +6914,7 @@
      "same_head_disagreements": 0
     }
    },
-   "incumbent": false,
+   "incumbent": true,
    "name": "Thread Tools Offline QA",
    "node20_uses": [],
    "path": ".github/workflows/thread-tools-qa.yml",
@@ -6838,7 +6960,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -6898,7 +7020,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 6,
-     "latest_age_days": 60.3,
+     "latest_age_days": 62.3,
      "latest_sha": "1328baf794a7f3f0c2eea6bcf6109d8364d5f4f4",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -6934,7 +7056,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 4,
-     "latest_age_days": 67.2,
+     "latest_age_days": 69.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -6969,7 +7091,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 4,
-     "latest_age_days": 67.2,
+     "latest_age_days": 69.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -7004,7 +7126,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 4,
-     "latest_age_days": 67.2,
+     "latest_age_days": 69.2,
      "latest_sha": "b2adcf96a2a5b2ce728ca2f093dc150ab478f293",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -7040,7 +7162,7 @@
      "current": "GREEN",
      "green_streak": 199,
      "latest_age_days": 0.0,
-     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "latest_sha": "51c8b0dc45455620fc5abf16180ce92e50c9660c",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 1
@@ -7077,7 +7199,7 @@
      "current": "GREEN",
      "green_streak": 199,
      "latest_age_days": 0.0,
-     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "latest_sha": "51c8b0dc45455620fc5abf16180ce92e50c9660c",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 1
@@ -7113,7 +7235,7 @@
      "current": "GREEN",
      "green_streak": 199,
      "latest_age_days": 0.0,
-     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "latest_sha": "51c8b0dc45455620fc5abf16180ce92e50c9660c",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 1
@@ -7150,7 +7272,7 @@
      "current": "GREEN",
      "green_streak": 199,
      "latest_age_days": 0.0,
-     "latest_sha": "731bef91d96eebd28a6fce35be3b16c0c9e7eeaa",
+     "latest_sha": "51c8b0dc45455620fc5abf16180ce92e50c9660c",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 1
@@ -7160,8 +7282,8 @@
      "current": "GREEN",
      "green_streak": 99,
      "latest_age_days": 0.0,
-     "latest_pr": 1344,
-     "latest_sha": "e6c236a654ec7740b5a6500138fbc8f61c7b2383",
+     "latest_pr": 1347,
+     "latest_sha": "1d5443286de4f92dbebd61eba4a1070c74c3cb0a",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -7216,7 +7338,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 47.3,
+     "latest_age_days": 49.3,
      "latest_pr": 1223,
      "latest_sha": "d4e2f6c6a9f9a40eaac1ef3b75e8db8d097a6443",
      "merged_red_prs": 0,
@@ -7317,7 +7439,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 47.3,
+     "latest_age_days": 49.3,
      "latest_pr": 1223,
      "latest_sha": "d4e2f6c6a9f9a40eaac1ef3b75e8db8d097a6443",
      "merged_red_prs": 0,
@@ -7374,7 +7496,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 70.3,
+     "latest_age_days": 72.3,
      "latest_sha": "d3b82b130bd81e1bcee9cc0a7e7a25245e7a8b9e",
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -7408,7 +7530,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 2,
-     "latest_age_days": 42.3,
+     "latest_age_days": 44.4,
      "latest_pr": 1226,
      "latest_sha": "0e7db2b69367e764ce7a4f3a1851af530e384f78",
      "merged_red_prs": 0,
@@ -7442,7 +7564,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 47.9,
+     "latest_age_days": 49.9,
      "latest_pr": 1175,
      "latest_sha": "10c93e2268e62ab8584f8e915d60c3707116f81d",
      "merged_red_prs": 0,
@@ -7478,7 +7600,7 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 1,
-     "latest_age_days": 46.4,
+     "latest_age_days": 48.4,
      "latest_pr": 1225,
      "latest_sha": "f4db7e5c521029b413d0009f5c88b1e48870a967",
      "merged_red_prs": 0,
@@ -7516,8 +7638,8 @@
      "class": "STABLE_GREEN",
      "current": "GREEN",
      "green_streak": 199,
-     "latest_age_days": 2.5,
-     "latest_sha": "98c1cf171c69b415b86960fba38c028ce20b08b9",
+     "latest_age_days": 0.0,
+     "latest_sha": "51c8b0dc45455620fc5abf16180ce92e50c9660c",
      "nondeterministic": true,
      "rerun_rescues": 0,
      "same_head_disagreements": 1
@@ -7525,10 +7647,10 @@
     "pr": {
      "class": "STABLE_GREEN",
      "current": "GREEN",
-     "green_streak": 52,
-     "latest_age_days": 2.5,
-     "latest_pr": 1324,
-     "latest_sha": "bd1bdbf5c8da7ce283e8a851b4648f9f8f36f93c",
+     "green_streak": 56,
+     "latest_age_days": 0.0,
+     "latest_pr": 1347,
+     "latest_sha": "1d5443286de4f92dbebd61eba4a1070c74c3cb0a",
      "merged_red_prs": 0,
      "nondeterministic": false,
      "rerun_rescues": 0,
@@ -7559,38 +7681,39 @@
  ],
  "generated_from": {
   "master_lane": {
-   "digest_sha256": "89bd18172f3d684bef00719a80708758df9eac6b75cd4a404823eb2640b6d1d6",
-   "observed_at_utc": "2026-12-29T19:50:19Z",
+   "digest_sha256": "6e77628d8e4ecd197793913c58d15ebf313c1314a5169fd150586e161bbfd210",
+   "observed_at_utc": "2026-12-31T20:02:34Z",
    "schema": "gogreen.red_trace.v1",
    "window": {
     "oldest_run_at": "2026-05-14T12:01:34Z",
-    "runs": 7796,
+    "runs": 7860,
     "truncated": true,
     "truncated_workflows": 28
    }
   },
   "pr_lane": {
-   "digest_sha256": "e43f65d6bad25c924d8080f41c5fcd6d19371330eca238d82c4eb9ce28e92ac5",
-   "observed_at_utc": "2026-12-29T19:51:42Z",
+   "digest_sha256": "39d20ce5694971540568b52750ac9739ae3a3fd343633cd8df5f927db6c1f66e",
+   "observed_at_utc": "2026-12-31T20:03:55Z",
    "schema": "gogreen.red_trace.pr_lane.v1",
    "window": {
     "merged_prs": 100,
-    "newest_merged_at": "2026-12-29T19:40:53Z",
-    "oldest_merged_at": "2026-11-11T21:43:39Z",
-    "runs_premerge": 900
+    "newest_merged_at": "2026-12-31T19:53:02Z",
+    "oldest_merged_at": "2026-11-11T22:01:55Z",
+    "runs_premerge": 943
    }
   },
-  "previous_ledger_sha256": "c3cd1e0eac3beebed77a17303c83513b9b6ffdd91b98251168557f7e51e963e6"
+  "previous_ledger_sha256": "63157345d552d8ad496d25b98d3efb7f8a11a0188900c04c086d5679df83d934"
  },
- "ledger_sha256": "63157345d552d8ad496d25b98d3efb7f8a11a0188900c04c086d5679df83d934",
+ "ledger_sha256": "fec8f58dbabd7f0921b54d1b5668ee6e4b91e05620d9f89f85e318464044a1db",
  "owner_review_hold": {
   "held_paths": [
-   ".github/workflows/code-maroon-runner.yml"
+   ".github/workflows/code-maroon-runner.yml",
+   ".github/workflows/gm-iv-recon4-promotion.yml"
   ],
   "merge_authorized": false,
-  "new_entries": 15,
-  "old_entries": 202,
-  "previous_ledger_sha256": "c3cd1e0eac3beebed77a17303c83513b9b6ffdd91b98251168557f7e51e963e6",
+  "new_entries": 6,
+  "old_entries": 217,
+  "previous_ledger_sha256": "63157345d552d8ad496d25b98d3efb7f8a11a0188900c04c086d5679df83d934",
   "root_closure_credit": 0,
   "state": "PROPOSED_NOT_ADMITTED"
  },
@@ -7622,6 +7745,7 @@
   "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093": "node20",
   "actions/download-artifact@v4": "node20",
   "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020": "node20",
+  "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce": "node24",
   "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1": "node24",
   "actions/setup-node@v4": "node20",
   "actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97": "node24",
@@ -7638,12 +7762,14 @@
   "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02": "node20",
   "actions/upload-artifact@v4": "node20",
   "actions/upload-artifact@v7.0.2": "node24",
+  "actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf": "composite",
   "actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9": "composite",
   "actions/upload-pages-artifact@v3": "composite",
   "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc": "node24",
   "docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069": "node24",
   "ruby/setup-ruby@26e5b7d197ebf60545ee9667bcbace0be11ccaec": "UNRESOLVED",
   "ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199": "node24",
+  "ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973": "node24",
   "ruby/setup-ruby@v1": "node24"
  },
  "schema": "gogreen.required_gate.admission.v1"
