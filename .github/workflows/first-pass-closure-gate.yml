@@ -264,6 +264,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ steps.trigger.outputs.trigger_head_sha }}
+          PENDING_OUTCOME: ${{ steps.pending_status.outcome }}
           PR_OUTCOME: ${{ steps.pr.outcome }}
           CHECKOUT_OUTCOME: ${{ steps.trusted_checkout.outcome }}
           TEST_OUTCOME: ${{ steps.trusted_tests.outcome }}
@@ -286,14 +287,15 @@ jobs:
             DESCRIPTION='Trusted exact-head gate FAIL'
           fi
           RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-          if [ "$STATE" = "success" ]; then
+          if [ "$STATE" = "success" ] || [ "$PENDING_OUTCOME" = "success" ]; then
             # A fork recheck cannot share this PR's concurrency group, so two evaluations can overlap.
-            # Each one first marks the head pending with its own URL: publish success only while that
-            # mark is still the latest, so an older result never replaces a newer evaluation.
+            # Each one first marks the head pending with its own URL. Once a newer run has replaced
+            # that mark, this run is superseded: it writes nothing, so the newer result stands.
+            # A run that failed before it could mark the head still publishes its failure.
             OWNER="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${HEAD_SHA}/status?per_page=100" \
               --jq '.statuses[] | select(.context == "First-Pass Closure Gate / first-pass-closure") | .state + " " + .target_url')"
             if [ "$OWNER" != "pending $RUN_URL" ]; then
-              echo "superseded: the latest gate status is '$OWNER', not this run; success withheld" >&2
+              echo "superseded: the latest gate status is '$OWNER', not this run; $STATE withheld" >&2
               exit 1
             fi
           fi

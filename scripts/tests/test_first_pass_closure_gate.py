@@ -512,21 +512,26 @@ class TestFirstPassClosureGate(unittest.TestCase):
         self.assertTrue(job.endswith(f"(github.event_name == 'workflow_run' && {accepted})"), (accepted, job))
         self.assertLess(group.index(accepted), group.index("github.event.pull_request.number"))
 
-    def test_success_is_withheld_when_a_newer_evaluation_marked_the_head(self):
+    def test_a_superseded_evaluation_writes_no_status(self):
         # Runs the real publish step against a fake gh that records what would be written.
         text = (ROOT.parent / ".github/workflows/first-pass-closure-gate.yml").read_text(encoding="utf-8")
         step = text.split("- name: Publish head-bound final gate status", 1)[1].split("\n      - name:", 1)[0]
         script = re.sub(r"^ {10}", "", step.split("run: |\n", 1)[1], flags=re.M)
         mine = "https://github.com/o/r/actions/runs/7"
         outcomes = ("PR", "CHECKOUT", "TEST", "GATE", "RECEIPT", "ARTIFACT")
-        for latest, gate, code, written in (
-            (f"pending {mine}", "success", 0, "state=success"),
-            ("pending https://github.com/o/r/actions/runs/8", "success", 1, None),
-            ("failure https://github.com/o/r/actions/runs/8", "success", 1, None),
-            ("", "success", 1, None),
-            ("pending https://github.com/o/r/actions/runs/8", "failure", 0, "state=failure"),
+        for latest, gate, marked, code, written in (
+            (f"pending {mine}", "success", "success", 0, "state=success"),
+            (f"pending {mine}", "failure", "success", 0, "state=failure"),
+            ("pending https://github.com/o/r/actions/runs/8", "success", "success", 1, None),
+            ("failure https://github.com/o/r/actions/runs/8", "success", "success", 1, None),
+            ("success https://github.com/o/r/actions/runs/8", "failure", "success", 1, None),
+            ("", "success", "success", 1, None),
+            (f"pending {mine}x", "success", "skipped", 1, None),
+            ("pending https://github.com/o/r/actions/runs/8", "failure", "success", 1, None),
+            # The head was never marked (the lookup failed first): the failure must still be published.
+            ("success https://github.com/o/r/actions/runs/6", "failure", "skipped", 0, "state=failure"),
         ):
-            with self.subTest(latest=latest, gate=gate), tempfile.TemporaryDirectory() as td:
+            with self.subTest(latest=latest, gate=gate, marked=marked), tempfile.TemporaryDirectory() as td:
                 fake = Path(td) / "gh"
                 fake.write_text('#!/bin/sh\ncase "$*" in\n  *"--method POST"*) echo "$*" > "$LOG" ;;\n'
                                 '  *) printf "%s" "$LATEST" ;;\nesac\n', encoding="utf-8")
@@ -534,7 +539,8 @@ class TestFirstPassClosureGate(unittest.TestCase):
                 log = Path(td) / "log"
                 env = {**os.environ, "PATH": f"{td}{os.pathsep}{os.environ['PATH']}", "LOG": str(log), "LATEST": latest,
                        "HEAD_SHA": "a" * 40, "GITHUB_SERVER_URL": "https://github.com", "GITHUB_REPOSITORY": "o/r",
-                       "GITHUB_RUN_ID": "7", **{f"{o}_OUTCOME": "success" for o in outcomes}, "GATE_OUTCOME": gate}
+                       "GITHUB_RUN_ID": "7", **{f"{o}_OUTCOME": "success" for o in outcomes}, "GATE_OUTCOME": gate,
+                       "PENDING_OUTCOME": marked}
                 done = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True)
                 self.assertEqual(done.returncode, code, done.stderr)
                 if written is None:
