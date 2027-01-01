@@ -280,6 +280,62 @@ class Policy(unittest.TestCase):
             g.policy_from_doc({"schema": g.ADMISSION_SCHEMA, "entries": [{"path": "x", "disposition": "MAYBE"}]}, "t")
 
 
+class ClassificationGuard(unittest.TestCase):
+    """A PR may not introduce or drop a classification; debt it did not touch never blocks it."""
+    W = ".github/workflows/"
+
+    def judge(self, changed, base=("a", "b"), head=None, files=("a.yml", "b.yml"), raw=None):
+        doc = lambda names: {"schema": g.ADMISSION_SCHEMA, "entries": [
+            {"path": f"{self.W}{n}.yml", "disposition": g.OBSERVED, "reasons": ["T"]} for n in names]}
+        with tempfile.TemporaryDirectory() as d:
+            root = mini_repo(d, {f: "name: X\non:\n  pull_request: {}\n" for f in files})
+            if head is not None or raw is not None:
+                (root / g.ADMISSION).parent.mkdir(parents=True)
+                (root / g.ADMISSION).write_text(raw if raw is not None else json.dumps(doc(head)), encoding="utf-8",
+                                                newline="\n")
+            rep = g.evaluate(reader(changed, {f: DONE("success") for f in files}), root, 1, SHA, 0,
+                             sleep=lambda s: None, policy=g.policy_from_doc(doc(base), "base@t"), base_ref="master")
+            return rep["verdict"], [x["workflow"] for x in rep["classification_gaps"]], g.summary_markdown(rep)
+
+    def test_new_unlisted_workflow_fails_even_when_it_ran_green(self):
+        for name in ("n.yml", "n.yaml"):
+            verdict, gaps, text = self.judge([self.W + name], files=("a.yml", "b.yml", name))
+            self.assertEqual((verdict, gaps), (g.FAIL, [self.W + name]))
+            self.assertIn("--admit-new", text)
+
+    def test_listing_it_in_the_same_pr_passes(self):
+        out = self.judge([self.W + "n.yml", g.ADMISSION], head=("a", "b", "n"), files=("a.yml", "b.yml", "n.yml"))
+        self.assertEqual(out[:2], (g.PASS, []))
+
+    def test_editing_an_unlisted_workflow_fails_but_leaving_it_alone_passes(self):
+        self.assertEqual(self.judge([self.W + "b.yml"], base=("a",))[:2], (g.FAIL, [self.W + "b.yml"]))
+        self.assertEqual(self.judge(["README.md"], base=("a",))[:2], (g.PASS, []))
+
+    def test_dropping_a_listing_fails_unless_the_file_goes_too(self):
+        self.assertEqual(self.judge([g.ADMISSION], head=("a",))[:2], (g.FAIL, [self.W + "b.yml"]))
+        self.assertEqual(self.judge([g.ADMISSION, self.W + "b.yml"], head=("a",), files=("a.yml",))[:2], (g.PASS, []))
+
+    def test_dropping_and_editing_is_reported_once(self):
+        self.assertEqual(self.judge([g.ADMISSION, self.W + "b.yml"], head=("a",))[1], [self.W + "b.yml"])
+
+    def test_duplicate_unreadable_or_deleted_ledger_fails(self):
+        for kw in ({"head": ("a", "a", "b")}, {"raw": "{"}, {"raw": "[]"}, {}):
+            with self.subTest(kw=kw):
+                self.assertEqual(self.judge([g.ADMISSION], **kw)[:2], (g.FAIL, [g.ADMISSION]))
+
+    def test_truncated_file_list_judges_every_workflow_and_the_ledger(self):
+        with mock.patch.object(g, "MAX_PR_FILES", 1):
+            self.assertEqual(self.judge(["x"], base=("a",), head=("a",))[:2], (g.FAIL, [self.W + "b.yml"]))
+            self.assertEqual(self.judge(["x"], head=("a", "b"))[:2], (g.PASS, []))
+            # the ledger edit itself can be the part of the list that was cut off
+            self.assertEqual(self.judge(["x"], head=("a",))[:2], (g.FAIL, [self.W + "b.yml"]))
+            for kw in ({"raw": "{"}, {}):
+                self.assertEqual(self.judge(["x"], **kw)[:2], (g.FAIL, [g.ADMISSION]))
+
+    def test_bootstrap_policy_has_nothing_to_compare(self):
+        self.assertEqual(g.classification_gaps(ROOT, [self.W + "zz.yml"], g.bootstrap_policy(), [self.W + "zz.yml"]), [])
+
+
 def run(rid, status, conclusion, attempt=1, created="2026-10-25T00:00:00Z", started=None):
     r = {"id": rid, "status": status, "conclusion": conclusion, "run_attempt": attempt, "created_at": created,
          "html_url": f"https://github.com/{REPO}/actions/runs/{rid}"}
