@@ -1,6 +1,7 @@
 import base64
 import importlib.util
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -500,11 +501,10 @@ class TestFirstPassClosureGate(unittest.TestCase):
 
     def test_a_rejected_workflow_run_never_shares_a_concurrency_group(self):
         # Otherwise a fork's ignored proof run cancels the recheck evaluation of the same head.
-        import yaml
-        doc = yaml.safe_load((ROOT.parent / ".github/workflows/first-pass-closure-gate.yml").read_text(encoding="utf-8"))
-        flat = lambda s: re.sub(r"\s+", " ", s).replace("( ", "(").replace(" )", ")")
-        group = flat(doc["concurrency"]["group"])
-        job = flat(doc["jobs"]["first-pass-closure"]["if"])
+        text = (ROOT.parent / ".github/workflows/first-pass-closure-gate.yml").read_text(encoding="utf-8")
+        flat = lambda s: re.sub(r"\s+", " ", s).strip()
+        group = flat(re.search(r"^  group: (.+)$", text, re.M).group(1))
+        job = flat(re.search(r"^    if: >-\n(.+?)^    runs-on:", text, re.M | re.S).group(1))
         accepted = re.search(r"github\.event_name == 'workflow_run' && !\((.+?)\) && github\.run_id \|\|", group).group(1)
         # The group must negate exactly the condition under which the job runs.
         self.assertTrue(job.endswith(f"(github.event_name == 'workflow_run' && {accepted})"), (accepted, job))
