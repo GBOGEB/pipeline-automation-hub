@@ -206,6 +206,25 @@ class OutcomeAndAuthority(unittest.TestCase):
                      self.assertRaisesRegex(ValueError,expected):
                     w.actual_outcome_witness(root,"a"*40)
 
+    def test_counterfactual_rejects_drift_in_any_other_count(self):
+        from types import SimpleNamespace
+        from unittest import mock
+        good=dict(w.COUNTS,other_terminal=0)
+        delta=dict(good,native_terminal_success=45,native_terminal_failure=11)
+        for key in ("total_native_runs","native_terminal_cancelled","other_terminal"):
+            for label,bad in (("changed",dict(delta,**{key:delta[key]+1})),
+                              ("missing",{k:v for k,v in delta.items() if k!=key})):
+                with self.subTest(key=key,label=label),tempfile.TemporaryDirectory() as td:
+                    root=Path(td);source=root/w.SAMPLE
+                    source.parent.mkdir(parents=True)
+                    source.write_text(json.dumps({"cohorts":[{"returned_count":1,"runs":[
+                        {"conclusion":"success","run_started_at":"2026-10-17T12:00:00Z"}]}]}))
+                    with mock.patch.object(w,"execute",return_value=SimpleNamespace(returncode=0)), \
+                         mock.patch.object(w,"verify_artifacts",
+                                           side_effect=[(v,{"files":{}}) for v in (good,good,bad)]), \
+                         self.assertRaisesRegex(ValueError,"NO_EXPECTED_INPUT_OUTPUT_SENSITIVITY"):
+                        w.actual_outcome_witness(root,"a"*40)
+
     def test_registry_schema_mismatch_is_rejected_before_any_execution(self):
         from unittest import mock
         with tempfile.TemporaryDirectory() as td:

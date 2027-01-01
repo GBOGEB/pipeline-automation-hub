@@ -201,8 +201,11 @@ def actual_outcome_witness(root,head):
         if execute(root,head,x,c).returncode:
             raise ValueError("CONTROLLED_VALID_INPUT_REJECTED")
         alter,_=verify_artifacts(c,head)
-        if (alter["native_terminal_success"]!=first["native_terminal_success"]-1 or
-                alter["native_terminal_failure"]!=first["native_terminal_failure"]+1):
+        # One success became a failure: every other count must stay exactly as it was.
+        expected={k:first.get(k) for k in (*COUNTS,"other_terminal")}
+        expected["native_terminal_success"]-=1
+        expected["native_terminal_failure"]+=1
+        if any(alter.get(k)!=v for k,v in expected.items()):
             raise ValueError("NO_EXPECTED_INPUT_OUTPUT_SENSITIVITY")
         bad=json.loads(json.dumps(source))
         bad["cohorts"][0]["returned_count"]+=1

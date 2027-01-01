@@ -4,6 +4,7 @@ on:
   pull_request:
     branches: [master]
     paths:
+      - 'mission-control/federation-atlas/orchestration/main.py'
       - 'mission-control/federation-atlas/orchestration/operational_witness.py'
       - 'mission-control/federation-atlas/orchestration/test_operational_witness.py'
       - 'mission-control/federation-atlas/orchestration/OPERATIONAL_SURFACES_v1.json'
