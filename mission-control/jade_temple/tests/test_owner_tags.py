@@ -102,6 +102,15 @@ class OwnerTags(unittest.TestCase):
                 self.assertEqual([c for g in after.values() for c in g["commands"]], [])
                 self.assertEqual(api.releases["v1.0.0"]["body"], f"Rollback: {rollback}")
 
+    def test_rejected_tags_from_an_earlier_attempt_get_a_new_name(self):
+        stamp = "2027-01-01-aaaaaaaa"
+        api = GitHub([(f"jade-scope/{stamp}", HEAD), (f"jade-security/{stamp}", HEAD), (f"jade-scope/{stamp}-2", HEAD)])
+        before = self.plan(api)  # all three are lightweight, so the scorer rejects them
+        self.assertIn(f" tag -s jade-scope/{stamp}-3 ", before["H03"]["commands"][0])
+        self.assertIn(f" tag -s jade-security/{stamp}-2 ", before["H07"]["commands"][0])
+        api.follow([c for g in before.values() for c in g["commands"]])
+        self.assertEqual({g["status"] for g in self.plan(api).values()}, {"PASS"})
+
     def test_no_security_acceptance_is_offered_unless_the_scan_is_clean_and_readable(self):
         high = {"rule": {"security_severity_level": "high"}}
         for api, why in ((GitHub(alerts=[high]), "Do not sign yet: 1 open"),
@@ -123,7 +132,7 @@ class OwnerTags(unittest.TestCase):
 
     def test_cli_rejects_unsafe_input_and_reports_an_unreadable_repo(self):
         for extra in (["--release", "v1;rm"], ["--release", "jade-scope/x"], ["--release", "-d"],
-                      ["--asset", 'a"b'], ["--asset", "$(id)"], ["--date", "today"]):
+                      ["--asset", 'a"b'], ["--asset", "$(id)"], ["--asset", "r\u00e9sum\u00e9.zip"], ["--date", "today"]):
             with self.subTest(extra=extra), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 ot.main(["--repo", R, *extra])
         out = io.StringIO()
@@ -132,7 +141,7 @@ class OwnerTags(unittest.TestCase):
             self.assertEqual(ot.main(["--repo", R]), 1)
         self.assertIn("HTTP 401", out.getvalue())
 
-    def test_output_is_ascii_for_the_windows_console(self):
+    def test_reasons_are_ascii_for_the_windows_console(self):
         text = ot.render({"repo": R, "branch": "main", "sha": HEAD,
                           "gates": [{"id": "H03", "status": "UNKNOWN", "reason": "caf\u00e9 \u2192", "commands": []}]})
         self.assertTrue(text.isascii())

@@ -44,6 +44,14 @@ def tag_commands(owner: dict, tag: str, sha: str, messages: list[str]) -> list[s
             f"git push origin refs/tags/{tag}"]
 
 
+def unused(name: str, tags: list[dict]) -> str:
+    """A tag name not taken yet: a rejected tag cannot be repaired by creating the same name again."""
+    taken, candidate, n = {t["name"] for t in tags}, name, 2
+    while candidate in taken:
+        candidate, n = f"{name}-{n}", n + 1
+    return candidate
+
+
 def rollback_tag(repo: str, sha: str, tags: list[dict], lookup) -> str | None:
     """The newest listed tag that GitHub proves older than the head. Archive tags mark dropped branches."""
     names = [t for t in tags if t["commit"]["sha"] != sha and SAFE.match(t["name"])
@@ -64,7 +72,7 @@ def plan(repo: str, date: str, lookup=FP.gh, release: str | None = None, asset: 
 
     status, _, reason = GE.evaluate_h03(repo, sha, tags, lookup)
     gates.append({"id": "H03", "status": status, "reason": reason, "commands": [] if status == "PASS" else tag_commands(
-        owner, f"{GE.SCOPE_PREFIX}{stamp}", sha,
+        owner, unused(f"{GE.SCOPE_PREFIX}{stamp}", tags), sha,
         [GE.SCOPE_TOKEN, f"I accept the scope of {repo} at commit {short}."])})
 
     status, _, reason = GE.evaluate_h07(repo, branch, sha, tags, history, lookup)
@@ -76,7 +84,7 @@ def plan(repo: str, date: str, lookup=FP.gh, release: str | None = None, asset: 
         if problem:  # never offer an acceptance that could not count, or that hides an open alert
             reason = f"Do not sign yet: {problem}"
         elif scan:
-            commands = tag_commands(owner, f"{GE.SECURITY_PREFIX}{stamp}", sha, [
+            commands = tag_commands(owner, unused(f"{GE.SECURITY_PREFIX}{stamp}", tags), sha, [
                 GE.SECURITY_TOKEN, f"Scan: {scan[1]['id']}",
                 f"I accept the security state of {repo} at commit {short}."])
     gates.append({"id": "H07", "status": status, "reason": reason, "commands": commands})
@@ -94,7 +102,7 @@ def plan(repo: str, date: str, lookup=FP.gh, release: str | None = None, asset: 
                 parents = head.get("parents") or []
                 if not parents:
                     raise ValueError("the head commit has no parent to roll back to")
-                back = f"rollback-{parents[0]['sha'][:8]}"
+                back = unused(f"rollback-{parents[0]['sha'][:8]}", tags)
                 commands += tag_commands(owner, back, parents[0]["sha"], [f"Rollback point before {release}"])
             commands += tag_commands(owner, release, sha, [f"Release {release} of {repo}"])
             commands.append(f'gh release create {release} "{asset}" --repo {repo} --verify-tag --title "{release}" '
@@ -108,8 +116,9 @@ def render(p: dict) -> str:
            "# Read-only: nothing was signed or pushed. Edit the statements, then run in a clone of this repo.",
            f"git fetch origin {p['branch']}"]
     for g in p["gates"]:
-        out += ["", f"# {g['id']} {g['status']}: {g['reason']}", *g["commands"]]
-    return "\n".join(out).encode("ascii", "replace").decode("ascii")
+        reason = g["reason"].encode("ascii", "replace").decode("ascii")  # comment only; commands stay verbatim
+        out += ["", f"# {g['id']} {g['status']}: {reason}", *g["commands"]]
+    return "\n".join(out)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -125,8 +134,8 @@ def main(argv: list[str] | None = None) -> int:
         ap.error("--date must be YYYY-MM-DD")
     if a.release and (not SAFE.match(a.release) or a.release.startswith((GE.SCOPE_PREFIX, GE.SECURITY_PREFIX))):
         ap.error("--release must be a plain tag name")
-    if a.asset and re.search(r'["`$\r\n]', a.asset):
-        ap.error("--asset has characters that are unsafe in a shell command")
+    if a.asset and (not a.asset.isascii() or re.search(r'["`$\r\n]', a.asset)):
+        ap.error("--asset must be plain ASCII without quotes, backticks or $; rename or copy the file first")
     try:
         print(render(plan(a.repo, a.date, release=a.release, asset=a.asset)))
     except subprocess.CalledProcessError as exc:
