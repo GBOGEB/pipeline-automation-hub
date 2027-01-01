@@ -3,12 +3,16 @@ name: GOGREEN Red-Trace Ledger (read-only)
 # Per-workflow EVERRED / GREEN_TO_RED / RED_TO_GREEN / FLAKY ledger for master,
 # with break windows (last green -> first red head), suspect commits, first failing
 # step, shared break roots, staleness and pinned-evidence markers.
-# Published as the job summary (visible from every PR's Checks tab) and an artifact.
+# Published as the run's job summary and an artifact.
 # N+10: depth census (breadth/depth/penetration/tested + ZERO buckets) from the live ledger.
 # N+9: also traces the merged-PR lane (result of every workflow on each merged head at
 # merge time), proposes the admission ledger from both lanes and backtests the required
 # gate against merged history. All read-only.
 # Informational: never blocks a merge; fails only if the tracer itself cannot run.
+# API budget: one live pass makes about 370 to 480 calls, and every workflow in this repo
+# shares 1,000 an hour. On 2027-01-01 a burst of PR updates and merges used it up, and unrelated
+# checks failed with "API rate limit exceeded". So the live pass runs on the schedule and on
+# dispatch only; PR runs execute the offline tests, as gogreen-federation-spine.yml does.
 # gogreen-admission: observe
 on:
   pull_request:
@@ -16,8 +20,6 @@ on:
       - 'mission-control/gogreen/red_trace/**'
       - 'mission-control/gogreen/required_gate/**'
       - '.github/workflows/gogreen-red-trace.yml'
-  push:
-    branches: [master]
   schedule:
     - cron: '41 */3 * * *'
   workflow_dispatch:
@@ -52,10 +54,11 @@ jobs:
       - name: Install source-owned offline YAML parser
         run: python -m pip install --disable-pip-version-check pyyaml==6.0.3
       - name: Trace master history (GET only)
+        if: github.event_name != 'pull_request'
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          PER_WORKFLOW: ${{ inputs.per_workflow || (github.event_name == 'pull_request' && '100' || '200') }}
-          PR_LANE: ${{ inputs.pr_lane || (github.event_name == 'pull_request' && '40' || '100') }}
+          PER_WORKFLOW: ${{ inputs.per_workflow || '200' }}
+          PR_LANE: ${{ inputs.pr_lane || '100' }}
         run: |
           set -euo pipefail
           python mission-control/gogreen/red_trace/red_trace.py \
@@ -73,6 +76,7 @@ jobs:
               print(f"::notice title=shared break root {root['first_red_sha'][:8]}::{root['count']} workflows")
           PY
       - name: Admission ledger drift (trust -> authority, offline proposal)
+        if: github.event_name != 'pull_request'
         run: |
           set -euo pipefail
           python mission-control/gogreen/required_gate/admission.py --root . \
@@ -83,6 +87,7 @@ jobs:
             --summary "$RUNNER_TEMP/red-trace/admission.md"
           cat "$RUNNER_TEMP/red-trace/admission.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Required-gate backtest against merged history (GET only)
+        if: github.event_name != 'pull_request'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
@@ -94,6 +99,7 @@ jobs:
             --limit 40 --out "$RUNNER_TEMP/red-trace"
           cat "$RUNNER_TEMP/red-trace/backtest.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Depth census (breadth, depth, penetration, tested, ZERO buckets; static)
+        if: github.event_name != 'pull_request'
         run: |
           set -euo pipefail
           python mission-control/gogreen/required_gate/depth.py --root . \
@@ -107,7 +113,7 @@ jobs:
           python -m unittest discover -s mission-control/gogreen/red_trace -p 'test_*.py' -v
           python -m unittest discover -s mission-control/gogreen/required_gate -p 'test_*.py' -v
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v6.0.0 (node24)
-        if: always()
+        if: always() && github.event_name != 'pull_request'
         with:
           name: gogreen-red-trace-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/red-trace/
