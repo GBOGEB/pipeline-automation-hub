@@ -55,6 +55,32 @@ PRL = {"schema": "gogreen.red_trace.pr_lane.v1", "digest_sha256": "p", "observed
                                    wf("healthy.yml", "STABLE_GREEN", "GREEN", merged_red_prs=[], latest_pr=9)]}
 
 
+class AdmitNew(unittest.TestCase):
+    def test_adds_only_missing_entries_offline_and_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = repo(d)
+            path = root / g.ADMISSION
+            path.parent.mkdir(parents=True)
+            old = a.build(root, MASTER, PRL, None, {})
+            path.write_text(json.dumps(old), encoding="utf-8", newline="\n")
+            w = root / ".github/workflows"
+            (w / "zz.yml").write_text("name: Z\n" + PR.format(p="z"), encoding="utf-8", newline="\n")
+            (w / "aa.yaml").write_text("name: A\non:\n  schedule: []\n", encoding="utf-8", newline="\n")
+            a.main(["--root", str(root), "--admit-new"])
+            first = path.read_bytes()
+            new = json.loads(first)
+            rows = {e["path"]: e for e in new["entries"]}
+            for e in old["entries"]:
+                self.assertEqual(rows.pop(e["path"]), json.loads(json.dumps(e)))
+            self.assertEqual({p.split("/")[-1]: (e["disposition"], e["reasons"]) for p, e in rows.items()},
+                             {"zz.yml": (g.OBSERVED, ["NO_TERMINAL_EVIDENCE"]),
+                              "aa.yaml": (g.EXCLUDED, ["NO_PULL_REQUEST_TRIGGER"])})
+            self.assertEqual(sum(new["counts"].values()), len(new["entries"]))
+            self.assertEqual(new["coverage"]["enforced_of_pr_scoped"], old["coverage"]["enforced_of_pr_scoped"])
+            a.main(["--root", str(root), "--admit-new"])
+            self.assertEqual(path.read_bytes(), first)
+
+
 class Ledger(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
