@@ -5470,7 +5470,7 @@
     {
       "id": "GBOGEB/ABACUS::PR884",
       "pr": 884,
-      "title": "W52-P2M-R2: bind 8.2 kW contract TS load to LKT 5% design margin",
+      "title": "W52-P2M-R2: bind contract TS load to LKT design margin",
       "priority": "P2",
       "wave_labels": [
         "W52-P2M"
@@ -5624,7 +5624,7 @@
     {
       "id": "GBOGEB/ABACUS::PR901",
       "pr": 901,
-      "title": "W53-P05N: predict 814 kW HP point from held-out LKT modes",
+      "title": "W53-P05N: predict HP point from held-out LKT modes",
       "priority": "P2",
       "wave_labels": [
         "W53-P05N"
@@ -5756,7 +5756,7 @@
     {
       "id": "GBOGEB/ABACUS::PR916",
       "pr": 916,
-      "title": "W57-P02 DOW: independently challenge LKT PVPS 83-kW boundary",
+      "title": "W57-P02 DOW: independently challenge LKT PVPS package-power boundary",
       "priority": "P2",
       "wave_labels": [
         "W57-P02"
@@ -6603,7 +6603,7 @@
     {
       "id": "GBOGEB/ABACUS::PR1081",
       "pr": 1081,
-      "title": "W93/P3 DOW: challenge PVPS 83-kW same-point reconstruction",
+      "title": "W93/P3 DOW: challenge PVPS package-power same-point reconstruction",
       "priority": "P2",
       "wave_labels": [
         "W93"

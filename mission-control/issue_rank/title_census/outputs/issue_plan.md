@@ -73,13 +73,13 @@
 | cryoplant-project#519 | none | QPS commercial closure: Stage III MTO, Stage II package prices, c24/c30 thermo and lifecycle pricing | (keep) | family:qps |
 | cryoplant-project#540 | none | RFI-QPS-LINEB-01: bind Line-B geometry for strict state closure | (keep) | family:cryo-eng, scope:offer |
 | cryoplant-project#547 | inferred | RFI: ALAT PVPS 2K-OP electrical / cooling-water / HVAC boundary and Leybold performance receipt | plan(alat): ALAT PVPS 2K-OP electrical / cooling-water / HVAC boundary and Leybold performance receipt | type:plan, family:cryo-eng, scope:alat |
-| cryoplant-project#553 | inferred | RFI: LKT PVPS 2K-OP running count, VFD load and 83 kWe / 75 kWth boundary closure | plan(lkt): LKT PVPS 2K-OP running count, VFD load and 83 kWe / 75 kWth boundary closure | type:plan, family:cryo-eng, scope:lkt |
+| cryoplant-project#553 | inferred | RFI: LKT PVPS 2K-OP running count, VFD load and power / cooling boundary closure | plan(lkt): LKT PVPS 2K-OP running count, VFD load and power / cooling boundary closure | type:plan, family:cryo-eng, scope:lkt |
 | cryoplant-project#643 | none | RFI: recover original Table 19/20 CC electrical cells and current per-CC cooling-water duty | (keep) | type:plan |
 | cryoplant-project#663 | none | W57 source-return packet required: HEPAK / Line-B / B-flow / thermal / PLOC / CC common-cause | (keep) | family:cryo-eng, scope:hepak |
 | cryoplant-project#704 | inferred | Offer-eval register: separate and combined LKT / ALAT RFI, clarification and negotiation views | plan(offer): Offer-eval register: separate and combined LKT / ALAT RFI, clarification and negotiation views | type:plan, family:cryo-eng, scope:offer |
 | cryoplant-project#943 | none | HV06-DEC-001: disposition ALAT RTM-422 bypass-control deviation | (keep) | family:governance, scope:control |
 | cryoplant-project#974 | inferred | RFI-ALAT-S03: bind critical-spares stock, cost and total MDT by failure family | fix(offer RFI-ALAT-S03): bind critical-spares stock, cost and total MDT by failure family | type:fix, family:cryo-eng, scope:offer |
-| cryoplant-project#978 | inferred | RFI: ALAT RTM-435 reconcile 55.2 / 79.3 kW HVAC heat boundary | plan(alat): ALAT RTM-435 reconcile 55.2 / 79.3 kW HVAC heat boundary | type:plan, family:cryo-eng, scope:alat |
+| cryoplant-project#978 | inferred | RFI: ALAT RTM-435 reconcile HVAC heat boundary | plan(alat): ALAT RTM-435 reconcile HVAC heat boundary | type:plan, family:cryo-eng, scope:alat |
 | cryoplant-project#981 | inferred | RFI: ALAT-S01 five-year operational spares and M&O basket | plan(alat): ALAT-S01 five-year operational spares and M&O basket | type:plan, family:cryo-eng, scope:alat |
 | cryoplant-project#996 | none | QPS reliability COST integration: close G2-G7 after PR #994 | (keep) | family:qps |
 | cryoplant-project#1021 | inferred | RFI P0: LKT invCOP SAT E3 meter boundary, synchronized Qeq window and acceptance receipt | test(offer P0): LKT invCOP SAT E3 meter boundary, synchronized Qeq window and acceptance receipt | type:test, family:cryo-eng, scope:offer |

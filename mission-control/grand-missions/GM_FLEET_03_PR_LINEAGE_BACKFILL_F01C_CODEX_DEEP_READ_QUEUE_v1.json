@@ -1119,7 +1119,7 @@
     {
       "id": "GBOGEB/CODEX::PR414",
       "pr": 414,
-      "title": "W57-P02 KEB: challenge current LKT PVPS 83-kW source contradiction",
+      "title": "W57-P02 KEB: challenge current LKT PVPS package-power source contradiction",
       "priority": "P1",
       "wave_labels": [
         "W57-P02",
@@ -4727,7 +4727,7 @@
     {
       "id": "GBOGEB/CODEX::PR550",
       "pr": 550,
-      "title": "W57-P03 KEB: return independent PVPS 83-kW DEFER to child",
+      "title": "W57-P03 KEB: return independent PVPS package-power DEFER to child",
       "priority": "P2",
       "wave_labels": [
         "W57-P03"

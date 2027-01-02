@@ -2894,7 +2894,7 @@
     {
       "id": "GBOGEB/cryoplant-project::PR772",
       "pr": 772,
-      "title": "W67: burn down PVPS 83-kW exact operating-point atoms",
+      "title": "W67: burn down PVPS package-power exact operating-point atoms",
       "priority": "P1",
       "wave_labels": [
         "W67",
@@ -3680,7 +3680,7 @@
     {
       "id": "GBOGEB/cryoplant-project::PR963",
       "pr": 963,
-      "title": "W134: reconcile LKT PVPS 74/78/83 kW boundary and close W116 3PR tail",
+      "title": "W134: reconcile LKT PVPS power boundaries and close W116 3PR tail",
       "priority": "P1",
       "wave_labels": [
         "W134",
@@ -3692,7 +3692,7 @@
     {
       "id": "GBOGEB/cryoplant-project::PR964",
       "pr": 964,
-      "title": "W134: source-close LKT PVPS VFD semantics and preserve 74/78/83 package gate",
+      "title": "W134: source-close LKT PVPS VFD semantics and preserve the package-power gate",
       "priority": "P1",
       "wave_labels": [
         "W134",
@@ -3731,7 +3731,7 @@
     {
       "id": "GBOGEB/cryoplant-project::PR968",
       "pr": 968,
-      "title": "W135: correct LKT invCOP offered-point semantics and retire false 153.13-kW residual",
+      "title": "W135: correct LKT invCOP offered-point semantics and retire a false power residual",
       "priority": "P1",
       "wave_labels": [
         "W135",
@@ -10223,7 +10223,7 @@
     {
       "id": "GBOGEB/cryoplant-project::PR533",
       "pr": 533,
-      "title": "W53-P05O: reconcile LKT PVPS 83 kW package boundary",
+      "title": "W53-P05O: reconcile LKT PVPS package boundary",
       "priority": "P2",
       "wave_labels": [
         "W53-P05O"
@@ -10410,7 +10410,7 @@
     {
       "id": "GBOGEB/cryoplant-project::PR555",
       "pr": 555,
-      "title": "W53-P08A: correct LKT 2K-OP invCOP reference to 310 W/W",
+      "title": "W53-P08A: correct LKT 2K-OP invCOP reference",
       "priority": "P2",
       "wave_labels": [
         "W53-P08A"
@@ -10476,7 +10476,7 @@
     {
       "id": "GBOGEB/cryoplant-project::PR562",
       "pr": 562,
-      "title": "W53-P08B: bind LKT 310 W/W to 3.423 kW-eq margin basis",
+      "title": "W53-P08B: bind LKT invCOP to its margin basis",
       "priority": "P2",
       "wave_labels": [
         "W53-P08B"
@@ -10806,7 +10806,7 @@
     {
       "id": "GBOGEB/cryoplant-project::PR604",
       "pr": 604,
-      "title": "W57-P02: bind current LKT PVPS 83-kW source contradiction",
+      "title": "W57-P02: bind current LKT PVPS package-power source contradiction",
       "priority": "P2",
       "wave_labels": [
         "W57-P02"
@@ -11675,7 +11675,7 @@
     {
       "id": "GBOGEB/cryoplant-project::PR762",
       "pr": 762,
-      "title": "W57-P04: disposition PVPS 83-kW source roundtrip as DEFER",
+      "title": "W57-P04: disposition PVPS package-power source roundtrip as DEFER",
       "priority": "P2",
       "wave_labels": [
         "W57-P04"
