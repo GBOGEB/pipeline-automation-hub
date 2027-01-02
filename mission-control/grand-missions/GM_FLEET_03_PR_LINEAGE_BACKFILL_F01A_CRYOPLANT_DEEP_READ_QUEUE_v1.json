@@ -3731,7 +3731,7 @@
     {
       "id": "GBOGEB/cryoplant-project::PR968",
       "pr": 968,
-      "title": "W135: correct LKT invCOP offered-point semantics and retire false 153.13-kW residual",
+      "title": "W135: correct LKT invCOP offered-point semantics and retire a false power residual",
       "priority": "P1",
       "wave_labels": [
         "W135",

@@ -25655,7 +25655,7 @@
       "frontier": "F01",
       "cell": "F01-A",
       "pr": 968,
-      "title": "W135: correct LKT invCOP offered-point semantics and retire false 153.13-kW residual",
+      "title": "W135: correct LKT invCOP offered-point semantics and retire a false power residual",
       "state": "closed",
       "draft": false,
       "created_at": "2026-09-12T08:52:49Z",
