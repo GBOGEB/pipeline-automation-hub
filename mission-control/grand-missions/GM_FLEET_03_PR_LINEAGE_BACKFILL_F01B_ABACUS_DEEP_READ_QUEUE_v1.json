@@ -5756,7 +5756,7 @@
     {
       "id": "GBOGEB/ABACUS::PR916",
       "pr": 916,
-      "title": "W57-P02 DOW: independently challenge LKT PVPS 83-kW boundary",
+      "title": "W57-P02 DOW: independently challenge LKT PVPS package-power boundary",
       "priority": "P2",
       "wave_labels": [
         "W57-P02"
@@ -6603,7 +6603,7 @@
     {
       "id": "GBOGEB/ABACUS::PR1081",
       "pr": 1081,
-      "title": "W93/P3 DOW: challenge PVPS 83-kW same-point reconstruction",
+      "title": "W93/P3 DOW: challenge PVPS package-power same-point reconstruction",
       "priority": "P2",
       "wave_labels": [
         "W93"

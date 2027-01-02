@@ -2894,7 +2894,7 @@
     {
       "id": "GBOGEB/cryoplant-project::PR772",
       "pr": 772,
-      "title": "W67: burn down PVPS 83-kW exact operating-point atoms",
+      "title": "W67: burn down PVPS package-power exact operating-point atoms",
       "priority": "P1",
       "wave_labels": [
         "W67",
@@ -10806,7 +10806,7 @@
     {
       "id": "GBOGEB/cryoplant-project::PR604",
       "pr": 604,
-      "title": "W57-P02: bind current LKT PVPS 83-kW source contradiction",
+      "title": "W57-P02: bind current LKT PVPS package-power source contradiction",
       "priority": "P2",
       "wave_labels": [
         "W57-P02"
@@ -11675,7 +11675,7 @@
     {
       "id": "GBOGEB/cryoplant-project::PR762",
       "pr": 762,
-      "title": "W57-P04: disposition PVPS 83-kW source roundtrip as DEFER",
+      "title": "W57-P04: disposition PVPS package-power source roundtrip as DEFER",
       "priority": "P2",
       "wave_labels": [
         "W57-P04"
