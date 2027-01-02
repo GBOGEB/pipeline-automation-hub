@@ -2,6 +2,8 @@
 import unittest
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[3]
 WORKFLOW = ROOT / ".github/workflows/gogreen-red-trace.yml"
 
@@ -32,3 +34,16 @@ class SourceOwnedRedEvidenceTests(unittest.TestCase):
         self.assertIn("python mission-control/gogreen/required_gate/admission.py --root .", content)
         self.assertIn("python mission-control/gogreen/red_trace/red_trace.py", content)
         self.assertIn("permissions:\n  contents: read\n  actions: read", content)
+
+    def test_live_pass_never_runs_per_pr_or_per_merge(self):
+        """One pass costs about 370 to 480 of the 1,000 API calls an hour that the whole repo shares."""
+        workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+        self.assertEqual(set(workflow[True]), {"pull_request", "schedule", "workflow_dispatch"})
+        steps = workflow["jobs"]["ledger"]["steps"]
+        skip = "github.event_name != 'pull_request'"
+        with_token = [s for s in steps if "GITHUB_TOKEN" in s.get("env", {})]
+        self.assertEqual(len(with_token), 2)
+        self.assertEqual({s.get("if") for s in with_token}, {skip})
+        on_pull_request = [s["name"] for s in steps if "run" in s and s.get("if") != skip]
+        self.assertEqual(on_pull_request, ["Install source-owned offline YAML parser",
+                                           "Offline classification and guard tests (fail closed)"])
